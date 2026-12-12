@@ -27,7 +27,7 @@ export default defineOAuthGoogleEventHandler({
 
       appUser = await repository.createUser({
         email: user.email || `google-${user.sub}@placeholder.local`,
-        displayName: user.name || 'Google User',
+        displayName: user.name || 'Uporabnik Google',
         passwordHash: null,
         emailVerified: true
       })

@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await usePlannerRepository().updateJournalEntry(user.id, getRouterParam(event, 'id') || '', patch)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Journal entry not found.' })
+    throw createError({ statusCode: 404, message: 'Zapisa v dnevniku ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'journal_entry', record.id, patch)

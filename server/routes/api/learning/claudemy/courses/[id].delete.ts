@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
 
   const course = await repository.findCourse(user.id, courseId)
   if (!course) {
-    throw createError({ statusCode: 404, statusMessage: 'Course not found.' })
+    throw createError({ statusCode: 404, message: 'Tečaja ni mogoče najti.' })
   }
 
   await repository.deleteCourse(user.id, courseId)

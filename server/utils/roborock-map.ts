@@ -107,7 +107,7 @@ function areas(data: Buffer, header: Buffer) {
 
 export function parseRoborockMap(raw: Buffer): ParsedRoborockMap {
   if (raw.length < 20 || raw.toString('latin1', 0, 2) !== 'rr') {
-    throw new Error('This is not a Roborock map')
+    throw new Error('To ni zemljevid Roborock')
   }
 
   const map: ParsedRoborockMap = {
@@ -245,7 +245,7 @@ const MAX_PATH_POINTS = 4000
 export function toMapView(map: ParsedRoborockMap, fetchedAt: string): VacuumMapView {
   const image = map.image
   if (!image || !image.width || !image.height) {
-    throw new Error('The map has no image')
+    throw new Error('Zemljevid nima slike')
   }
 
   // Classify into screen orientation (row 0 at the top) and find what was mapped.
@@ -269,7 +269,7 @@ export function toMapView(map: ParsedRoborockMap, fetchedAt: string): VacuumMapV
     }
   }
   if (maxX < 0) {
-    throw new Error('The map is empty')
+    throw new Error('Zemljevid je prazen')
   }
 
   const margin = 3

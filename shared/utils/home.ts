@@ -1,3 +1,5 @@
+import { plural } from './slovene'
+
 /**
  * The arithmetic behind the themed home pages, kept pure so it can be tested
  * and shared by every design.
@@ -15,7 +17,7 @@ function daysFrom(from: string, to: string) {
 
 /** "Nika Novak" → "Nika". */
 export function firstName(displayName: string | null | undefined) {
-  return (displayName || '').trim().split(/\s+/)[0] || 'there'
+  return (displayName || '').trim().split(/\s+/)[0] || 'ti'
 }
 
 /** Good morning until noon, afternoon until six, evening after. */
@@ -77,7 +79,7 @@ export function studySummary(days: StudyDay[]): StudySummary {
 
 export type DueTone = 'urgent' | 'week' | 'calm'
 
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+const WEEKDAYS = ['NED', 'PON', 'TOR', 'SRE', 'ČET', 'PET', 'SOB']
 
 /**
  * How soon a piece of homework is due, as the designs label it: late or
@@ -86,26 +88,26 @@ const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
  */
 export function dueTag(dueDate: string | null | undefined, today: string): { label: string; tone: DueTone } {
   if (!dueDate) {
-    return { label: 'WHENEVER', tone: 'calm' }
+    return { label: 'KADARKOLI', tone: 'calm' }
   }
   const day = dueDate.slice(0, 10)
   const days = daysFrom(today, day)
   if (days < 0) {
-    return { label: 'LATE', tone: 'urgent' }
+    return { label: 'ZAMUJA', tone: 'urgent' }
   }
   if (days === 0) {
-    return { label: 'TODAY', tone: 'urgent' }
+    return { label: 'DANES', tone: 'urgent' }
   }
   if (days <= 3) {
-    return { label: `DUE ${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`, tone: 'urgent' }
+    return { label: `DO ${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`, tone: 'urgent' }
   }
   if (days <= 7) {
-    return { label: 'THIS WEEK', tone: 'week' }
+    return { label: 'TA TEDEN', tone: 'week' }
   }
   if (days <= 21) {
-    return { label: 'SOON', tone: 'calm' }
+    return { label: 'KMALU', tone: 'calm' }
   }
-  return { label: 'WHENEVER', tone: 'calm' }
+  return { label: 'KADARKOLI', tone: 'calm' }
 }
 
 /** Sort key for homework: soonest due first, undated last. */
@@ -129,7 +131,7 @@ export function savingsProgress(goal: { targetAmount: number; savedAmount: numbe
 
 /** €42, or €42.50 when there are cents. */
 export function euros(amount: number) {
-  return new Intl.NumberFormat('en-IE', {
+  return new Intl.NumberFormat('sl-SI', {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
@@ -140,11 +142,11 @@ export function euros(amount: number) {
 /** "€78 to go · about 6 more weeks of allowance", as under the goal's bar. */
 export function savingsNote(progress: SavingsProgress) {
   if (progress.remaining <= 0) {
-    return 'Goal reached — time to spend it'
+    return 'Cilj dosežen – čas je za nakup'
   }
-  const toGo = `${euros(progress.remaining)} to go`
+  const toGo = `še ${euros(progress.remaining)}`
   if (progress.weeksLeft === null) {
     return toGo
   }
-  return `${toGo} · about ${progress.weeksLeft} more ${progress.weeksLeft === 1 ? 'week' : 'weeks'} of allowance`
+  return `${toGo} · še približno ${progress.weeksLeft} ${plural(progress.weeksLeft, 'teden', 'tedna', 'tedni', 'tednov')} žepnine`
 }

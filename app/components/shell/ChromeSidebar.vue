@@ -15,7 +15,7 @@ const chrome = 'bg-gradient-to-br from-white to-[#DCDDE6] border-[3px] border-wh
   >
     <NuxtLink to="/dashboard" class="rounded-[20px] bg-[#1F1535] px-3 py-3 text-white">
       <span class="block whitespace-nowrap font-display text-base font-extrabold uppercase tracking-[-0.04em]">my✦planner</span>
-      <span class="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#4FD3FF]">{{ firstName || 'you' }} · v2.0</span>
+      <span class="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#4FD3FF]">{{ firstName || 'ti' }} · v2.0</span>
     </NuxtLink>
 
     <nav class="flex flex-1 flex-col gap-1.5">
@@ -48,6 +48,6 @@ const chrome = 'bg-gradient-to-br from-white to-[#DCDDE6] border-[3px] border-wh
       </template>
     </nav>
 
-    <span class="px-4 py-2.5 text-[13px] font-bold text-[#5F5577]">Settings</span>
+    <span class="px-4 py-2.5 text-[13px] font-bold text-[#5F5577]">Nastavitve</span>
   </aside>
 </template>

@@ -10,10 +10,10 @@ export default defineEventHandler(async event => {
 
   const course = await repository.findCourse(user.id, courseId)
   if (!course) {
-    throw createError({ statusCode: 404, statusMessage: 'Course not found.' })
+    throw createError({ statusCode: 404, message: 'Tečaja ni mogoče najti.' })
   }
   if (course.stage !== 'feedback') {
-    throw createError({ statusCode: 409, statusMessage: 'The sample lesson is not waiting for approval.' })
+    throw createError({ statusCode: 409, message: 'Vzorčna lekcija ne čaka na potrditev.' })
   }
 
   await repository.updateCourse(courseId, { feedback: body.feedback, stage: 'writing', error: '' })

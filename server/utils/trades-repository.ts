@@ -1,3 +1,4 @@
+import { httpErrorMessage } from '~~/server/utils/http-error'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import type { H3Event } from 'h3'
 import type { z } from 'zod'
@@ -20,7 +21,7 @@ type TradeRow = typeof tables.stockTrades.$inferSelect
 export async function readTradeBody<T extends z.ZodType>(event: H3Event, schema: T): Promise<z.infer<T>> {
   const parsed = schema.safeParse(await readBody(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'Those details are not valid.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'Ti podatki niso veljavni.' })
   }
   return parsed.data
 }
@@ -71,7 +72,7 @@ function toTrade(row: TradeRow): OpenTradeRecord {
 }
 
 function quoteFailure(reason: unknown) {
-  return (reason as { statusMessage?: string })?.statusMessage || 'Price unavailable right now.'
+  return httpErrorMessage(reason) || 'Cena trenutno ni na voljo.'
 }
 
 /**
@@ -110,7 +111,7 @@ export function useTradesRepository() {
       .where(and(eq(tables.stockExchanges.userId, userId), eq(tables.stockExchanges.id, id)))
       .limit(1)
     if (!row) {
-      throw createError({ statusCode: 404, statusMessage: 'That exchange no longer exists.' })
+      throw createError({ statusCode: 404, message: 'Te zamenjave ni več.' })
     }
     return row
   }
@@ -122,7 +123,7 @@ export function useTradesRepository() {
       .where(and(eq(tables.stockTrades.userId, userId), eq(tables.stockTrades.id, id)))
       .limit(1)
     if (!row) {
-      throw createError({ statusCode: 404, statusMessage: 'That trade no longer exists.' })
+      throw createError({ statusCode: 404, message: 'Tega posla ni več.' })
     }
     return row
   }
@@ -130,7 +131,7 @@ export function useTradesRepository() {
   async function assertRoom(table: typeof tables.stockExchanges | typeof tables.stockTrades, userId: string) {
     const [counted] = await useDatabase().select({ count: sql<number>`count(*)` }).from(table).where(eq(table.userId, userId))
     if (Number(counted?.count ?? 0) >= TRADES_LIMIT) {
-      throw createError({ statusCode: 409, statusMessage: `Each list holds up to ${TRADES_LIMIT} entries.` })
+      throw createError({ statusCode: 409, message: `Na vsakem seznamu je lahko največ ${TRADES_LIMIT} vnosov.` })
     }
   }
 
@@ -194,7 +195,7 @@ export function useTradesRepository() {
         if (quote?.status === 'fulfilled' && quote.value.price !== null) {
           return { price: quote.value.price, error: '' }
         }
-        return { price: null, error: quote?.status === 'rejected' ? quoteFailure(quote.reason) : `No price for ${symbol} right now.` }
+        return { price: null, error: quote?.status === 'rejected' ? quoteFailure(quote.reason) : `Za ${symbol} trenutno ni cene.` }
       }
 
       const today = isoDay()

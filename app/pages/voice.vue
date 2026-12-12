@@ -6,6 +6,8 @@ import {
   type VoiceAction
 } from '~~/shared/utils/voice-commands'
 import type { SpeechEngine, SpeechLanguage } from '~/composables/useLocalSpeech'
+import { plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -52,7 +54,7 @@ function record(entry: Omit<LogEntry, 'id' | 'at'>) {
   log.value.unshift({
     ...entry,
     id: (entryId += 1),
-    at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    at: new Date().toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   })
   log.value = log.value.slice(0, 25)
 }
@@ -62,15 +64,11 @@ async function execute(action: VoiceAction, heard: string) {
     await $fetch(action.endpoint, { method: 'POST', body: action.body })
     record({ transcript: heard, summary: action.summary, status: 'done', detail: action.endpoint })
   } catch (error) {
-    const detail =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string } }).data?.statusMessage
-        : null
     record({
       transcript: heard,
       summary: action.summary,
       status: 'failed',
-      detail: detail || 'The request was rejected.'
+      detail: requestErrorMessage(error, 'Zahteva je bila zavrnjena.')
     })
   }
 }
@@ -144,15 +142,15 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Hands free"
-      title="Voice control"
-      subtitle="Say one of the commands below, in Slovenian or English, and it is carried out straight away. Everything it can do adds something — nothing here deletes."
+      eyebrow="Brez rok"
+      title="Glasovno upravljanje"
+      subtitle="Izgovori enega od spodnjih ukazov v slovenščini ali angleščini in se izvede takoj. Vsi ukazi samo dodajajo, nobeden ne briše."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Commands</p>
+          <p class="eyebrow">Ukazi</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ VOICE_COMMANDS.length }}</p>
-          <p class="mt-2 text-sm text-muted">{{ log.filter(item => item.status === 'done').length }} run this session</p>
+          <p class="mt-2 text-sm text-muted">izvedeni v tej seji: {{ log.filter(item => item.status === 'done').length }}</p>
         </PanelCard>
       </template>
     </AppPageHero>
@@ -161,7 +159,7 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
       v-if="!browserSupported"
       class="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900"
     >
-      This browser has no built-in speech recognition, so the on-device recogniser is selected.
+      Ta brskalnik nima vgrajenega prepoznavanja govora, zato je izbrano prepoznavanje na napravi.
     </p>
     <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
       {{ errorMessage }}
@@ -170,33 +168,33 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
     <div class="grid gap-6 xl:grid-cols-[1fr_1fr]">
       <PanelCard class="space-y-5">
         <div>
-          <p class="eyebrow">Microphone</p>
+          <p class="eyebrow">Mikrofon</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            {{ listening ? 'Listening…' : 'Hold a thought' }}
+            {{ listening ? 'Poslušam …' : 'Povej, kaj imaš v mislih' }}
           </h2>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block">
-            <span class="eyebrow">Language</span>
+            <span class="eyebrow">Jezik</span>
             <select
               v-model="language"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               :disabled="listening"
             >
               <option value="sl">Slovenščina</option>
-              <option value="en">English</option>
+              <option value="en">Angleščina</option>
             </select>
           </label>
           <label class="block">
-            <span class="eyebrow">Recogniser</span>
+            <span class="eyebrow">Prepoznavanje</span>
             <select
               v-model="engine"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               :disabled="listening"
             >
-              <option value="browser" :disabled="!browserSupported">Browser (fast)</option>
-              <option value="local">On this device (private)</option>
+              <option value="browser" :disabled="!browserSupported">Brskalnik (hitro)</option>
+              <option value="local">Na tej napravi (zasebno)</option>
             </select>
           </label>
         </div>
@@ -206,14 +204,10 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
           :class="engine === 'local' ? 'bg-emerald-50 text-emerald-900' : 'bg-surface-low text-muted'"
         >
           <template v-if="engine === 'local'">
-            Whisper runs in this tab — the audio never leaves your computer. The model is downloaded
-            once on first use and then cached; recognition is slower and less accurate than the
-            browser's.
+            Whisper teče v tem zavihku, zato zvok nikoli ne zapusti računalnika. Model se prenese ob prvi uporabi in nato ostane shranjen. Prepoznavanje je počasnejše in manj natančno kot v brskalniku.
           </template>
           <template v-else>
-            The browser's own recogniser. Fast and accurate with no download, but it sends the audio to
-            Apple or Google to transcribe. Slovenian support here is uneven — switch to on-device if it
-            will not listen.
+            Vgrajeno prepoznavanje brskalnika. Hitro in natančno brez prenosa, vendar zvok za prepis pošlje Applu ali Googlu. Podpora za slovenščino je neenakomerna. Če ne posluša, preklopi na prepoznavanje na napravi.
           </template>
         </p>
 
@@ -228,13 +222,13 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
             class="inline-block h-3 w-3 rounded-full"
             :class="listening ? 'animate-pulse bg-white' : 'bg-white/60'"
           />
-          {{ listening ? 'Stop and transcribe' : 'Start listening' }}
+          {{ listening ? 'Ustavi in prepiši' : 'Začni poslušati' }}
         </button>
 
         <div v-if="progressLabel" class="space-y-2">
           <div class="flex items-center justify-between text-sm text-muted">
             <span>{{ progressLabel }}</span>
-            <span class="tabular-nums">{{ progress }}%</span>
+            <span class="tabular-nums">{{ progress }} %</span>
           </div>
           <div class="h-1.5 overflow-hidden rounded-full bg-surface-low">
             <div class="h-full rounded-full bg-ink transition-[width] duration-200" :style="{ width: `${progress}%` }" />
@@ -242,7 +236,7 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
         </div>
 
         <div class="rounded-soft bg-surface-low px-5 py-4">
-          <p class="eyebrow">Heard</p>
+          <p class="eyebrow">Slišano</p>
           <p class="mt-2 min-h-[2.5rem] text-sm leading-7 text-ink">
             {{ transcript || interim || '—' }}
             <span v-if="interim" class="text-muted">…</span>
@@ -251,7 +245,7 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
 
         <form class="space-y-2" @submit.prevent="runTyped">
           <label class="block">
-            <span class="eyebrow">Or type a command</span>
+            <span class="eyebrow">Ali vpiši ukaz</span>
             <input
               v-model="typed"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -263,26 +257,26 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
             class="w-full rounded-full bg-surface-low px-5 py-3 text-sm font-semibold text-ink disabled:opacity-40"
             :disabled="!typed.trim()"
           >
-            Run it
+            Izvedi
           </button>
         </form>
       </PanelCard>
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">This session</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">What it did</h2>
+          <p class="eyebrow">Ta seja</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Kaj je bilo narejeno</h2>
         </div>
 
         <p v-if="!log.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">
-          Nothing yet. Press Start listening, or type a command.
+          Še ničesar. Pritisni Začni poslušati ali vpiši ukaz.
         </p>
 
         <div v-else class="space-y-3">
           <article v-for="entry in log" :key="entry.id" class="rounded-soft bg-surface-low px-5 py-4">
             <div class="flex flex-wrap items-center gap-2">
               <StatusPill
-                :label="entry.status === 'done' ? 'Done' : entry.status === 'failed' ? 'Failed' : 'Not understood'"
+                :label="entry.status === 'done' ? 'Opravljeno' : entry.status === 'failed' ? 'Ni uspelo' : 'Ni razumljeno'"
                 :tone="STATUS_TONES[entry.status]"
               />
               <span class="text-xs text-muted">{{ entry.at }}</span>
@@ -299,11 +293,11 @@ const STATUS_TONES: Record<LogEntry['status'], 'teal' | 'danger' | 'mist'> = {
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">Library</p>
+        <p class="eyebrow">Knjižnica</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ VOICE_COMMANDS.length }} things it understands
+          {{ VOICE_COMMANDS.length }} {{ plural(VOICE_COMMANDS.length, 'stvar, ki jo razume', 'stvari, ki ju razume', 'stvari, ki jih razume', 'stvari, ki jih razume') }}
         </h2>
-        <p class="mt-1 text-sm text-muted">Any of the phrases on the right will start the command.</p>
+        <p class="mt-1 text-sm text-muted">Ukaz sproži katerakoli od besednih zvez na desni.</p>
       </div>
 
       <div class="space-y-3">

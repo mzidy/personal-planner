@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MarketSeries } from '~~/shared/types/markets'
+import { decimal } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   series: MarketSeries[]
@@ -85,7 +86,7 @@ const gridLines = computed(() => {
   }
   return [0, 0.25, 0.5, 0.75, 1].map(ratio => {
     const percent = bounds.max - ratio * (bounds.max - bounds.min)
-    return { y: CHART.top + ratio * plot.height, label: `${percent.toFixed(1)}%` }
+    return { y: CHART.top + ratio * plot.height, label: `${decimal(percent, 1)} %` }
   })
 })
 
@@ -159,7 +160,7 @@ function formatPercent(value: number | null) {
     return '—'
   }
   const sign = value > 0 ? '+' : ''
-  return `${sign}${value.toFixed(2)}%`
+  return `${sign}${decimal(value, 2)} %`
 }
 
 function percentTone(value: number | null) {
@@ -177,7 +178,7 @@ function tooltipPercentTone(value: number) {
 }
 
 function formatClose(value: number | null) {
-  return value === null ? '—' : value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+  return value === null ? '—' : value.toLocaleString('sl-SI', { maximumFractionDigits: 2 })
 }
 </script>
 
@@ -210,7 +211,7 @@ function formatClose(value: number | null) {
         :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
         class="w-full"
         role="img"
-        aria-label="S&P 500 and Nasdaq percent change over the last 12 weeks"
+        aria-label="Sprememba indeksov S&P 500 in Nasdaq v odstotkih v zadnjih 12 tednih"
       >
         <g>
           <line
@@ -336,7 +337,7 @@ function formatClose(value: number | null) {
         >
           <div class="min-w-[13rem] rounded-2xl bg-ink px-4 py-3 text-white shadow-ambient">
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
-              Week of {{ activeWeek.label }}
+              Teden {{ activeWeek.label }}
             </p>
             <div class="mt-3 space-y-2">
               <div v-for="row in activeWeek.rows" :key="row.name" class="flex items-center gap-3">

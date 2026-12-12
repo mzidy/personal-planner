@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sl } from 'date-fns/locale'
 import {
   addMonths,
   eachDayOfInterval,
@@ -13,6 +14,7 @@ import {
   subMonths
 } from 'date-fns'
 import type { JournalEntryRecord } from '~~/shared/types/planner'
+import { plural } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   entries: JournalEntryRecord[]
@@ -21,7 +23,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [entryId: string] }>()
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const WEEKDAYS = ['Pon', 'Tor', 'Sre', 'Čet', 'Pet', 'Sob', 'Ned']
 
 const cursor = ref(startOfMonth(new Date()))
 const selectedDay = ref<string | null>(null)
@@ -66,14 +68,14 @@ const days = computed(() => {
   })
 })
 
-const monthLabel = computed(() => format(cursor.value, 'MMMM yyyy'))
+const monthLabel = computed(() => format(cursor.value, 'LLLL yyyy', { locale: sl }))
 
 const selectedDayEntries = computed(() =>
   selectedDay.value ? entriesByDay.value.get(selectedDay.value) || [] : []
 )
 
 const selectedDayLabel = computed(() =>
-  selectedDay.value ? format(parseISO(selectedDay.value), 'EEEE, MMMM d') : ''
+  selectedDay.value ? format(parseISO(selectedDay.value), 'EEEE, d. MMMM', { locale: sl }) : ''
 )
 
 function shiftMonth(amount: number) {
@@ -111,17 +113,17 @@ watch(
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="eyebrow">Calendar</p>
+        <p class="eyebrow">Koledar</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ monthLabel }}</h2>
         <p class="mt-1 text-sm text-muted">
-          {{ datedCount }} {{ datedCount === 1 ? 'entry has' : 'entries have' }} a date
+          {{ datedCount }} {{ plural(datedCount, 'vnos ima', 'vnosa imata', 'vnosi imajo', 'vnosov ima') }} datum
         </p>
       </div>
       <div class="flex items-center gap-2">
         <button
           class="rounded-full bg-surface-low px-3 py-2 text-sm font-semibold text-ink"
           type="button"
-          aria-label="Previous month"
+          aria-label="Prejšnji mesec"
           @click="shiftMonth(-1)"
         >
           ‹
@@ -131,12 +133,12 @@ watch(
           type="button"
           @click="goToToday"
         >
-          Today
+          Danes
         </button>
         <button
           class="rounded-full bg-surface-low px-3 py-2 text-sm font-semibold text-ink"
           type="button"
-          aria-label="Next month"
+          aria-label="Naslednji mesec"
           @click="shiftMonth(1)"
         >
           ›
@@ -167,13 +169,13 @@ watch(
           {{ day.label }}
         </span>
         <span v-if="day.entries.length > 1" class="mt-0.5 text-[10px] font-semibold text-white/70">
-          {{ day.entries.length }} entries
+          {{ day.entries.length }} {{ plural(day.entries.length, 'vnos', 'vnosa', 'vnosi', 'vnosov') }}
         </span>
         <span
           v-else-if="day.isToday && day.hasEntries"
           class="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/70"
         >
-          Today
+          Danes
         </span>
       </button>
     </div>
@@ -194,9 +196,9 @@ watch(
     </div>
 
     <p v-else-if="!datedCount" class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-      No dated reflections yet. Add a date when saving an entry and it will appear here.
+      Zapisov z datumom še ni. Ko pri shranjevanju dodaš datum, se zapis pokaže tukaj.
     </p>
 
-    <p v-else class="text-center text-sm text-muted">Select a highlighted day to open its reflection.</p>
+    <p v-else class="text-center text-sm text-muted">Izberi označen dan, da odpreš njegov zapis.</p>
   </div>
 </template>

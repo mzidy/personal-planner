@@ -11,9 +11,9 @@ type BoughtFilter = 'all' | 'open' | 'bought'
 
 const filter = ref<BoughtFilter>('open')
 const filters: { value: BoughtFilter; label: string }[] = [
-  { value: 'open', label: 'To buy' },
-  { value: 'bought', label: 'Bought' },
-  { value: 'all', label: 'All' }
+  { value: 'open', label: 'Za nakup' },
+  { value: 'bought', label: 'Kupljeno' },
+  { value: 'all', label: 'Vse' }
 ]
 
 const form = reactive({
@@ -45,7 +45,7 @@ function formatPrice(value: number | null) {
   if (value === null) {
     return null
   }
-  return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
+  return value.toLocaleString('sl-SI', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
 }
 
 async function addItem() {
@@ -72,7 +72,7 @@ async function addItem() {
     form.price = ''
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to add that item. Check the name and price.'
+    errorMessage.value = 'Izdelka ni bilo mogoče dodati. Preveri ime in ceno.'
   } finally {
     saving.value = false
   }
@@ -88,7 +88,7 @@ async function toggleBought(item: ShoppingItemRecord) {
     })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to update that item.'
+    errorMessage.value = 'Izdelka ni bilo mogoče posodobiti.'
   }
 }
 
@@ -103,7 +103,7 @@ async function moveItem(item: ShoppingItemRecord, horizon: ShoppingHorizon) {
     await $fetch(`/api/shopping/items/${item.id}`, { method: 'PATCH', body: { horizon } })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to move that item.'
+    errorMessage.value = 'Izdelka ni bilo mogoče premakniti.'
   }
 }
 
@@ -114,7 +114,7 @@ async function deleteItem(item: ShoppingItemRecord) {
     await $fetch(`/api/shopping/items/${item.id}`, { method: 'DELETE' })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that item.'
+    errorMessage.value = 'Izdelka ni bilo mogoče izbrisati.'
   }
 }
 </script>
@@ -122,15 +122,15 @@ async function deleteItem(item: ShoppingItemRecord) {
 <template>
   <div v-if="overview" class="space-y-8">
     <AppPageHero
-      eyebrow="Deliberate Spending"
-      title="Shopping list"
-      subtitle="Sort what you want to buy by how soon it matters, then tick things off as they land."
+      eyebrow="Premišljeni nakupi"
+      title="Nakupovalni seznam"
+      subtitle="Razvrsti, kar želiš kupiti, po tem, kako kmalu to potrebuješ, nato kupljeno odkljukaj."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Still to buy</p>
+          <p class="eyebrow">Še za nakup</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ overview.openCount }}</p>
-          <p class="mt-2 text-sm text-muted">{{ formatPrice(overview.openCost) }} outstanding</p>
+          <p class="mt-2 text-sm text-muted">za plačilo {{ formatPrice(overview.openCost) }}</p>
         </PanelCard>
       </template>
     </AppPageHero>
@@ -141,25 +141,25 @@ async function deleteItem(item: ShoppingItemRecord) {
 
     <div class="grid gap-4 md:grid-cols-3">
       <PanelCard>
-        <p class="eyebrow">Tracked items</p>
+        <p class="eyebrow">Spremljani izdelki</p>
         <p class="mt-2 text-2xl font-semibold">{{ overview.totalCount }}</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Outstanding cost</p>
+        <p class="eyebrow">Znesek za nakup</p>
         <p class="mt-2 text-2xl font-semibold">{{ formatPrice(overview.openCost) }}</p>
-        <p class="mt-1 text-sm text-muted">Priced items only</p>
+        <p class="mt-1 text-sm text-muted">Samo izdelki s ceno</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Already bought</p>
+        <p class="eyebrow">Že kupljeno</p>
         <p class="mt-2 text-2xl font-semibold">{{ overview.boughtCount }}</p>
-        <p class="mt-1 text-sm text-muted">{{ formatPrice(overview.boughtCost) }} spent</p>
+        <p class="mt-1 text-sm text-muted">porabljeno {{ formatPrice(overview.boughtCost) }}</p>
       </PanelCard>
     </div>
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">New Item</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Add something to buy.</h2>
+        <p class="eyebrow">Nov izdelek</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Dodaj nekaj za nakup.</h2>
       </div>
       <form class="space-y-3" @submit.prevent="addItem">
         <div class="grid gap-3 md:grid-cols-[1.4fr_0.8fr_0.8fr]">
@@ -167,7 +167,7 @@ async function deleteItem(item: ShoppingItemRecord) {
             v-model="form.name"
             class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
             type="text"
-            placeholder="Item name, e.g. Standing desk"
+            placeholder="Ime izdelka, npr. dvižna miza"
             required
           />
           <input
@@ -176,25 +176,25 @@ async function deleteItem(item: ShoppingItemRecord) {
             type="number"
             step="0.01"
             min="0"
-            placeholder="Price (optional)"
+            placeholder="Cena (neobvezno)"
           />
           <select v-model="form.horizon" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-            <option value="short">Short-term</option>
-            <option value="medium">Medium-term</option>
-            <option value="long">Long-term</option>
+            <option value="short">Kratkoročno</option>
+            <option value="medium">Srednjeročno</option>
+            <option value="long">Dolgoročno</option>
           </select>
         </div>
         <input
           v-model="form.description"
           class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
           type="text"
-          placeholder="Description (optional), e.g. electric, 160cm wide"
+          placeholder="Opis (neobvezno), npr. električna, široka 160 cm"
         />
         <button
           class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
           :disabled="saving || !form.name.trim()"
         >
-          Add item
+          Dodaj izdelek
         </button>
       </form>
     </PanelCard>
@@ -211,23 +211,23 @@ async function deleteItem(item: ShoppingItemRecord) {
           {{ option.label }}
         </button>
       </div>
-      <p class="text-sm text-muted">Showing {{ visibleTotal }} of {{ overview.totalCount }} items</p>
+      <p class="text-sm text-muted">Prikazano {{ visibleTotal }} od {{ overview.totalCount }}</p>
     </div>
 
     <div class="grid gap-6 xl:grid-cols-3">
       <PanelCard v-for="group in overview.groups" :key="group.horizon" class="space-y-4">
         <div>
           <p class="eyebrow">{{ group.label }}</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ group.openCount }} to buy</h2>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">za nakup: {{ group.openCount }}</h2>
           <p class="mt-1 text-sm text-muted">{{ group.blurb }}</p>
           <p class="mt-2 text-sm font-semibold text-ink">
             {{ formatPrice(group.openCost) }}
-            <span class="font-normal text-muted"> · {{ group.boughtCount }} bought</span>
+            <span class="font-normal text-muted"> · kupljeno: {{ group.boughtCount }}</span>
           </p>
         </div>
 
         <p v-if="!visibleItems(group.items).length" class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-          {{ filter === 'bought' ? 'Nothing bought here yet.' : filter === 'open' ? 'Nothing on the list.' : 'No items yet.' }}
+          {{ filter === 'bought' ? 'Tukaj še ni kupljenih izdelkov.' : filter === 'open' ? 'Na seznamu ni ničesar.' : 'Izdelkov še ni.' }}
         </p>
 
         <div v-else class="space-y-3">
@@ -265,11 +265,11 @@ async function deleteItem(item: ShoppingItemRecord) {
                     :value="item.horizon"
                     @change="moveItem(item, ($event.target as HTMLSelectElement).value as ShoppingHorizon)"
                   >
-                    <option value="short">Short-term</option>
-                    <option value="medium">Medium-term</option>
-                    <option value="long">Long-term</option>
+                    <option value="short">Kratkoročno</option>
+                    <option value="medium">Srednjeročno</option>
+                    <option value="long">Dolgoročno</option>
                   </select>
-                  <button class="text-xs font-semibold text-rose-700" @click="deleteItem(item)">Delete</button>
+                  <button class="text-xs font-semibold text-rose-700" @click="deleteItem(item)">Izbriši</button>
                 </div>
               </div>
             </div>

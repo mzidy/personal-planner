@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'id') || ''
   const found = findGamePlanStep(id)
   if (!found?.step.add) {
-    throw createError({ statusCode: 404, statusMessage: 'That step has nothing to add.' })
+    throw createError({ statusCode: 404, message: 'Ta korak nima ničesar za dodati.' })
   }
   const { plan, step } = found
   const { kind, text } = found.step.add
@@ -20,10 +20,10 @@ export default defineEventHandler(async event => {
     } else {
       await usePlannerRepository().createObjective(user.id, {
         title: text,
-        detail: `Personal Game Plan · ${plan.title}: ${step.title}`,
+        detail: `Osebni akcijski načrt · ${plan.title}: ${step.title}`,
         status: 'focus',
         urgency: 'medium',
-        focusWindow: 'Morning deep work',
+        focusWindow: 'Jutranje poglobljeno delo',
         scheduledFor: null,
         dueDate: null
       })

@@ -36,7 +36,7 @@ onBeforeUnmount(() => {
             <p class="eyebrow">{{ eyebrow }}</p>
             <h3 class="mt-1 font-display text-2xl font-bold tracking-[-0.04em]">{{ title }}</h3>
           </div>
-          <button class="rounded-full bg-surface-low p-2 text-muted transition hover:text-ink" title="Close" @click="emit('close')">
+          <button class="rounded-full bg-surface-low p-2 text-muted transition hover:text-ink" title="Zapri" @click="emit('close')">
             <X class="h-4 w-4" />
           </button>
         </div>

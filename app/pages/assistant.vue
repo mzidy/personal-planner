@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AiBriefPayload, DashboardPayload } from '~~/shared/types/planner'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -47,11 +48,10 @@ async function sendChat() {
       await Promise.all([refresh(), refreshDashboard()])
     }
   } catch (error) {
-    const fetchError = error as { data?: { statusMessage?: string; message?: string }; message?: string }
-    chatError.value = fetchError?.data?.statusMessage || fetchError?.data?.message || fetchError?.message || 'Assistant request failed.'
+    chatError.value = requestErrorMessage(error, 'Zahteva pomočniku ni uspela.')
     chatMessages.value.push({
       role: 'assistant',
-      text: 'Something went wrong on my side — please try again.'
+      text: 'Nekaj je šlo narobe. Poskusi znova.'
     })
   } finally {
     chatBusy.value = false
@@ -62,18 +62,17 @@ async function sendChat() {
 <template>
   <div v-if="brief && dashboard" class="space-y-8">
     <AppPageHero
-      eyebrow="Executive AI"
-      title="Strategic brief & concierge"
-      subtitle="The assistant summarizes, ranks, and coaches — and can now add goals, priorities, diary entries, time blocks, and transactions on your behalf."
+      eyebrow="Pomočnik AI"
+      title="Pregled in pomoč"
+      subtitle="Pomočnik povzema, razvršča in svetuje, v tvojem imenu pa lahko tudi doda cilje, naloge, zapise v dnevnik, časovne bloke in transakcije."
     />
 
     <PanelCard class="space-y-5">
       <div>
-        <p class="eyebrow">Concierge Actions</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Ask me to add something.</h2>
+        <p class="eyebrow">Kaj zmore</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Prosi me, naj kaj dodam.</h2>
         <p class="mt-2 text-sm text-muted">
-          Try “Add a goal to run a marathon” or “Block tomorrow 9–10 for deep work”. I’ll ask for anything essential
-          that’s missing.
+          Poskusi »Dodaj cilj: preteči maraton« ali »Jutri od 9. do 10. ure rezerviraj čas za poglobljeno delo«. Če manjka kaj bistvenega, te vprašam.
         </p>
       </div>
 
@@ -95,7 +94,7 @@ async function sendChat() {
             </span>
           </div>
         </div>
-        <p v-if="chatBusy" class="text-sm text-muted">Thinking…</p>
+        <p v-if="chatBusy" class="text-sm text-muted">Razmišljam …</p>
       </div>
 
       <p v-if="chatError" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -107,14 +106,14 @@ async function sendChat() {
           v-model="chatInput"
           class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
           type="text"
-          placeholder="Add one goal, block time, log an expense…"
+          placeholder="Dodaj cilj, rezerviraj čas, vpiši strošek …"
           :disabled="chatBusy"
         />
         <button
           class="shrink-0 rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:opacity-50"
           :disabled="chatBusy || !chatInput.trim()"
         >
-          Send
+          Pošlji
         </button>
       </form>
     </PanelCard>
@@ -123,11 +122,11 @@ async function sendChat() {
       <PanelCard class="space-y-6">
         <div class="flex items-center justify-between">
           <div>
-            <p class="eyebrow">Concierge Session</p>
+            <p class="eyebrow">Pogovor</p>
             <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ brief.headline }}</h2>
           </div>
           <button class="rounded-full bg-surface-low px-4 py-2 text-sm font-semibold text-ink" @click="refresh()">
-            Refresh brief
+            Osveži pregled
           </button>
         </div>
 
@@ -155,8 +154,8 @@ async function sendChat() {
       <div class="grid gap-6">
         <PanelCard tone="dark" class="space-y-4">
           <div>
-            <p class="eyebrow text-white/55">Critical Focus</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Open priorities</h2>
+            <p class="eyebrow text-white/55">Najpomembnejše</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Odprte naloge</h2>
           </div>
           <div class="space-y-3">
             <div v-for="item in dashboard.objectives.slice(0, 3)" :key="item.id" class="rounded-soft bg-white/6 px-4 py-4">
@@ -168,8 +167,8 @@ async function sendChat() {
 
         <PanelCard class="space-y-4">
           <div>
-            <p class="eyebrow">Supporting context</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Today’s agenda</h2>
+            <p class="eyebrow">Za podlago</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Današnji urnik</h2>
           </div>
           <div class="space-y-3">
             <div v-for="item in dashboard.agenda" :key="item.id" class="rounded-soft bg-surface-low px-4 py-4">

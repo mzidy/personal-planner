@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
   const repository = usePlannerRepository()
   const parsed = registerSchema.safeParse(await readBody(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'Check the details and try again.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'Preveri podatke in poskusi znova.' })
   }
   const body = parsed.data
   const config = useRuntimeConfig()
@@ -40,13 +40,13 @@ export default defineEventHandler(async event => {
 
     throw createError({
       statusCode: 409,
-      statusMessage: 'This workspace is already initialized for a single account.'
+      message: 'Ta prostor je že pripravljen za en račun.'
     })
   }
 
   const existingUser = await repository.findUserByEmail(body.email)
   if (existingUser) {
-    throw createError({ statusCode: 409, statusMessage: 'An account with this email already exists.' })
+    throw createError({ statusCode: 409, message: 'Račun s to e-pošto že obstaja.' })
   }
 
   const user = await repository.createUser({

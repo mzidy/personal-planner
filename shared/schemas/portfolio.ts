@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date.')
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum zapiši kot LLLL-MM-DD.')
 
 export const portfolioRuleSchema = z.object({
   name: z.string().min(1).max(160),

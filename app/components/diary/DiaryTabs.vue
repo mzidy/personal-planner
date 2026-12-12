@@ -5,9 +5,9 @@
  * in one place and missed in another.
  */
 const TABS = [
-  { label: 'Overview', to: '/diary' },
-  { label: 'Notes', to: '/diary/notes' },
-  { label: 'Import', to: '/diary/import' }
+  { label: 'Pregled', to: '/diary' },
+  { label: 'Zapiski', to: '/diary/notes' },
+  { label: 'Uvoz', to: '/diary/import' }
 ]
 
 const route = useRoute()

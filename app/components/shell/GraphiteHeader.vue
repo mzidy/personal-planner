@@ -11,19 +11,19 @@ const { firstName } = useAppTheme()
     <button
       type="button"
       class="flex h-10 w-10 items-center justify-center rounded-lg border border-[#2B2F36] bg-[#1E2126] text-[#9AA1AC] lg:hidden"
-      aria-label="Open menu"
+      aria-label="Odpri meni"
       @click="emit('openNavigation')"
     >
       <Menu class="h-4 w-4" />
     </button>
     <label class="flex max-w-[520px] flex-1 items-center gap-2.5 rounded-lg border border-[#2B2F36] bg-[#1E2126] px-3.5 py-2.5 text-[#9AA1AC]">
       <Search class="h-4 w-4 shrink-0" />
-      <input type="search" placeholder="Search…  ⌘K" class="min-w-0 flex-1 border-0 bg-transparent text-sm text-[#E8EAEE] outline-none" />
+      <input type="search" placeholder="Išči … ⌘K" class="min-w-0 flex-1 border-0 bg-transparent text-sm text-[#E8EAEE] outline-none" />
     </label>
     <div class="ml-auto flex items-center gap-2.5">
       <button
         type="button"
-        aria-label="Notifications"
+        aria-label="Obvestila"
         class="hidden h-10 w-10 items-center justify-center rounded-lg border border-[#2B2F36] bg-[#1E2126] text-[#9AA1AC] sm:flex"
       >
         <Bell class="h-4 w-4" />

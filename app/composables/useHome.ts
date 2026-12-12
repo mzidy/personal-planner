@@ -4,12 +4,13 @@ import type { SavingsGoalRecord } from '~~/shared/types/savings'
 import type { StatsOverview } from '~~/shared/types/stats'
 import { dueOrder, partOfDay, savingsProgress, studyDays, studyStreak, studySummary } from '~~/shared/utils/home'
 import { isPlausibleWeight, localNoonIso, parseWeight, todayIso } from '~~/shared/utils/weigh-in'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
+const GREETINGS = { morning: 'Dobro jutro', afternoon: 'Dober dan', evening: 'Dober večer' } as const
 const URGENCY_ORDER: Record<UrgencyLevel, number> = { critical: 0, high: 1, medium: 2, low: 3 }
 
 function messageOf(error: unknown, fallback: string) {
-  const fetchError = error as { data?: { statusMessage?: string; message?: string } }
-  return fetchError?.data?.statusMessage || fetchError?.data?.message || fallback
+  return requestErrorMessage(error, fallback)
 }
 
 /**
@@ -39,7 +40,7 @@ export async function useHome() {
     today.value = todayIso()
   })
 
-  const greeting = computed(() => `Good ${partOfDay(hour.value)}, ${firstName.value}`)
+  const greeting = computed(() => `${GREETINGS[partOfDay(hour.value)]}, ${firstName.value}`)
   const blocksToday = computed(() => dashboard.value?.agenda.length ?? 0)
 
   const open = computed(() => (dashboard.value?.objectives || []).filter(item => item.status !== 'done'))
@@ -90,7 +91,7 @@ export async function useHome() {
       weighIn.weight = ''
       await refreshStats()
     } catch (error) {
-      weighInError.value = messageOf(error, 'That weigh-in could not be saved.')
+      weighInError.value = messageOf(error, 'Tehtanja ni bilo mogoče shraniti.')
     } finally {
       savingWeighIn.value = false
     }
@@ -108,7 +109,7 @@ export async function useHome() {
   async function logStudy() {
     const minutes = Math.round(Number(studyMinutes.value))
     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 480 || loggingStudy.value) {
-      studyError.value = 'Log between 1 and 480 minutes.'
+      studyError.value = 'Vpiši med 1 in 480 minut.'
       return
     }
     loggingStudy.value = true
@@ -118,7 +119,7 @@ export async function useHome() {
       await $fetch('/api/focus-sessions', {
         method: 'POST',
         body: {
-          title: 'Study time',
+          title: 'Učenje',
           plannedMinutes: Math.max(15, minutes),
           actualMinutes: minutes,
           startedAt: new Date(Date.parse(end) - minutes * 60_000).toISOString(),
@@ -127,7 +128,7 @@ export async function useHome() {
       })
       await refreshDashboard()
     } catch (error) {
-      studyError.value = messageOf(error, 'The study time could not be saved.')
+      studyError.value = messageOf(error, 'Časa učenja ni bilo mogoče shraniti.')
     } finally {
       loggingStudy.value = false
     }
@@ -159,7 +160,7 @@ export async function useHome() {
       weeklyAllowance: amount(goalForm.weeklyAllowance)
     }
     if (!body.title || body.targetAmount === null || Number.isNaN(body.targetAmount) || Number.isNaN(body.savedAmount)) {
-      goalError.value = 'Give the goal a name, a target and what is saved so far.'
+      goalError.value = 'Vpiši ime cilja, ciljni znesek in koliko je že privarčevano.'
       return
     }
     savingGoal.value = true
@@ -168,7 +169,7 @@ export async function useHome() {
       savings.value = await $fetch<{ goal: SavingsGoalRecord | null }>('/api/savings-goal', { method: 'PUT', body })
       editingGoal.value = false
     } catch (error) {
-      goalError.value = messageOf(error, 'The goal could not be saved.')
+      goalError.value = messageOf(error, 'Cilja ni bilo mogoče shraniti.')
     } finally {
       savingGoal.value = false
     }

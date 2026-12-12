@@ -90,7 +90,7 @@ describe('callRoborock', () => {
     const error = await callRoborock(target, [{ method: 'app_start' }]).catch(caught => caught)
     expect(error).toBeInstanceOf(RoborockDeviceError)
     expect(error.refused).toBe(true)
-    expect(error.message).toBe('The vacuum cannot do that in its current state.')
+    expect(error.message).toBe('Sesalnik tega v trenutnem stanju ne more narediti.')
   })
 
   it('gives up on a robot that does not answer, and still disconnects', async () => {

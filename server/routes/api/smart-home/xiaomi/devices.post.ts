@@ -12,7 +12,7 @@ export default defineEventHandler(async event => {
   const account = await repository.findAccountRow(user.id, 'xiaomi')
   const session = account ? repository.xiaomiState(account).session : undefined
   if (!account || !session) {
-    throw createError({ statusCode: 401, statusMessage: 'Connect the Xiaomi account again.' })
+    throw createError({ statusCode: 401, message: 'Znova poveži račun Xiaomi.' })
   }
 
   try {

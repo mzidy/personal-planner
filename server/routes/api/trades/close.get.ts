@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
   await assertRateLimit(event, 'trades-close', 60, 60_000)
   const parsed = closeOnDateQuerySchema.safeParse(getQuery(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'Give a ticker and a date.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'Navedi oznako in datum.' })
   }
   return fetchCloseOnDate(parsed.data.symbol, parsed.data.date)
 })

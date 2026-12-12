@@ -21,7 +21,7 @@ export default defineEventHandler(async event => {
   let call: RoborockCall
   if (body.action === 'fan') {
     if (body.value === undefined || !ROBOROCK_FAN_VALUES.has(body.value)) {
-      throw createError({ statusCode: 400, statusMessage: 'That suction setting is not one this app knows.' })
+      throw createError({ statusCode: 400, message: 'Te moči sesanja aplikacija ne pozna.' })
     }
     call = { method: 'set_custom_mode', params: [body.value] }
   } else {

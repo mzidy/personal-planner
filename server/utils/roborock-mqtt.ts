@@ -43,10 +43,10 @@ export interface RoborockCall {
 function describeRefusal(error: unknown) {
   const detail = error as { code?: number; message?: string } | string
   if (typeof detail === 'object' && detail?.code === -10007) {
-    return 'The vacuum cannot do that in its current state.'
+    return 'Sesalnik tega v trenutnem stanju ne more narediti.'
   }
   const text = typeof detail === 'string' ? detail : detail?.message
-  return `The vacuum refused: ${text || 'unknown reason'}.`
+  return `Sesalnik je ukaz zavrnil: ${text || 'neznan razlog'}.`
 }
 
 /**
@@ -78,7 +78,7 @@ export async function callRoborockSettled(
       false
     )
   } catch (error) {
-    throw new RoborockDeviceError(`Could not connect to Roborock's cloud: ${(error as Error)?.message || 'unknown error'}.`)
+    throw new RoborockDeviceError(`Povezava z oblakom Roborock ni uspela: ${(error as Error)?.message || 'neznana napaka'}.`)
   }
 
   const waiting = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
@@ -101,7 +101,7 @@ export async function callRoborockSettled(
       if (response.error) {
         pending.reject(new RoborockDeviceError(describeRefusal(response.error), true))
       } else if (response.result === 'unknown_method') {
-        pending.reject(new RoborockDeviceError('This vacuum does not support that command.', true))
+        pending.reject(new RoborockDeviceError('Ta sesalnik ne podpira tega ukaza.', true))
       } else {
         pending.resolve(response.result)
       }
@@ -125,7 +125,7 @@ export async function callRoborockSettled(
           timers.add(
             setTimeout(() => {
               if (waiting.delete(id)) {
-                reject(new RoborockDeviceError('The vacuum did not answer. It may be offline or out of Wi-Fi range.'))
+                reject(new RoborockDeviceError('Sesalnik se ni odzval. Morda je izklopljen ali zunaj dosega Wi-Fi.'))
               }
             }, timeoutMs)
           )

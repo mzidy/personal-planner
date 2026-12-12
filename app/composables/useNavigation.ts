@@ -63,49 +63,49 @@ export interface NavItem {
  */
 function teenNavigation(aiLabel: string): NavItem[] {
   return [
-    { label: 'Home', to: '/dashboard', icon: LayoutDashboard },
+    { label: 'Domov', to: '/dashboard', icon: LayoutDashboard },
     {
-      label: 'Homework',
+      label: 'Domače naloge',
       to: '/priorities',
       icon: Target,
       children: [
-        { label: 'Homework', to: '/priorities', icon: Target },
-        { label: 'Daily routine', to: '/priorities/routine', icon: Repeat }
+        { label: 'Domače naloge', to: '/priorities', icon: Target },
+        { label: 'Dnevna rutina', to: '/priorities/routine', icon: Repeat }
       ]
     },
-    { label: 'Goals', to: '/goals', icon: Trophy },
-    { label: 'Game plan', to: '/game-plan', icon: MapIcon },
+    { label: 'Cilji', to: '/goals', icon: Trophy },
+    { label: 'Akcijski načrt', to: '/game-plan', icon: MapIcon },
     {
-      label: 'Pocket money',
+      label: 'Žepnina',
       to: '/finance',
       icon: PiggyBank,
       children: [
-        { label: 'Overview', to: '/finance', icon: Wallet },
-        { label: 'Income', to: '/finance/income', icon: Landmark },
-        { label: 'Expenses', to: '/finance/expenses', icon: ReceiptText }
+        { label: 'Pregled', to: '/finance', icon: Wallet },
+        { label: 'Prihodki', to: '/finance/income', icon: Landmark },
+        { label: 'Odhodki', to: '/finance/expenses', icon: ReceiptText }
       ]
     },
-    { label: 'Sport & health', to: '/stats', icon: HeartPulse },
-    { label: 'Shopping list', to: '/shopping', icon: ShoppingCart },
-    { label: 'Calendar', to: '/calendar', icon: CalendarDays },
+    { label: 'Šport in zdravje', to: '/stats', icon: HeartPulse },
+    { label: 'Nakupovalni seznam', to: '/shopping', icon: ShoppingCart },
+    { label: 'Koledar', to: '/calendar', icon: CalendarDays },
     {
-      label: 'Journal',
+      label: 'Dnevnik',
       to: '/diary',
       icon: BookOpen,
       children: [
-        { label: 'Journal', to: '/diary', icon: BookOpen },
-        { label: 'Notes', to: '/diary/notes', icon: StickyNote },
-        { label: 'Import', to: '/diary/import', icon: ImageUp }
+        { label: 'Dnevnik', to: '/diary', icon: BookOpen },
+        { label: 'Zapiski', to: '/diary/notes', icon: StickyNote },
+        { label: 'Uvoz', to: '/diary/import', icon: ImageUp }
       ]
     },
-    { label: 'Smart Home', to: '/smart-home', icon: House },
+    { label: 'Pametni dom', to: '/smart-home', icon: House },
     { label: aiLabel, to: '/assistant', icon: Bot, accent: true },
     {
-      label: 'Learn with AI',
+      label: 'Učenje z AI',
       to: '/learning',
       icon: GraduationCap,
       children: [
-        { label: 'Notebook', to: '/learning', icon: GraduationCap },
+        { label: 'Zvezek', to: '/learning', icon: GraduationCap },
         { label: 'Claudemy', to: '/learning/claudemy', icon: Headphones, match: ['/learning/claudemy'] }
       ]
     }
@@ -117,7 +117,7 @@ export function useNavigation() {
   const { theme, isTeen } = useAppTheme()
 
   const all: NavItem[] = [
-    { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+    { label: 'Pregled', to: '/dashboard', icon: LayoutDashboard },
     {
       label: 'Finance',
       to: '/finance',
@@ -126,66 +126,66 @@ export function useNavigation() {
       // for the sidebar to stay expanded and highlighted while you are in there.
       match: ['/investments'],
       children: [
-        { label: 'Overview', to: '/finance', icon: Wallet },
-        { label: 'Investing', to: '/finance/investing', icon: TrendingUp },
-        { label: 'Income', to: '/finance/income', icon: Landmark },
-        { label: 'Expenses', to: '/finance/expenses', icon: ReceiptText },
-        { label: 'Portfolio management', to: '/finance/portfolio', icon: Scale },
-        { label: 'Active trades', to: '/finance/trades', icon: ArrowLeftRight },
-        { label: 'Investments', to: '/investments', icon: CandlestickChart, match: ['/investments'] },
-        { label: 'Investment calculator', to: '/investments/calculator', icon: Calculator }
+        { label: 'Pregled', to: '/finance', icon: Wallet },
+        { label: 'Vlaganje', to: '/finance/investing', icon: TrendingUp },
+        { label: 'Prihodki', to: '/finance/income', icon: Landmark },
+        { label: 'Odhodki', to: '/finance/expenses', icon: ReceiptText },
+        { label: 'Upravljanje portfelja', to: '/finance/portfolio', icon: Scale },
+        { label: 'Aktivni posli', to: '/finance/trades', icon: ArrowLeftRight },
+        { label: 'Naložbe', to: '/investments', icon: CandlestickChart, match: ['/investments'] },
+        { label: 'Naložbeni kalkulator', to: '/investments/calculator', icon: Calculator }
       ]
     },
     {
-      label: 'Tasks',
+      label: 'Naloge',
       to: '/priorities',
       icon: Target,
       children: [
-        { label: 'Overview', to: '/priorities', icon: Target },
-        { label: 'Daily routine', to: '/priorities/routine', icon: Repeat }
+        { label: 'Pregled', to: '/priorities', icon: Target },
+        { label: 'Dnevna rutina', to: '/priorities/routine', icon: Repeat }
       ]
     },
     {
-      label: 'Goals',
+      label: 'Cilji',
       to: '/goals',
       icon: Trophy,
       children: [
-        { label: 'Overview', to: '/goals', icon: Trophy },
-        { label: 'Habit guide', to: '/goals/guide', icon: Compass }
+        { label: 'Pregled', to: '/goals', icon: Trophy },
+        { label: 'Vodnik za navade', to: '/goals/guide', icon: Compass }
       ]
     },
-    { label: 'Personal Game Plan', short: 'Game plan', to: '/game-plan', icon: MapIcon },
+    { label: 'Osebni akcijski načrt', short: 'Akcijski načrt', to: '/game-plan', icon: MapIcon },
     {
-      label: 'Personal stats',
-      short: 'Stats',
+      label: 'Moji podatki',
+      short: 'Statistika',
       to: '/stats',
       icon: HeartPulse,
       children: [
-        { label: 'Overview', to: '/stats', icon: HeartPulse },
-        { label: 'Personal Growth', to: '/stats/growth', icon: Sprout }
+        { label: 'Pregled', to: '/stats', icon: HeartPulse },
+        { label: 'Osebna rast', to: '/stats/growth', icon: Sprout }
       ]
     },
-    { label: 'Shopping list', short: 'Shopping', to: '/shopping', icon: ShoppingCart },
-    { label: 'Calendar', to: '/calendar', icon: CalendarDays },
+    { label: 'Nakupovalni seznam', short: 'Nakupi', to: '/shopping', icon: ShoppingCart },
+    { label: 'Koledar', to: '/calendar', icon: CalendarDays },
     {
-      label: 'Diary',
+      label: 'Dnevnik',
       to: '/diary',
       icon: BookOpen,
       children: [
-        { label: 'Overview', to: '/diary', icon: BookOpen },
-        { label: 'Notes', to: '/diary/notes', icon: StickyNote },
-        { label: 'Import', to: '/diary/import', icon: ImageUp }
+        { label: 'Pregled', to: '/diary', icon: BookOpen },
+        { label: 'Zapiski', to: '/diary/notes', icon: StickyNote },
+        { label: 'Uvoz', to: '/diary/import', icon: ImageUp }
       ]
     },
-    { label: 'Smart Home', to: '/smart-home', icon: House },
-    { label: 'AI Assistant', to: '/assistant', icon: Bot, accent: true },
+    { label: 'Pametni dom', to: '/smart-home', icon: House },
+    { label: 'Pomočnik AI', to: '/assistant', icon: Bot, accent: true },
     {
-      label: 'AI Learning',
+      label: 'Učenje z AI',
       to: '/learning',
       icon: GraduationCap,
       accent: true,
       children: [
-        { label: 'Notebook', to: '/learning', icon: GraduationCap },
+        { label: 'Zvezek', to: '/learning', icon: GraduationCap },
         { label: 'Claudemy', to: '/learning/claudemy', icon: Headphones, match: ['/learning/claudemy'] }
       ]
     }
@@ -193,7 +193,7 @@ export function useNavigation() {
 
   return computed(() => {
     if (isTeen.value) {
-      return teenNavigation(theme.value === 'chrome' ? 'Study buddy ✦' : 'AI Buddy')
+      return teenNavigation(theme.value === 'chrome' ? 'Učni pomočnik ✦' : 'Pomočnik AI')
     }
     if (!isBasic.value) {
       return all

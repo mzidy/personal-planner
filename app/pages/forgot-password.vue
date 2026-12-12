@@ -23,9 +23,9 @@ async function submit() {
     })
 
     debugToken.value = response.debugToken || ''
-    message.value = 'If the account exists, a reset flow has been prepared.'
+    message.value = 'Če račun obstaja, je ponastavitev pripravljena.'
   } catch (error) {
-    message.value = error instanceof Error ? error.message : 'Unable to start the reset flow.'
+    message.value = error instanceof Error ? error.message : 'Ponastavitve ni bilo mogoče začeti.'
   } finally {
     pending.value = false
   }
@@ -35,17 +35,16 @@ async function submit() {
 <template>
   <div class="space-y-8">
     <div class="space-y-3">
-      <p class="eyebrow">Password Reset</p>
-      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Recover access.</h1>
+      <p class="eyebrow">Ponastavitev gesla</p>
+      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Povrni dostop.</h1>
       <p class="text-base leading-7 text-muted">
-        Start a password reset for the owner account. In demo mode, the token is surfaced directly so
-        the flow remains testable without email delivery.
+        Začni ponastavitev gesla za svoj račun. V predstavitvenem načinu se koda pokaže kar tukaj, zato e-pošta ni potrebna.
       </p>
     </div>
 
     <form class="space-y-4" @submit.prevent="submit">
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Email</span>
+        <span class="text-sm font-medium text-ink">E-pošta</span>
         <input
           v-model="form.email"
           class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -56,7 +55,7 @@ async function submit() {
       </label>
 
       <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white transition hover:scale-[1.01]" :disabled="pending">
-        {{ pending ? 'Preparing reset...' : 'Prepare reset link' }}
+        {{ pending ? 'Pripravljanje …' : 'Pripravi povezavo za ponastavitev' }}
       </button>
     </form>
 
@@ -69,11 +68,11 @@ async function submit() {
       class="inline-flex rounded-full bg-surface-low px-5 py-3 font-semibold text-ink"
       :to="`/reset-password?token=${debugToken}`"
     >
-      Continue with demo reset token
+      Nadaljuj s predstavitveno kodo
     </NuxtLink>
 
     <div class="text-sm text-muted">
-      Remembered it? <NuxtLink class="text-ink" to="/login">Back to sign in</NuxtLink>
+      Se geslo spomniš? <NuxtLink class="text-ink" to="/login">Nazaj na prijavo</NuxtLink>
     </div>
   </div>
 </template>

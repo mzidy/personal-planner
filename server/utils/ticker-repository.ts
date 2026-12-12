@@ -1,3 +1,4 @@
+import { httpErrorMessage } from '~~/server/utils/http-error'
 import type Anthropic from '@anthropic-ai/sdk'
 import { and, desc, eq } from 'drizzle-orm'
 import type {
@@ -22,15 +23,16 @@ const SYSTEM_PROMPT = `You are writing a blunt, even-handed assessment of a list
 You will be given computed technical indicators and fundamental figures taken from the company's own SEC filings. Work only from those numbers plus what you already know about the business. Never invent a figure that is not provided.
 
 Write in this structure, using these exact markdown headings:
-## The read
-## What the technicals say
-## What the fundamentals say
-## The bear case
-## What would change my mind
+## Ocena
+## Kaj pravi tehnična slika
+## Kaj pravijo temeljni podatki
+## Kaj govori proti
+## Kaj bi spremenilo mnenje
 
 Rules:
+- Write the whole review in Slovenian.
 - Be honest and specific. If the numbers are mediocre, say so plainly.
-- The bear case section is mandatory and must be genuine, not a token caveat.
+- The section "Kaj govori proti" is the bear case; it is mandatory and must be genuine, not a token caveat.
 - Name what the data does not tell you. If fundamentals are missing, say the read is thinner because of it.
 - Quote the actual numbers you are reasoning from.
 - No price targets, no buy/sell/hold rating, no position sizing.
@@ -96,19 +98,12 @@ async function writeReview(
       .join('\n')
       .trim()
 
-    return { review, reviewError: review ? '' : 'Claude returned an empty response.' }
+    return { review, reviewError: review ? '' : 'Claude je vrnil prazen odgovor.' }
   } catch (error) {
     // The metrics are the substance; a missing narrative must not fail the request.
-    const statusMessage =
-      error && typeof error === 'object' && 'statusMessage' in error
-        ? String((error as { statusMessage?: string }).statusMessage)
-        : null
-
     return {
       review: '',
-      reviewError:
-        statusMessage ||
-        (error instanceof Error ? error.message : 'Claude could not be reached for the written review.')
+      reviewError: httpErrorMessage(error) || (error instanceof Error ? error.message : 'Claude za pisno oceno ni bil dosegljiv.')
     }
   }
 }

@@ -1,4 +1,5 @@
 import type { CurrencyTotals } from '~~/shared/types/trades'
+import { decimal } from '~~/shared/utils/slovene'
 
 /** What a trade dialog is for: a new entry, changing one, or closing an active one. */
 export type TradeDialogMode = 'add' | 'edit' | 'close'
@@ -10,9 +11,9 @@ export function useTradeFormat() {
       return '—'
     }
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(value)
+      return new Intl.NumberFormat('sl-SI', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(value)
     } catch {
-      return `${value.toFixed(2)} ${currency}`
+      return `${decimal(value, 2)} ${currency}`
     }
   }
 
@@ -27,7 +28,7 @@ export function useTradeFormat() {
     if (value === null || value === undefined) {
       return '—'
     }
-    return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(digits)}${suffix}`
+    return `${value > 0 ? '+' : value < 0 ? '−' : ''}${decimal(Math.abs(value), digits)}${suffix}`
   }
 
   /** Percentage points: the gap between two returns. */
@@ -43,7 +44,7 @@ export function useTradeFormat() {
   }
 
   function shares(quantity: number) {
-    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(quantity)
+    return new Intl.NumberFormat('sl-SI', { maximumFractionDigits: 4 }).format(quantity)
   }
 
   /** Oct 1, with the year only when it is not this one. */
@@ -53,7 +54,7 @@ export function useTradeFormat() {
     }
     const value = new Date(`${date}T12:00:00`)
     const sameYear = value.getFullYear() === new Date().getFullYear()
-    return value.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })
+    return value.toLocaleDateString('sl-SI', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })
   }
 
   function totals(values: CurrencyTotals) {

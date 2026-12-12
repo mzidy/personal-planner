@@ -83,7 +83,7 @@ export function detectTable(lines: OcrLine[], minimumGapRatio = 1.2): TableDetec
   const populated = lines.filter(line => line.words.some(word => word.text.trim()))
 
   if (populated.length < 2) {
-    return { rows: [], columnCount: 0, isTable: false, reason: 'Not enough lines of text.' }
+    return { rows: [], columnCount: 0, isTable: false, reason: 'Premalo vrstic besedila.' }
   }
 
   const allWords = populated.flatMap(line => line.words.filter(word => word.text.trim()))
@@ -98,7 +98,7 @@ export function detectTable(lines: OcrLine[], minimumGapRatio = 1.2): TableDetec
       rows: populated.map(line => [line.words.map(word => word.text).join(' ').trim()]),
       columnCount: 1,
       isTable: false,
-      reason: 'No column gaps found — this looks like plain text.'
+      reason: 'Stolpcev ni bilo mogoče ločiti, verjetno gre za navadno besedilo.'
     }
   }
 
@@ -123,7 +123,7 @@ export function detectTable(lines: OcrLine[], minimumGapRatio = 1.2): TableDetec
       rows: populated.map(line => [line.words.map(word => word.text).join(' ').trim()]),
       columnCount: 1,
       isTable: false,
-      reason: 'Most lines only fill one column — treating it as plain text.'
+      reason: 'Večina vrstic ima samo en stolpec, zato je to navadno besedilo.'
     }
   }
 
@@ -131,7 +131,7 @@ export function detectTable(lines: OcrLine[], minimumGapRatio = 1.2): TableDetec
     rows,
     columnCount,
     isTable: true,
-    reason: `${rows.length} rows × ${columnCount} columns.`
+    reason: `Vrstice: ${rows.length} × stolpci: ${columnCount}.`
   }
 }
 

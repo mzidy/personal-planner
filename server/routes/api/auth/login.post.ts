@@ -11,7 +11,7 @@ export default defineEventHandler(async event => {
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
-      statusMessage: parsed.error.issues[0]?.message || 'Enter a valid email and password.'
+      message: parsed.error.issues[0]?.message || 'Vpiši veljavno e-pošto in geslo.'
     })
   }
 
@@ -19,12 +19,12 @@ export default defineEventHandler(async event => {
   const user = await repository.findUserByEmail(body.email)
 
   if (!user || !user.passwordHash) {
-    throw createError({ statusCode: 401, statusMessage: 'Invalid email or password.' })
+    throw createError({ statusCode: 401, message: 'Napačna e-pošta ali geslo.' })
   }
 
   const valid = await verifyPassword(user.passwordHash, body.password)
   if (!valid) {
-    throw createError({ statusCode: 401, statusMessage: 'Invalid email or password.' })
+    throw createError({ statusCode: 401, message: 'Napačna e-pošta ali geslo.' })
   }
 
   await repository.createAuditEvent(user.id, 'login', 'session', null, { provider: 'password' })

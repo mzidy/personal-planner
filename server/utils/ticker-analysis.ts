@@ -43,9 +43,9 @@ function technicalSignals(snapshot: Omit<TechnicalSnapshot, 'signals'>): string[
 
   if (sma50 !== null && sma200 !== null) {
     if (sma50 > sma200) {
-      signals.push('50-day average is above the 200-day — the longer-term trend is up.')
+      signals.push('50-dnevno povprečje je nad 200-dnevnim: dolgoročni trend je navzgor.')
     } else {
-      signals.push('50-day average is below the 200-day — the longer-term trend is down.')
+      signals.push('50-dnevno povprečje je pod 200-dnevnim: dolgoročni trend je navzdol.')
     }
   }
 
@@ -53,31 +53,31 @@ function technicalSignals(snapshot: Omit<TechnicalSnapshot, 'signals'>): string[
     const gap = round(((price - sma200) / sma200) * 100)
     signals.push(
       gap >= 0
-        ? `Trading ${gap}% above its 200-day average.`
-        : `Trading ${Math.abs(gap)}% below its 200-day average.`
+        ? `Cena je ${gap} % nad 200-dnevnim povprečjem.`
+        : `Cena je ${Math.abs(gap)} % pod 200-dnevnim povprečjem.`
     )
   }
 
   if (rsi14 !== null) {
-    if (rsi14 >= 70) signals.push(`RSI ${rsi14} — overbought by the conventional threshold.`)
-    else if (rsi14 <= 30) signals.push(`RSI ${rsi14} — oversold by the conventional threshold.`)
-    else signals.push(`RSI ${rsi14} — neither overbought nor oversold.`)
+    if (rsi14 >= 70) signals.push(`RSI ${rsi14}: po običajnem pragu prekupljeno.`)
+    else if (rsi14 <= 30) signals.push(`RSI ${rsi14}: po običajnem pragu preprodano.`)
+    else signals.push(`RSI ${rsi14}: niti prekupljeno niti preprodano.`)
   }
 
   if (rangePosition !== null) {
-    if (rangePosition >= 90) signals.push('Sitting in the top 10% of its 52-week range.')
-    else if (rangePosition <= 10) signals.push('Sitting in the bottom 10% of its 52-week range.')
-    else signals.push(`${rangePosition}% of the way up its 52-week range.`)
+    if (rangePosition >= 90) signals.push('V zgornjih 10 % 52-tedenskega razpona.')
+    else if (rangePosition <= 10) signals.push('V spodnjih 10 % 52-tedenskega razpona.')
+    else signals.push(`Na ${rangePosition} % poti do vrha 52-tedenskega razpona.`)
   }
 
   if (volatility !== null) {
-    if (volatility >= 45) signals.push(`Annualised volatility ${volatility}% — materially jumpier than the market.`)
-    else if (volatility <= 18) signals.push(`Annualised volatility ${volatility}% — calm.`)
-    else signals.push(`Annualised volatility ${volatility}%.`)
+    if (volatility >= 45) signals.push(`Letna nihajnost ${volatility} %: občutno bolj nemirno od trga.`)
+    else if (volatility <= 18) signals.push(`Letna nihajnost ${volatility} %: mirno.`)
+    else signals.push(`Letna nihajnost ${volatility} %.`)
   }
 
   if (return12m !== null) {
-    signals.push(`${return12m >= 0 ? 'Up' : 'Down'} ${Math.abs(return12m)}% over twelve months.`)
+    signals.push(`${return12m >= 0 ? 'Rast' : 'Padec'} za ${Math.abs(return12m)} % v dvanajstih mesecih.`)
   }
 
   return signals
@@ -112,7 +112,7 @@ export async function fetchTechnical(symbol: string): Promise<{
   if (closes.length < 2) {
     throw createError({
       statusCode: 404,
-      statusMessage: `No price history found for "${symbol}". Check the ticker.`
+      message: `Za »${symbol}« ni zgodovine cen. Preveri oznako.`
     })
   }
 
@@ -300,32 +300,32 @@ function fundamentalSignals(snapshot: Omit<FundamentalSnapshot, 'signals' | 'not
 
   if (snapshot.revenueGrowthPercent !== null) {
     const value = snapshot.revenueGrowthPercent
-    if (value >= 15) signals.push(`Revenue grew ${value}% year over year — fast.`)
-    else if (value >= 0) signals.push(`Revenue grew ${value}% year over year.`)
-    else signals.push(`Revenue shrank ${Math.abs(value)}% year over year.`)
+    if (value >= 15) signals.push(`Prihodki so v enem letu zrasli za ${value} %: hitra rast.`)
+    else if (value >= 0) signals.push(`Prihodki so v enem letu zrasli za ${value} %.`)
+    else signals.push(`Prihodki so se v enem letu zmanjšali za ${Math.abs(value)} %.`)
   }
 
   if (snapshot.netMarginPercent !== null) {
     const value = snapshot.netMarginPercent
-    if (value >= 20) signals.push(`Net margin ${value}% — highly profitable.`)
-    else if (value > 0) signals.push(`Net margin ${value}%.`)
-    else signals.push(`Net margin ${value}% — lossmaking at the bottom line.`)
+    if (value >= 20) signals.push(`Čista marža ${value} %: zelo dobičkonosno.`)
+    else if (value > 0) signals.push(`Čista marža ${value} %.`)
+    else signals.push(`Čista marža ${value} %: podjetje posluje z izgubo.`)
   }
 
   if (snapshot.returnOnEquityPercent !== null) {
-    signals.push(`Return on equity ${snapshot.returnOnEquityPercent}%.`)
+    signals.push(`Donos na kapital ${snapshot.returnOnEquityPercent} %.`)
   }
 
   if (snapshot.debtToEquity !== null) {
     const value = snapshot.debtToEquity
-    if (value >= 2) signals.push(`Liabilities are ${value}x equity — a leveraged balance sheet.`)
-    else signals.push(`Liabilities are ${value}x equity.`)
+    if (value >= 2) signals.push(`Obveznosti so ${value}-kratnik kapitala: zadolžena bilanca.`)
+    else signals.push(`Obveznosti so ${value}-kratnik kapitala.`)
   }
 
   if (snapshot.peRatio !== null) {
     const value = snapshot.peRatio
-    if (value < 0) signals.push('No meaningful P/E — the company lost money over the period.')
-    else if (value >= 40) signals.push(`P/E ${value} — the price already assumes a lot of growth.`)
+    if (value < 0) signals.push('P/E ni smiseln, ker je podjetje v tem obdobju poslovalo z izgubo.')
+    else if (value >= 40) signals.push(`P/E ${value}: cena že predvideva veliko rasti.`)
     else signals.push(`P/E ${value}.`)
   }
 
@@ -359,7 +359,7 @@ export async function fetchFundamental(symbol: string, price: number): Promise<F
   if (!match) {
     return {
       ...empty,
-      note: `${symbol.toUpperCase()} is not in the SEC's filer list — fundamentals are only available for US-listed filers. The technical read below still applies.`
+      note: `${symbol.toUpperCase()} ni na seznamu SEC. Temeljni podatki so na voljo samo za podjetja, ki poročajo v ZDA. Tehnični del spodaj vseeno velja.`
     }
   }
 
@@ -370,7 +370,7 @@ export async function fetchFundamental(symbol: string, price: number): Promise<F
   }).catch(() => null)
 
   if (!facts) {
-    return { ...empty, note: 'SEC EDGAR did not respond, so fundamentals are missing from this review.' }
+    return { ...empty, note: 'SEC EDGAR se ni odzval, zato v tej analizi ni temeljnih podatkov.' }
   }
 
   // Anchor everything to the most recent annual period that actually has a
@@ -388,7 +388,7 @@ export async function fetchFundamental(symbol: string, price: number): Promise<F
   if (!period) {
     return {
       ...empty,
-      note: `No annual filing figures could be read for ${match.title}. The technical read below still applies.`
+      note: `Za ${match.title} ni bilo mogoče prebrati letnih številk. Tehnični del spodaj vseeno velja.`
     }
   }
 
@@ -443,18 +443,18 @@ export async function fetchFundamental(symbol: string, price: number): Promise<F
     return {
       ...snapshot,
       signals: [],
-      note: `${match.title} files with the SEC, but no annual revenue or earnings figure could be read from its filings. The technical read below still applies.`
+      note: `${match.title} poroča pri SEC, vendar iz poročil ni bilo mogoče prebrati letnih prihodkov ali dobička. Tehnični del spodaj vseeno velja.`
     }
   }
 
   const staleNote =
     snapshot.fiscalPeriod && Date.now() - Date.parse(snapshot.fiscalPeriod) > 400 * 86400000
-      ? ' These are the most recent annual figures on file and are over a year old.'
+      ? ' To so zadnje objavljene letne številke in so starejše od enega leta.'
       : ''
 
   return {
     ...snapshot,
     signals: fundamentalSignals(snapshot),
-    note: `Annual figures from ${match.title}'s latest 10-K filing.${staleNote}`
+    note: `Letne številke iz zadnjega poročila 10-K podjetja ${match.title}.${staleNote}`
   }
 }

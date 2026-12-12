@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { dueTag, euros, savingsNote, type DueTone } from '~~/shared/utils/home'
+import { plural } from '~~/shared/utils/slovene'
 
 const {
   firstName,
@@ -42,7 +43,7 @@ const TAGS: Record<DueTone, string> = {
   calm: 'bg-white text-[#5F5577]'
 }
 
-const lessonsLabel = computed(() => `${blocksToday.value} ${blocksToday.value === 1 ? 'lesson' : 'lessons'}`)
+const lessonsLabel = computed(() => `${blocksToday.value} ${plural(blocksToday.value, 'ura', 'uri', 'ure', 'ur')}`)
 const card = 'rounded-[28px] border-[3px] border-white bg-white p-6 shadow-[inset_0_0_0_1px_#B8BCC9,0_16px_40px_rgba(31,21,53,0.10)] md:p-[26px]'
 const chrome = 'rounded-[28px] border-[3px] border-white bg-gradient-to-br from-white to-[#DCDDE6] p-6 shadow-[inset_0_0_0_1px_#B8BCC9] md:p-[26px]'
 const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text-sm font-bold text-white outline-none placeholder:text-[#B8BCC9]'
@@ -52,12 +53,12 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
   <div class="flex flex-col gap-5 text-[#1F1535]">
     <section class="flex flex-wrap items-end justify-between gap-4">
       <h1 class="font-display text-[40px] font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-[56px]">
-        hey {{ firstName }},<br />
-        <template v-if="streak > 0"><span class="text-[#FF3FA4]">{{ streak }} {{ streak === 1 ? 'day' : 'days' }}</span> strong ✦</template>
-        <template v-else>let's <span class="text-[#FF3FA4]">get going</span> ✦</template>
+        živjo, {{ firstName }},<br />
+        <template v-if="streak > 0"><span class="text-[#FF3FA4]">{{ streak }} {{ plural(streak, 'dan', 'dneva', 'dnevi', 'dni') }}</span> zapored ✦</template>
+        <template v-else>gremo <span class="text-[#FF3FA4]">v akcijo</span> ✦</template>
       </h1>
       <p class="rounded-full border-2 border-white bg-gradient-to-br from-white to-[#DCDDE6] px-[18px] py-2.5 font-extrabold shadow-[inset_0_0_0_1px_#B8BCC9]">
-        {{ lessonsLabel }} · {{ routineDone }} of {{ routineItems.length }} routines done
+        {{ lessonsLabel }} · opravljene rutine: {{ routineDone }} od {{ routineItems.length }}
       </p>
     </section>
 
@@ -65,15 +66,15 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
       <section class="flex flex-col gap-4" :class="card">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#5F5577]">Study streak · 2 weeks</p>
-            <h2 class="mt-1 font-display text-[32px] font-extrabold tracking-[-0.03em]">avg {{ study.averageMinutes }} min / day</h2>
+            <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#5F5577]">Učni niz · 2 tedna</p>
+            <h2 class="mt-1 font-display text-[32px] font-extrabold tracking-[-0.03em]">povpr. {{ study.averageMinutes }} min / dan</h2>
           </div>
           <p v-if="study.changePercent !== null" class="rounded-full bg-[#4FD3FF] px-3.5 py-2 font-extrabold">
-            {{ study.changePercent >= 0 ? '↑' : '↓' }} {{ Math.abs(study.changePercent) }}% vs last week
+            {{ study.changePercent >= 0 ? '↑' : '↓' }} {{ Math.abs(study.changePercent) }} % glede na prejšnji teden
           </p>
         </div>
 
-        <svg role="img" aria-label="Study minutes per day over two weeks" viewBox="0 0 600 200" class="block h-auto w-full">
+        <svg role="img" aria-label="Minute učenja na dan v zadnjih dveh tednih" viewBox="0 0 600 200" class="block h-auto w-full">
           <defs>
             <linearGradient id="chromeBars" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#FF3FA4" />
@@ -93,24 +94,24 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
           >
             <title>{{ bar.day }}: {{ bar.minutes }} min</title>
           </rect>
-          <text x="8" y="196" font-size="11" fill="#5F5577" font-weight="800">LAST WEEK</text>
-          <text x="302" y="196" font-size="11" fill="#5F5577" font-weight="800">THIS WEEK</text>
-          <text x="548" :y="Math.max(12, bars[13]!.y - 10)" font-size="11" fill="#1F1535" font-weight="800">TODAY</text>
+          <text x="8" y="196" font-size="11" fill="#5F5577" font-weight="800">PREJŠNJI TEDEN</text>
+          <text x="302" y="196" font-size="11" fill="#5F5577" font-weight="800">TA TEDEN</text>
+          <text x="548" :y="Math.max(12, bars[13]!.y - 10)" font-size="11" fill="#1F1535" font-weight="800">DANES</text>
         </svg>
 
         <form class="flex flex-wrap items-center gap-2" @submit.prevent="logStudy">
-          <span class="text-sm font-extrabold text-[#5F5577]">Studied today</span>
+          <span class="text-sm font-extrabold text-[#5F5577]">Učenje danes</span>
           <input
             v-model="studyMinutes"
             type="number"
             min="1"
             max="480"
             class="w-20 rounded-full border-2 border-[#B8BCC9] bg-white px-3 py-1.5 text-center font-extrabold outline-none"
-            aria-label="Minutes studied"
+            aria-label="Minute učenja"
           />
           <span class="text-sm font-bold text-[#5F5577]">min</span>
           <button class="rounded-full bg-[#FF3FA4] px-4 py-1.5 text-sm font-extrabold text-white disabled:opacity-50" :disabled="loggingStudy">
-            {{ loggingStudy ? 'Saving…' : 'Add ✦' }}
+            {{ loggingStudy ? 'Shranjevanje …' : 'Dodaj ✦' }}
           </button>
           <p v-if="studyError" class="basis-full text-xs font-bold text-[#C2187A]">{{ studyError }}</p>
         </form>
@@ -118,7 +119,7 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
         <div class="flex flex-col gap-2.5 rounded-[20px] bg-[#1F1535] p-5 text-white">
           <template v-if="!editingGoal && goal && goalProgress">
             <div class="flex items-baseline justify-between gap-3">
-              <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF]">Pocket money · {{ goal.title }}</p>
+              <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF]">Žepnina · {{ goal.title }}</p>
               <p class="shrink-0 font-display text-[22px] font-extrabold">
                 {{ euros(goal.savedAmount) }} <span class="font-body text-[13px] text-[#B8BCC9]">/ {{ euros(goal.targetAmount) }}</span>
               </p>
@@ -128,28 +129,28 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
             </div>
             <div class="flex items-center justify-between gap-3">
               <p class="text-[13px] font-semibold text-[#B8BCC9]">{{ savingsNote(goalProgress) }}</p>
-              <button type="button" class="shrink-0 text-xs font-extrabold text-[#4FD3FF]" @click="editGoal">Edit</button>
+              <button type="button" class="shrink-0 text-xs font-extrabold text-[#4FD3FF]" @click="editGoal">Uredi</button>
             </div>
           </template>
 
           <form v-else-if="editingGoal" class="grid gap-2 sm:grid-cols-2" @submit.prevent="saveGoal">
-            <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF] sm:col-span-2">Saving for</p>
-            <input v-model="goalForm.title" :class="field" class="sm:col-span-2" placeholder="Concert tickets" maxlength="60" />
-            <input v-model="goalForm.targetAmount" :class="field" inputmode="decimal" placeholder="Target €" aria-label="Target in euros" />
-            <input v-model="goalForm.savedAmount" :class="field" inputmode="decimal" placeholder="Saved so far €" aria-label="Saved so far in euros" />
-            <input v-model="goalForm.weeklyAllowance" :class="field" class="sm:col-span-2" inputmode="decimal" placeholder="Allowance per week € (optional)" aria-label="Allowance per week in euros" />
+            <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF] sm:col-span-2">Varčujem za</p>
+            <input v-model="goalForm.title" :class="field" class="sm:col-span-2" placeholder="Vstopnice za koncert" maxlength="60" />
+            <input v-model="goalForm.targetAmount" :class="field" inputmode="decimal" placeholder="Cilj €" aria-label="Cilj v evrih" />
+            <input v-model="goalForm.savedAmount" :class="field" inputmode="decimal" placeholder="Privarčevano €" aria-label="Privarčevano v evrih" />
+            <input v-model="goalForm.weeklyAllowance" :class="field" class="sm:col-span-2" inputmode="decimal" placeholder="Žepnina na teden € (neobvezno)" aria-label="Žepnina na teden v evrih" />
             <p v-if="goalError" class="text-xs font-bold text-[#FF3FA4] sm:col-span-2">{{ goalError }}</p>
             <div class="flex gap-2 sm:col-span-2">
               <button class="rounded-full bg-[#FF3FA4] px-4 py-2 text-sm font-extrabold disabled:opacity-50" :disabled="savingGoal">
-                {{ savingGoal ? 'Saving…' : 'Save' }}
+                {{ savingGoal ? 'Shranjevanje …' : 'Shrani' }}
               </button>
-              <button type="button" class="rounded-full px-4 py-2 text-sm font-bold text-[#B8BCC9]" @click="editingGoal = false">Cancel</button>
+              <button type="button" class="rounded-full px-4 py-2 text-sm font-bold text-[#B8BCC9]" @click="editingGoal = false">Prekliči</button>
             </div>
           </form>
 
           <button v-else type="button" class="text-left" @click="editGoal">
-            <span class="block text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF]">Pocket money</span>
-            <span class="mt-1 block font-display text-lg font-extrabold">Saving for something? Set a goal ✦</span>
+            <span class="block text-xs font-extrabold uppercase tracking-[0.12em] text-[#4FD3FF]">Žepnina</span>
+            <span class="mt-1 block font-display text-lg font-extrabold">Varčuješ za kaj? Nastavi cilj ✦</span>
           </button>
         </div>
       </section>
@@ -157,7 +158,7 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
       <div class="flex flex-col gap-5">
         <section class="flex flex-col gap-3" :class="chrome">
           <div class="flex items-baseline justify-between">
-            <h2 class="font-display text-[22px] font-extrabold uppercase tracking-[-0.02em]">Today's routine</h2>
+            <h2 class="font-display text-[22px] font-extrabold uppercase tracking-[-0.02em]">Današnja rutina</h2>
             <span class="font-extrabold">{{ routineDone }} / {{ routineItems.length }}</span>
           </div>
           <div class="flex flex-col gap-2">
@@ -170,19 +171,19 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
                 :disabled="pendingRoutine === item.templateId"
                 @click="toggleRoutine(item)"
               >
-                {{ item.state === 'done' ? 'done' : 'to do' }}
+                {{ item.state === 'done' ? 'opravljeno' : 'čaka' }}
               </button>
             </div>
             <p v-if="!routineItems.length" class="rounded-full bg-white px-4 py-3 text-sm font-bold text-[#5F5577]">
-              No routine yet — <NuxtLink to="/priorities/routine" class="text-[#C2187A]">add one ✦</NuxtLink>
+              Rutine še ni – <NuxtLink to="/priorities/routine" class="text-[#C2187A]">dodaj jo ✦</NuxtLink>
             </p>
           </div>
         </section>
 
         <section class="flex flex-col gap-3" :class="card">
           <div class="flex items-baseline justify-between">
-            <h2 class="font-display text-[22px] font-extrabold uppercase tracking-[-0.02em]">Homework</h2>
-            <span class="font-extrabold">{{ homework.length }} open</span>
+            <h2 class="font-display text-[22px] font-extrabold uppercase tracking-[-0.02em]">Domače naloge</h2>
+            <span class="font-extrabold">odprte: {{ homework.length }}</span>
           </div>
           <div class="flex flex-col gap-2">
             <NuxtLink
@@ -197,7 +198,7 @@ const field = 'w-full min-w-0 rounded-full border-0 bg-white/10 px-4 py-2.5 text
               </span>
             </NuxtLink>
             <p v-if="!homework.length" class="rounded-full bg-[#E9E3FF] px-4 py-3 text-sm font-bold text-[#5F5577]">
-              All clear ✦ <NuxtLink to="/priorities" class="text-[#C2187A]">add homework</NuxtLink>
+              Vse opravljeno ✦ <NuxtLink to="/priorities" class="text-[#C2187A]">dodaj domačo nalogo</NuxtLink>
             </p>
           </div>
         </section>

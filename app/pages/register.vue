@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { GENDERS, GENDER_LABELS, MAX_AGE, MIN_AGE, type Gender } from '~~/shared/utils/profile'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   layout: 'auth',
@@ -34,7 +35,7 @@ const earliestBirthDate = yearsAgo(MAX_AGE)
 
 async function submit() {
   if (!form.gender) {
-    errorMessage.value = 'Choose a gender, or "Prefer not to say".'
+    errorMessage.value = 'Izberi spol ali »Ne želim povedati«.'
     return
   }
 
@@ -54,8 +55,7 @@ async function submit() {
 
     await reloadNuxtApp({ path: '/dashboard', ttl: 0 })
   } catch (error) {
-    const fetchError = error as { data?: { statusMessage?: string; message?: string } }
-    errorMessage.value = fetchError?.data?.statusMessage || fetchError?.data?.message || 'The account could not be created.'
+    errorMessage.value = requestErrorMessage(error, 'Računa ni bilo mogoče ustvariti.')
   } finally {
     pending.value = false
   }
@@ -65,16 +65,15 @@ async function submit() {
 <template>
   <div class="space-y-8">
     <div v-if="bootstrap?.singleUserMode === false" class="space-y-3">
-      <p class="eyebrow">Create account</p>
-      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Start your own workspace.</h1>
-      <p class="text-base leading-7 text-muted">Everything you add stays in your account; no one else sees it.</p>
+      <p class="eyebrow">Ustvari račun</p>
+      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Začni s svojim prostorom.</h1>
+      <p class="text-base leading-7 text-muted">Vse, kar dodaš, ostane v tvojem računu. Nihče drug tega ne vidi.</p>
     </div>
     <div v-else class="space-y-3">
-      <p class="eyebrow">Initialize Workspace</p>
-      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Claim the private account.</h1>
+      <p class="eyebrow">Priprava prostora</p>
+      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Prevzemi zasebni račun.</h1>
       <p class="text-base leading-7 text-muted">
-        This product is scoped as a single-user workspace. Registration is available only before the
-        owner account is created.
+        Ta prostor je namenjen enemu uporabniku. Registracija je mogoča samo, dokler račun lastnika še ni ustvarjen.
       </p>
     </div>
 
@@ -82,16 +81,16 @@ async function submit() {
       v-if="bootstrap && !bootstrap.canRegister"
       class="rounded-panel border border-outline/15 bg-surface-low px-6 py-6 text-sm leading-7 text-muted"
     >
-      <p class="font-semibold text-ink">This workspace is already initialized.</p>
-      <p class="mt-2">Use the owner credentials or Google OAuth on the sign-in page instead.</p>
+      <p class="font-semibold text-ink">Ta prostor je že pripravljen.</p>
+      <p class="mt-2">Na strani za prijavo uporabi podatke lastnika ali Googlov račun.</p>
       <NuxtLink class="mt-4 inline-flex rounded-full bg-ink px-5 py-3 font-semibold text-white" to="/login">
-        Back to sign in
+        Nazaj na prijavo
       </NuxtLink>
     </div>
 
     <form v-else class="space-y-4" @submit.prevent="submit">
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Name</span>
+        <span class="text-sm font-medium text-ink">Ime</span>
         <input
           v-model="form.displayName"
           class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -103,7 +102,7 @@ async function submit() {
         />
       </label>
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Email</span>
+        <span class="text-sm font-medium text-ink">E-pošta</span>
         <input
           v-model="form.email"
           class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -113,7 +112,7 @@ async function submit() {
         />
       </label>
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Password</span>
+        <span class="text-sm font-medium text-ink">Geslo</span>
         <input
           v-model="form.password"
           class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -123,12 +122,12 @@ async function submit() {
           maxlength="128"
           required
         />
-        <span class="block text-xs text-muted">At least 10 characters.</span>
+        <span class="block text-xs text-muted">Vsaj 10 znakov.</span>
       </label>
 
       <fieldset class="space-y-2">
-        <legend class="text-sm font-medium text-ink">Gender</legend>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Gender">
+        <legend class="text-sm font-medium text-ink">Spol</legend>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Spol">
           <button
             v-for="gender in GENDERS"
             :key="gender"
@@ -149,7 +148,7 @@ async function submit() {
       </fieldset>
 
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Date of birth</span>
+        <span class="text-sm font-medium text-ink">Datum rojstva</span>
         <input
           v-model="form.birthDate"
           class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -169,12 +168,12 @@ async function submit() {
         class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white transition hover:scale-[1.01] disabled:opacity-60"
         :disabled="pending"
       >
-        {{ pending ? 'Creating account...' : bootstrap?.singleUserMode === false ? 'Create account' : 'Create owner account' }}
+        {{ pending ? 'Ustvarjanje računa …' : bootstrap?.singleUserMode === false ? 'Ustvari račun' : 'Ustvari račun lastnika' }}
       </button>
     </form>
 
     <div class="text-sm text-muted">
-      Already have an account? <NuxtLink class="text-ink" to="/login">Sign in</NuxtLink>
+      Že imaš račun? <NuxtLink class="text-ink" to="/login">Prijava</NuxtLink>
     </div>
   </div>
 </template>

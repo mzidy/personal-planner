@@ -2,16 +2,16 @@ import type { ClaudemyStage } from '../types/claudemy'
 
 /** The pipeline in order, with what the learner sees while each step runs. */
 export const CLAUDEMY_STAGES: { stage: ClaudemyStage; label: string; working: string }[] = [
-  { stage: 'mapping', label: 'Map the topic', working: 'Searching how the topic is usually taught' },
-  { stage: 'sourcing', label: 'Build the reading list', working: 'Searching the web for pages worth learning from' },
-  { stage: 'fetching', label: 'Fetch the pages', working: 'Fetching and saving the pages' },
-  { stage: 'reading', label: 'Read and take notes', working: 'Reading the pages and taking cited notes' },
-  { stage: 'clustering', label: 'Agreement map', working: 'Working out what the sources agree on, and where they split' },
-  { stage: 'planning', label: 'Lesson plan', working: 'Planning the lessons' },
-  { stage: 'sample', label: 'Sample lesson', working: 'Writing and checking lesson 1' },
-  { stage: 'feedback', label: 'Your feedback', working: 'Waiting for you to listen to lesson 1' },
-  { stage: 'writing', label: 'The rest', working: 'Writing and checking the remaining lessons' },
-  { stage: 'done', label: 'Ready', working: 'The course is ready' }
+  { stage: 'mapping', label: 'Razčleni temo', working: 'Iščem, kako se tema običajno poučuje' },
+  { stage: 'sourcing', label: 'Sestavi seznam virov', working: 'Na spletu iščem strani, vredne branja' },
+  { stage: 'fetching', label: 'Prenesi strani', working: 'Prenašam in shranjujem strani' },
+  { stage: 'reading', label: 'Preberi in zapiši', working: 'Berem strani in pišem zapiske z viri' },
+  { stage: 'clustering', label: 'Pregled soglasja', working: 'Ugotavljam, o čem se viri strinjajo in kje se razhajajo' },
+  { stage: 'planning', label: 'Načrt lekcij', working: 'Načrtujem lekcije' },
+  { stage: 'sample', label: 'Vzorčna lekcija', working: 'Pišem in preverjam 1. lekcijo' },
+  { stage: 'feedback', label: 'Tvoje pripombe', working: 'Čakam, da poslušaš 1. lekcijo' },
+  { stage: 'writing', label: 'Ostale lekcije', working: 'Pišem in preverjam preostale lekcije' },
+  { stage: 'done', label: 'Pripravljeno', working: 'Tečaj je pripravljen' }
 ]
 
 const WORKING = new Set<ClaudemyStage>(['mapping', 'sourcing', 'fetching', 'reading', 'clustering', 'planning', 'sample', 'writing'])

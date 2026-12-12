@@ -62,7 +62,7 @@ export async function fetchTickerSeries(rawSymbol: string): Promise<TickerSeries
   if (closes.length < 2) {
     throw createError({
       statusCode: 404,
-      statusMessage: `No price history found for "${symbol}". Check the ticker.`
+      message: `Za »${symbol}« ni zgodovine cen. Preveri oznako.`
     })
   }
 

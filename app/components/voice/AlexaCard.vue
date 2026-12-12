@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { plural } from '~~/shared/utils/slovene'
+
 interface AlexaStatus {
   linked: number
   lastUsedAt: string | null
@@ -32,7 +34,7 @@ function stopPolling() {
 /** The code is said as two groups of three, which Alexa hears most reliably. */
 const spoken = computed(() => (code.value ? `${code.value.code.slice(0, 3)} ${code.value.code.slice(3)}` : ''))
 const lastUsed = computed(() =>
-  status.value?.lastUsedAt ? new Date(status.value.lastUsedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null
+  status.value?.lastUsedAt ? new Date(status.value.lastUsedAt).toLocaleString('sl-SI', { dateStyle: 'medium', timeStyle: 'short' }) : null
 )
 
 async function createCode() {
@@ -53,7 +55,7 @@ async function createCode() {
       }
     }, 4000)
   } catch {
-    errorMessage.value = 'A link code could not be created.'
+    errorMessage.value = 'Kode za povezavo ni bilo mogoče ustvariti.'
   } finally {
     busy.value = false
   }
@@ -67,7 +69,7 @@ async function unlink() {
     code.value = null
     stopPolling()
   } catch {
-    errorMessage.value = 'Alexa could not be unlinked.'
+    errorMessage.value = 'Povezave z Alexo ni bilo mogoče prekiniti.'
   } finally {
     busy.value = false
   }
@@ -82,14 +84,14 @@ onBeforeUnmount(stopPolling)
       <div>
         <p class="eyebrow">Alexa</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ status?.linked ? 'Linked' : 'Talk to Serene through Alexa' }}
+          {{ status?.linked ? 'Povezana' : 'Pogovarjaj se z načrtovalnikom prek Alexe' }}
         </h2>
         <p class="mt-1 text-sm text-muted">
           <template v-if="status?.linked">
-            {{ status.linked === 1 ? 'One Alexa account adds' : `${status.linked} Alexa accounts add` }} to your planner<template v-if="lastUsed">
-              · last used {{ lastUsed }}</template>.
+            V tvoj načrtovalnik {{ plural(status.linked, 'dodaja', 'dodajata', 'dodajajo', 'dodaja') }} {{ status.linked }} {{ plural(status.linked, 'račun', 'računa', 'računi', 'računov') }} Alexa<template v-if="lastUsed">
+              · zadnja uporaba {{ lastUsed }}</template>.
           </template>
-          <template v-else>Link your Echo, then say “Alexa, ask agent smith to …”. English only.</template>
+          <template v-else>Poveži svoj Echo, nato reci »Alexa, ask agent smith to …«. Alexa razume samo angleške ukaze.</template>
         </p>
       </div>
       <div class="flex gap-2">
@@ -98,7 +100,7 @@ onBeforeUnmount(stopPolling)
           :disabled="busy"
           @click="createCode"
         >
-          {{ status?.linked ? 'Link another' : 'Link Alexa' }}
+          {{ status?.linked ? 'Poveži še eno' : 'Poveži Alexo' }}
         </button>
         <button
           v-if="status?.linked"
@@ -106,20 +108,20 @@ onBeforeUnmount(stopPolling)
           :disabled="busy"
           @click="unlink"
         >
-          Unlink
+          Prekini povezavo
         </button>
       </div>
     </div>
 
     <p v-if="status && !status.configured" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-      The skill is not connected on the server yet: its skill ID still has to be added to the app's settings.
+      Veščina še ni povezana s strežnikom: njen ID je treba dodati v nastavitve aplikacije.
     </p>
     <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ errorMessage }}</p>
 
     <div v-if="code" class="rounded-soft bg-surface-low px-5 py-4">
-      <p class="text-sm text-muted">Say to your Echo, within ten minutes:</p>
-      <p class="mt-2 font-display text-xl font-bold tracking-[-0.03em]">“Alexa, ask agent smith to link {{ spoken }}”</p>
-      <p class="mt-2 text-xs text-muted">This page notices when it worked.</p>
+      <p class="text-sm text-muted">V desetih minutah reci svojemu Echu:</p>
+      <p class="mt-2 font-display text-xl font-bold tracking-[-0.03em]">»Alexa, ask agent smith to link {{ spoken }}«</p>
+      <p class="mt-2 text-xs text-muted">Ta stran sama zazna, ko je povezava uspela.</p>
     </div>
 
     <div class="flex flex-wrap gap-2">

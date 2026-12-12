@@ -6,7 +6,7 @@ const answers = z
   .record(z.string(), z.string().max(2000))
   .refine(
     value => Object.keys(value).every(isHabitWizardFieldKey),
-    'Unknown wizard field.'
+    'Neznano polje.'
   )
 
 export const habitPlanSchema = z.object({

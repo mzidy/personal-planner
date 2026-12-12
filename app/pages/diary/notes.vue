@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { NoteRecord, NotesPayload } from '~~/shared/types/notes'
 import DiaryTabs from '~/components/diary/DiaryTabs.vue'
+import { plural } from '~~/shared/utils/slovene'
 
 const { toXlsx, toPdf } = useNoteExport()
 
@@ -34,7 +35,7 @@ async function addNote() {
     draft.value = ''
     await refresh()
   } catch {
-    errorMessage.value = 'That note could not be saved.'
+    errorMessage.value = 'Zapiska ni bilo mogoče shraniti.'
   } finally {
     saving.value = false
   }
@@ -65,7 +66,7 @@ async function deleteNote(note: NoteRecord) {
     await $fetch(`/api/notes/${note.id}`, { method: 'DELETE' })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that note.'
+    errorMessage.value = 'Zapiska ni bilo mogoče izbrisati.'
   }
 }
 
@@ -82,14 +83,14 @@ async function exportNote(note: NoteRecord, format: 'xlsx' | 'pdf') {
   try {
     await (format === 'xlsx' ? toXlsx(note) : toPdf(note))
   } catch {
-    errorMessage.value = `Could not build the ${format.toUpperCase()} file.`
+    errorMessage.value = `Datoteke ${format.toUpperCase()} ni bilo mogoče ustvariti.`
   } finally {
     exporting.value = null
   }
 }
 
 function stamp(value: string) {
-  return new Date(value).toLocaleString('en-US', {
+  return new Date(value).toLocaleString('sl-SI', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -108,16 +109,16 @@ function preview(body: string) {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Notes"
-      title="Everything you have captured"
-      subtitle="Typed here or read out of an image, each note is kept with the date and time it was saved."
+      eyebrow="Zapiski"
+      title="Vse, kar je zapisano"
+      subtitle="Zapiski, natipkani tukaj ali prebrani s slike, so shranjeni z datumom in uro."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Saved</p>
+          <p class="eyebrow">Shranjeno</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ notes.length }}</p>
           <p class="mt-2 text-sm text-muted">
-            {{ notes.filter(note => note.source === 'import').length }} from images
+            s slik: {{ notes.filter(note => note.source === 'import').length }}
           </p>
         </PanelCard>
       </template>
@@ -131,35 +132,35 @@ function preview(body: string) {
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">New note</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Write one</h2>
+        <p class="eyebrow">Nov zapisek</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Napiši zapisek</h2>
       </div>
       <form class="space-y-3" @submit.prevent="addNote">
         <textarea
           v-model="draft"
           class="min-h-[8rem] w-full rounded-2xl bg-surface-low px-4 py-3 leading-7 outline-none"
-          placeholder="Anything worth keeping."
+          placeholder="Karkoli je vredno shraniti."
         />
         <button
           class="rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:opacity-50"
           :disabled="saving || !draft.trim()"
         >
-          {{ saving ? 'Saving…' : 'Save note' }}
+          {{ saving ? 'Shranjevanje …' : 'Shrani zapisek' }}
         </button>
       </form>
     </PanelCard>
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">Saved notes</p>
+        <p class="eyebrow">Shranjeni zapiski</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ notes.length }} {{ notes.length === 1 ? 'note' : 'notes' }}
+          {{ notes.length }} {{ plural(notes.length, 'zapisek', 'zapiska', 'zapiski', 'zapiskov') }}
         </h2>
       </div>
 
       <p v-if="!notes.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm leading-6 text-muted">
-        Nothing yet — write one above, or
-        <NuxtLink to="/diary/import" class="font-semibold text-accent">import from an image</NuxtLink>.
+        Tukaj še ni ničesar. Napiši zapisek zgoraj ali
+        <NuxtLink to="/diary/import" class="font-semibold text-accent">ga uvozi s slike</NuxtLink>.
       </p>
 
       <div v-else class="space-y-3">
@@ -172,10 +173,10 @@ function preview(body: string) {
             >
               <div class="flex flex-wrap items-center gap-2">
                 <StatusPill
-                  :label="note.source === 'import' ? 'Image' : 'Typed'"
+                  :label="note.source === 'import' ? 'Slika' : 'Natipkano'"
                   :tone="note.source === 'import' ? 'teal' : 'mist'"
                 />
-                <StatusPill v-if="note.tableRows?.length" label="Table" tone="ink" />
+                <StatusPill v-if="note.tableRows?.length" label="Tabela" tone="ink" />
                 <span class="text-sm text-muted">{{ stamp(note.createdAt) }}</span>
                 <span v-if="note.sourceName" class="truncate text-xs text-muted" :title="note.sourceName">
                   {{ note.sourceName }}
@@ -191,7 +192,7 @@ function preview(body: string) {
                 class="text-xs font-semibold text-ink"
                 @click="expandedId = expandedId === note.id ? null : note.id"
               >
-                {{ expandedId === note.id ? 'Hide' : 'Open' }}
+                {{ expandedId === note.id ? 'Skrij' : 'Odpri' }}
               </button>
               <button
                 type="button"
@@ -216,7 +217,7 @@ function preview(body: string) {
                 @click="deleteNote(note)"
                 @blur="pendingDeleteId === note.id && disarmDelete()"
               >
-                {{ pendingDeleteId === note.id ? 'Confirm?' : 'Delete' }}
+                {{ pendingDeleteId === note.id ? 'Res izbrišem?' : 'Izbriši' }}
               </button>
             </div>
           </div>

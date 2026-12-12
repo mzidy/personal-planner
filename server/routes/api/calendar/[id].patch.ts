@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await usePlannerRepository().updateTimeBlock(user.id, getRouterParam(event, 'id') || '', patch)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Calendar block not found.' })
+    throw createError({ statusCode: 404, message: 'Časovnega bloka ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'time_block', record.id, patch)

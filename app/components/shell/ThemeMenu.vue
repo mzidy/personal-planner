@@ -21,7 +21,7 @@ const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 
 const options = computed(() => [
-  { value: 'auto' as ThemeChoice, label: 'Auto', detail: `${THEME_INFO[detected.value].label}, from your profile` },
+  { value: 'auto' as ThemeChoice, label: 'Samodejno', detail: `${THEME_INFO[detected.value].label}, glede na tvoj profil` },
   ...THEMES.map(theme => ({ value: theme as ThemeChoice, label: THEME_INFO[theme].label, detail: THEME_INFO[theme].audience }))
 ])
 
@@ -58,8 +58,8 @@ onBeforeUnmount(() => {
     <button
       type="button"
       :class="triggerClass"
-      title="Color scheme"
-      aria-label="Color scheme and account"
+      title="Barvna shema"
+      aria-label="Barvna shema in račun"
       :aria-expanded="open"
       @click="open = !open"
     >
@@ -72,8 +72,8 @@ onBeforeUnmount(() => {
       :class="[align === 'right' ? 'right-0' : 'left-0', up ? 'bottom-full mb-2' : 'top-full mt-2']"
     >
       <div>
-        <p class="eyebrow">Color scheme</p>
-        <ul class="mt-2 space-y-1" role="radiogroup" aria-label="Color scheme">
+        <p class="eyebrow">Barvna shema</p>
+        <ul class="mt-2 space-y-1" role="radiogroup" aria-label="Barvna shema">
           <li v-for="option in options" :key="option.value">
             <button
               type="button"
@@ -93,8 +93,8 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="!isTeen">
-        <p class="eyebrow">Menu</p>
-        <div class="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-surface-low p-1 text-xs font-semibold" role="radiogroup" aria-label="Menu size">
+        <p class="eyebrow">Meni</p>
+        <div class="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-surface-low p-1 text-xs font-semibold" role="radiogroup" aria-label="Velikost menija">
           <button
             v-for="option in (['basic', 'extended'] as const)"
             :key="option"
@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
             :class="mode === option ? 'bg-surface text-ink shadow-glass' : 'text-muted hover:text-ink'"
             @click="setMode(option)"
           >
-            {{ option === 'basic' ? 'Basic' : 'Extended' }}
+            {{ option === 'basic' ? 'Osnovno' : 'Razširjeno' }}
           </button>
         </div>
       </div>
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
         class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-muted transition hover:bg-surface-low hover:text-ink"
         @click="signOut"
       >
-        <LogOut class="h-4 w-4" /> Sign out
+        <LogOut class="h-4 w-4" /> Odjava
       </button>
     </div>
   </div>

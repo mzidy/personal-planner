@@ -11,8 +11,8 @@ const { data: overview, refresh } = await usePlannerFetch<GrowthOverview>(
 )
 
 const TABS = [
-  { label: 'Overview', to: '/stats' },
-  { label: 'Personal Growth', to: '/stats/growth' }
+  { label: 'Pregled', to: '/stats' },
+  { label: 'Osebna rast', to: '/stats/growth' }
 ]
 
 const route = useRoute()
@@ -57,7 +57,7 @@ async function save() {
     await refresh()
     return true
   } catch {
-    errorMessage.value = 'That answer could not be saved.'
+    errorMessage.value = 'Odgovora ni bilo mogoče shraniti.'
     return false
   } finally {
     saving.value = false
@@ -77,7 +77,7 @@ async function goTo(index: number) {
 
 function formatDate(value: string | null) {
   return value
-    ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    ? new Date(value).toLocaleDateString('sl-SI', { month: 'short', day: 'numeric', year: 'numeric' })
     : ''
 }
 </script>
@@ -85,13 +85,13 @@ function formatDate(value: string | null) {
 <template>
   <div v-if="overview" class="space-y-8">
     <AppPageHero
-      eyebrow="Personal Growth"
-      title="Questions worth sitting with"
-      subtitle="One at a time. Answers save as you move between steps, and you can change them whenever."
+      eyebrow="Osebna rast"
+      title="Vprašanja, vredna premisleka"
+      subtitle="Eno naenkrat. Odgovori se shranijo, ko greš na drug korak, in jih lahko kadarkoli spremeniš."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Answered</p>
+          <p class="eyebrow">Odgovorjeno</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">
             {{ overview.answeredCount }}<span class="text-2xl text-muted">/{{ overview.totalCount }}</span>
           </p>
@@ -130,13 +130,13 @@ function formatDate(value: string | null) {
                 ? 'bg-teal text-ink'
                 : 'bg-surface-low text-muted hover:bg-surface-high'
           "
-          :aria-label="`Step ${index + 1}: ${step.question}`"
+          :aria-label="`${index + 1}. korak: ${step.question}`"
           :aria-current="index === stepIndex ? 'step' : undefined"
           @click="goTo(index)"
         >
           {{ index + 1 }}
         </button>
-        <span class="ml-2 text-sm text-muted">Step {{ stepIndex + 1 }} of {{ steps.length }}</span>
+        <span class="ml-2 text-sm text-muted">{{ stepIndex + 1 }}. korak od {{ steps.length }}</span>
       </div>
 
       <!-- The question, given the room it deserves -->
@@ -149,20 +149,20 @@ function formatDate(value: string | null) {
 
       <div class="space-y-3">
         <label class="block">
-          <span class="eyebrow">Your answer</span>
+          <span class="eyebrow">Tvoj odgovor</span>
           <textarea
             v-model="draft"
             class="mt-2 min-h-[11rem] w-full rounded-2xl bg-surface-low px-4 py-3 leading-7 outline-none"
-            placeholder="Write it in your own words. There is no right answer."
+            placeholder="Napiši s svojimi besedami. Pravilnega odgovora ni."
           />
         </label>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-muted">
-            <span v-if="saving">Saving…</span>
-            <span v-else-if="isDirty">Unsaved changes</span>
-            <span v-else-if="currentStep.answeredAt">Saved {{ formatDate(currentStep.answeredAt) }}</span>
-            <span v-else>Not answered yet</span>
+            <span v-if="saving">Shranjevanje …</span>
+            <span v-else-if="isDirty">Neshranjene spremembe</span>
+            <span v-else-if="currentStep.answeredAt">Shranjeno {{ formatDate(currentStep.answeredAt) }}</span>
+            <span v-else>Še brez odgovora</span>
           </p>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -172,7 +172,7 @@ function formatDate(value: string | null) {
               :disabled="isFirst || saving"
               @click="goTo(stepIndex - 1)"
             >
-              Back
+              Nazaj
             </button>
             <button
               type="button"
@@ -180,7 +180,7 @@ function formatDate(value: string | null) {
               :disabled="saving || !isDirty"
               @click="save()"
             >
-              Save
+              Shrani
             </button>
             <button
               type="button"
@@ -188,7 +188,7 @@ function formatDate(value: string | null) {
               :disabled="isLast || saving"
               @click="goTo(stepIndex + 1)"
             >
-              Next
+              Naprej
             </button>
           </div>
         </div>
@@ -197,9 +197,9 @@ function formatDate(value: string | null) {
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">Your answers</p>
+        <p class="eyebrow">Tvoji odgovori</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ overview.answeredCount }} of {{ overview.totalCount }} answered
+          odgovorjeno {{ overview.answeredCount }} od {{ overview.totalCount }}
         </h2>
       </div>
 
@@ -214,7 +214,7 @@ function formatDate(value: string | null) {
             <p v-if="step.answer" class="mt-2 whitespace-pre-line text-sm leading-7 text-muted">
               {{ step.answer }}
             </p>
-            <p v-else class="mt-2 text-sm italic text-muted">Not answered yet — tap to write one.</p>
+            <p v-else class="mt-2 text-sm italic text-muted">Še brez odgovora. Tapni, da ga napišeš.</p>
           </button>
         </article>
       </div>

@@ -26,10 +26,10 @@ describe('birth dates', () => {
 
   it('refuses the future, under-13s and impossible ages', () => {
     expect(birthDateProblem('1990-05-14', '2026-10-23')).toBeNull()
-    expect(birthDateProblem('2026-10-24', '2026-10-23')).toBe('The date of birth cannot be in the future.')
-    expect(birthDateProblem('2013-10-24', '2026-10-23')).toBe('The minimum age is 13.')
+    expect(birthDateProblem('2026-10-24', '2026-10-23')).toBe('Datum rojstva ne more biti v prihodnosti.')
+    expect(birthDateProblem('2013-10-24', '2026-10-23')).toBe('Najnižja starost je 13 let.')
     expect(birthDateProblem('2013-10-23', '2026-10-23')).toBeNull()
-    expect(birthDateProblem('1900-01-01', '2026-10-23')).toBe('Check the year of birth.')
+    expect(birthDateProblem('1900-01-01', '2026-10-23')).toBe('Preveri leto rojstva.')
   })
 })
 

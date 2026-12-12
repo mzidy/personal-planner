@@ -9,7 +9,7 @@ export async function requireAppUser(event: H3Event): Promise<PlannerUserRecord>
   if (!user) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'The current session no longer maps to a user.'
+      message: 'Trenutna seja ne pripada več nobenemu uporabniku.'
     })
   }
 

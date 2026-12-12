@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   await assertRateLimit(event, 'watchlist-add', 20, 60_000)
   const parsed = watchlistAddSchema.safeParse(await readBody(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'That is not a ticker.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'To ni oznaka delnice.' })
   }
   const { symbol } = parsed.data
 

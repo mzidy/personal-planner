@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await useInvestmentsRepository().deletePosition(user.id, positionId)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Position not found.' })
+    throw createError({ statusCode: 404, message: 'Pozicije ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'delete', 'investment-position', record.id, {

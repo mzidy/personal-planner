@@ -16,7 +16,7 @@ function key() {
   const config = useRuntimeConfig() as { session?: { password?: string } }
   const password = config.session?.password || process.env.NUXT_SESSION_PASSWORD
   if (!password) {
-    throw createError({ statusCode: 503, statusMessage: 'NUXT_SESSION_PASSWORD is not set, so credentials cannot be stored.' })
+    throw createError({ statusCode: 503, message: 'NUXT_SESSION_PASSWORD is not set, so credentials cannot be stored.' })
   }
   return createHash('sha256').update(`serene-executive:smart-home:${password}`).digest()
 }

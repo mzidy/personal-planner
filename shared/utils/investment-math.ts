@@ -34,14 +34,14 @@ export const COMPOUND_PERIODS: Record<CompoundFrequency, number> = {
 }
 
 export const COMPOUND_LABELS: Record<CompoundFrequency, string> = {
-  annually: 'annually',
-  semiannually: 'semiannually',
-  quarterly: 'quarterly',
-  monthly: 'monthly',
-  semimonthly: 'semimonthly',
-  biweekly: 'biweekly',
-  weekly: 'weekly',
-  daily: 'daily'
+  annually: 'letno',
+  semiannually: 'polletno',
+  quarterly: 'četrtletno',
+  monthly: 'mesečno',
+  semimonthly: 'dvakrat mesečno',
+  biweekly: 'na dva tedna',
+  weekly: 'tedensko',
+  daily: 'dnevno'
 }
 
 export interface InvestmentInputs {

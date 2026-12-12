@@ -21,9 +21,9 @@ async function verify() {
       }
     })
     success.value = true
-    message.value = 'Email verification completed. Your account is now trusted for the full workspace.'
+    message.value = 'E-pošta je potrjena. Tvoj račun ima zdaj dostop do celotnega prostora.'
   } catch (error) {
-    message.value = error instanceof Error ? error.message : 'Unable to verify this email token.'
+    message.value = error instanceof Error ? error.message : 'Te kode ni bilo mogoče potrditi.'
   } finally {
     pending.value = false
   }
@@ -33,15 +33,15 @@ async function verify() {
 <template>
   <div class="space-y-8">
     <div class="space-y-3">
-      <p class="eyebrow">Email Verification</p>
-      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Confirm the owner identity.</h1>
+      <p class="eyebrow">Potrditev e-pošte</p>
+      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Potrdi lastništvo računa.</h1>
       <p class="text-base leading-7 text-muted">
-        Complete email verification to mark this single-user workspace as fully initialized.
+        Dokončaj potrditev e-pošte, da bo prostor v celoti pripravljen.
       </p>
     </div>
 
     <label class="block space-y-2">
-      <span class="text-sm font-medium text-ink">Verification token</span>
+      <span class="text-sm font-medium text-ink">Potrditvena koda</span>
       <input
         v-model="token"
         class="w-full rounded-2xl border border-outline/20 bg-surface px-4 py-3 outline-none transition focus:border-accent/20"
@@ -50,7 +50,7 @@ async function verify() {
     </label>
 
     <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white transition hover:scale-[1.01]" :disabled="pending" @click="verify">
-      {{ pending ? 'Verifying...' : 'Verify email' }}
+      {{ pending ? 'Potrjevanje …' : 'Potrdi e-pošto' }}
     </button>
 
     <p
@@ -62,7 +62,7 @@ async function verify() {
     </p>
 
     <div class="text-sm text-muted">
-      <NuxtLink class="text-ink" to="/login">Return to sign in</NuxtLink>
+      <NuxtLink class="text-ink" to="/login">Nazaj na prijavo</NuxtLink>
     </div>
   </div>
 </template>

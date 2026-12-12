@@ -3,10 +3,10 @@ export const GENDERS = ['female', 'male', 'other', 'unspecified'] as const
 export type Gender = (typeof GENDERS)[number]
 
 export const GENDER_LABELS: Record<Gender, string> = {
-  female: 'Female',
-  male: 'Male',
-  other: 'Other',
-  unspecified: 'Prefer not to say'
+  female: 'Ženski',
+  male: 'Moški',
+  other: 'Drugo',
+  unspecified: 'Ne želim povedati'
 }
 
 /** The youngest and oldest ages accepted at registration. */
@@ -41,17 +41,17 @@ export function isCalendarDate(value: string) {
 /** Why a birth date is not accepted, or null when it is. */
 export function birthDateProblem(value: string, on = todayIso()) {
   if (!isCalendarDate(value)) {
-    return 'Enter the date of birth as a real date.'
+    return 'Vpiši veljaven datum rojstva.'
   }
   if (value > on) {
-    return 'The date of birth cannot be in the future.'
+    return 'Datum rojstva ne more biti v prihodnosti.'
   }
   const age = ageOn(value, on)
   if (age < MIN_AGE) {
-    return `The minimum age is ${MIN_AGE}.`
+    return `Najnižja starost je ${MIN_AGE} let.`
   }
   if (age > MAX_AGE) {
-    return 'Check the year of birth.'
+    return 'Preveri leto rojstva.'
   }
   return null
 }

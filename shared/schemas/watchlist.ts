@@ -6,7 +6,7 @@ export const watchlistAddSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(WATCHLIST_SYMBOL, 'Use a ticker as Yahoo writes it, for example AAPL, VWCE.DE or BTC-USD.')
+    .regex(WATCHLIST_SYMBOL, 'Oznako zapiši kot Yahoo, na primer AAPL, VWCE.DE ali BTC-USD.')
 })
 
 export const watchlistOrderSchema = z.object({

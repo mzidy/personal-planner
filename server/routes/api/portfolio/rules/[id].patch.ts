@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   const record = await usePortfolioRepository().updateRule(user.id, ruleId, body)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Rule not found.' })
+    throw createError({ statusCode: 404, message: 'Pravila ni mogoče najti.' })
   }
 
   return record

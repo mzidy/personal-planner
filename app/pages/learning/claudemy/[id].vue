@@ -3,6 +3,8 @@ import { Check, Download } from 'lucide-vue-next'
 import type { ClaudemyCourseView, ClaudemyLessonRecord } from '~~/shared/types/claudemy'
 import { claudemyCardMarkdown } from '~~/shared/utils/claudemy-check'
 import { CLAUDEMY_STAGES, claudemyStageIndex, isClaudemyWorking } from '~~/shared/utils/claudemy-stages'
+import { enumLabel, plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -32,8 +34,7 @@ const sending = ref(false)
 let alive = true
 
 function messageOf(error: unknown, fallback: string) {
-  const fetchError = error as { data?: { statusMessage?: string; message?: string }; message?: string }
-  return fetchError?.data?.statusMessage || fetchError?.data?.message || fetchError?.message || fallback
+  return requestErrorMessage(error, fallback)
 }
 
 /**
@@ -62,7 +63,7 @@ async function runSteps() {
       }
     }
   } catch (error) {
-    actionError.value = messageOf(error, 'The request for the next step failed.')
+    actionError.value = messageOf(error, 'Zahteva za naslednji korak ni uspela.')
   } finally {
     running.value = false
     busyWaiting.value = false
@@ -105,19 +106,19 @@ const stageDetail = computed(() => {
   switch (current.stage) {
     case 'sourcing':
       return current.sourcingRound > 1
-        ? `Looking for replacements, round ${current.sourcingRound} · ${saved.value.length} pages saved so far`
-        : `${pages.value.length} pages listed so far for ${current.subtopics.length} sub-topics`
+        ? `Iskanje nadomestnih strani, ${current.sourcingRound}. krog · doslej shranjene strani: ${saved.value.length}`
+        : `Doslej najdene strani: ${pages.value.length}, podteme: ${current.subtopics.length}`
     case 'fetching':
-      return `${saved.value.length} saved · ${failed.value.length} could not be read · ${pages.value.filter(page => page.status === 'pending').length} to go`
+      return `shranjene: ${saved.value.length} · neberljive: ${failed.value.length} · še čakajo: ${pages.value.filter(page => page.status === 'pending').length}`
     case 'reading':
-      return `${saved.value.filter(page => page.read).length} of ${saved.value.length} pages read · ${noteCount.value} notes`
+      return `prebrane strani: ${saved.value.filter(page => page.read).length} od ${saved.value.length} · zapiski: ${noteCount.value}`
     case 'clustering':
-      return `${noteCount.value} notes from ${pages.value.filter(page => page.noteCount).length} sources`
+      return `zapiski: ${noteCount.value}, viri: ${pages.value.filter(page => page.noteCount).length}`
     case 'planning':
-      return `${current.themes.length} themes to plan from`
+      return `teme za načrt: ${current.themes.length}`
     case 'sample':
     case 'writing':
-      return `${written.value.length} of ${lessons.value.length} lessons written`
+      return `napisane lekcije: ${written.value.length} od ${lessons.value.length}`
     default:
       return ''
   }
@@ -169,7 +170,7 @@ async function setProgress(lesson: ClaudemyLessonRecord, patch: { heard?: boolea
   try {
     replaceLesson(await $fetch<ClaudemyLessonRecord>(`${base}/lessons/${lesson.id}`, { method: 'PATCH', body: patch }))
   } catch (error) {
-    actionError.value = messageOf(error, 'Unable to save that.')
+    actionError.value = messageOf(error, 'Tega ni bilo mogoče shraniti.')
   }
 }
 
@@ -183,7 +184,7 @@ async function approveSample() {
     feedback.value = ''
     runSteps()
   } catch (error) {
-    actionError.value = messageOf(error, 'Unable to approve the sample lesson.')
+    actionError.value = messageOf(error, 'Vzorčne lekcije ni bilo mogoče potrditi.')
   } finally {
     sending.value = false
   }
@@ -198,7 +199,7 @@ async function rewriteSample() {
     })
     runSteps()
   } catch (error) {
-    actionError.value = messageOf(error, 'Unable to rewrite the sample lesson.')
+    actionError.value = messageOf(error, 'Vzorčne lekcije ni bilo mogoče napisati znova.')
   } finally {
     sending.value = false
   }
@@ -209,19 +210,19 @@ async function retryLesson(lesson: ClaudemyLessonRecord) {
     view.value = await $fetch<ClaudemyCourseView>(`${base}/lessons/${lesson.id}/retry`, { method: 'POST' })
     runSteps()
   } catch (error) {
-    actionError.value = messageOf(error, 'Unable to retry that lesson.')
+    actionError.value = messageOf(error, 'Lekcije ni bilo mogoče ponoviti.')
   }
 }
 
 async function deleteCourse() {
-  if (!course.value || !window.confirm(`Delete the course "${course.value.topic}" with its lessons and notes?`)) {
+  if (!course.value || !window.confirm(`Izbrišem tečaj »${course.value.topic}« z vsemi lekcijami in zapiski?`)) {
     return
   }
   try {
     await $fetch(`${base}/courses/${courseId}`, { method: 'DELETE' })
     await navigateTo('/learning/claudemy')
   } catch (error) {
-    actionError.value = messageOf(error, 'Unable to delete the course.')
+    actionError.value = messageOf(error, 'Tečaja ni bilo mogoče izbrisati.')
   }
 }
 
@@ -233,13 +234,9 @@ const effort = computed(() => ({
   kept: lessons.value.filter(lesson => lesson.ruleKept).length
 }))
 
-function counted(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`
-}
-
 const effortLine = computed(
   () =>
-    `${counted(effort.value.heard, 'lesson heard', 'lessons heard')} · ${counted(effort.value.tried, 'thing tried', 'things tried')} · ${counted(effort.value.kept, 'rule kept', 'rules kept')}`
+    `poslušane lekcije: ${effort.value.heard} · preizkušeno: ${effort.value.tried} · obdržana pravila: ${effort.value.kept}`
 )
 
 const keptRules = computed(() => lessons.value.filter(lesson => lesson.ruleKept && lesson.card))
@@ -264,17 +261,17 @@ function downloadCards() {
 
 function downloadPlaybook() {
   const lines = [
-    `# Playbook: ${course.value?.topic}`,
+    `# Priročnik: ${course.value?.topic}`,
     '',
-    `Effort so far: ${effortLine.value}`,
+    `Dosedanje delo: ${effortLine.value}`,
     '',
-    '## Rules I keep',
+    '## Pravila, ki jih obdržim',
     ...(keptRules.value.length
-      ? keptRules.value.map(lesson => `- ${lesson.card!.rule} (lesson ${lesson.number}, ${lesson.handle})`)
-      : ['- None marked yet.']),
+      ? keptRules.value.map(lesson => `- ${lesson.card!.rule} (lekcija ${lesson.number}, ${lesson.handle})`)
+      : ['- Nobeno še ni označeno.']),
     '',
     '## Every rule in the course',
-    ...written.value.map(lesson => `- ${lesson.card!.rule} (lesson ${lesson.number}, ${lesson.handle})`)
+    ...written.value.map(lesson => `- ${lesson.card!.rule} (lekcija ${lesson.number}, ${lesson.handle})`)
   ]
   download(`${slug()}-playbook.md`, `${lines.join('\n')}\n`)
 }
@@ -286,8 +283,8 @@ function pageBySeq(seq: number) {
 
 <template>
   <div v-if="loadError || !course" class="space-y-4">
-    <AppPageHero eyebrow="Claudemy" title="Course not found." />
-    <NuxtLink to="/learning/claudemy" class="text-sm font-semibold text-accent">Back to Claudemy</NuxtLink>
+    <AppPageHero eyebrow="Claudemy" title="Tečaja ni mogoče najti." />
+    <NuxtLink to="/learning/claudemy" class="text-sm font-semibold text-accent">Nazaj na Claudemy</NuxtLink>
   </div>
 
   <div v-else class="space-y-8">
@@ -303,24 +300,24 @@ function pageBySeq(seq: number) {
     </div>
 
     <AppPageHero
-      :eyebrow="`Claudemy · ${course.level}${course.person ? ` · from ${course.person}` : ''}`"
+      :eyebrow="`Claudemy · ${enumLabel(course.level)}${course.person ? ` · po delu: ${course.person}` : ''}`"
       :title="course.topic"
       :subtitle="
         course.stage === 'done'
-          ? `${written.length} lessons, about two minutes each. Skips cost nothing; every lesson stands on its own.`
+          ? `Število lekcij: ${written.length}, vsaka traja približno dve minuti. Preskok nič ne stane, vsaka lekcija stoji sama zase.`
           : course.stage === 'feedback'
-            ? 'Lesson 1 is ready. Listen to it, then approve it or say what to change; the rest are written after that.'
-            : 'Being researched and written. Keep this page open; closing it pauses the course, and it carries on when you come back.'
+            ? 'Prva lekcija je pripravljena. Poslušaj jo, nato jo potrdi ali povej, kaj naj se spremeni. Ostale se napišejo za njo.'
+            : 'Tečaj se raziskuje in piše. Stran pusti odprto: če jo zapreš, se tečaj ustavi in nadaljuje, ko se vrneš.'
       "
     >
       <template #aside>
         <div class="flex flex-col items-start gap-2 text-sm md:items-end">
           <div class="flex gap-2">
             <NuxtLink to="/learning/claudemy" class="rounded-full bg-surface-low px-4 py-2 font-semibold text-ink">
-              All courses
+              Vsi tečaji
             </NuxtLink>
             <button class="rounded-full bg-surface-low px-4 py-2 font-semibold text-rose-700" @click="deleteCourse">
-              Delete
+              Izbriši
             </button>
           </div>
         </div>
@@ -333,19 +330,19 @@ function pageBySeq(seq: number) {
     <PanelCard v-if="course.stage !== 'done'" class="space-y-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p class="eyebrow">Step {{ stageIndex + 1 }} of {{ CLAUDEMY_STAGES.length }}</p>
+          <p class="eyebrow">{{ stageIndex + 1 }}. korak od {{ CLAUDEMY_STAGES.length }}</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
             {{ CLAUDEMY_STAGES[stageIndex]?.working }}<span v-if="running && !course.error">…</span>
           </h2>
           <p v-if="stageDetail" class="mt-1 text-sm text-muted">{{ stageDetail }}</p>
-          <p v-if="busyWaiting" class="mt-1 text-sm text-muted">Another open tab is running this step; waiting for it.</p>
+          <p v-if="busyWaiting" class="mt-1 text-sm text-muted">Ta korak izvaja drug odprt zavihek, zato čakam nanj.</p>
         </div>
         <button
           v-if="isClaudemyWorking(course.stage) && !course.error"
           class="rounded-full bg-surface-low px-4 py-2 text-sm font-semibold text-ink"
           @click="togglePause"
         >
-          {{ paused ? 'Resume' : running ? 'Pause after this step' : 'Resume' }}
+          {{ paused ? 'Nadaljuj' : running ? 'Ustavi po tem koraku' : 'Nadaljuj' }}
         </button>
       </div>
 
@@ -371,7 +368,7 @@ function pageBySeq(seq: number) {
       <div v-if="course.error" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-rose-50 px-4 py-3">
         <p class="text-sm text-rose-700">{{ course.error }}</p>
         <button class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" @click="retryStep">
-          Retry this step
+          Ponovi ta korak
         </button>
       </div>
     </PanelCard>
@@ -379,18 +376,17 @@ function pageBySeq(seq: number) {
     <!-- The sample lesson waits for the learner -->
     <PanelCard v-if="course.stage === 'feedback'" tone="muted" class="space-y-4">
       <div>
-        <p class="eyebrow">Lesson 1 is ready</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Listen first, then shape the rest.</h2>
+        <p class="eyebrow">Prva lekcija je pripravljena</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Najprej poslušaj, nato oblikuj ostale.</h2>
         <p class="mt-2 max-w-3xl text-sm leading-6 text-muted">
-          Fixing the format on one lesson is cheap; fixing it on twelve is not. Say what to change (length, tone, more
-          stories, simpler tasks), and every later lesson copies the approved one.
+          Popraviti obliko ene lekcije je poceni, popraviti dvanajst pa ne. Povej, kaj naj se spremeni (dolžina, ton, več zgodb, preprostejše naloge), in vse poznejše lekcije bodo sledile potrjeni.
         </p>
       </div>
       <textarea
         v-model="feedback"
         class="min-h-[6rem] w-full rounded-2xl bg-surface px-4 py-3 text-sm outline-none"
         maxlength="2000"
-        placeholder="Optional: what to keep, what to change"
+        placeholder="Neobvezno: kaj obdržati, kaj spremeniti"
       />
       <div class="flex flex-wrap gap-3">
         <button
@@ -398,14 +394,14 @@ function pageBySeq(seq: number) {
           :disabled="sending"
           @click="approveSample"
         >
-          Approve and write the rest
+          Potrdi in napiši ostale
         </button>
         <button
           class="rounded-full bg-surface px-5 py-3 text-sm font-semibold text-ink disabled:opacity-50"
           :disabled="sending || !feedback.trim()"
           @click="rewriteSample"
         >
-          Rewrite lesson 1 with this feedback
+          Znova napiši 1. lekcijo s temi pripombami
         </button>
       </div>
     </PanelCard>
@@ -415,7 +411,7 @@ function pageBySeq(seq: number) {
       <div class="grid content-start gap-6">
         <PanelCard v-for="group in lessonsByArc" :key="group.index" class="space-y-3">
           <div>
-            <p class="eyebrow">Arc {{ group.index + 1 }}</p>
+            <p class="eyebrow">{{ group.index + 1 }}. sklop</p>
             <h2 class="mt-2 font-display text-xl font-bold tracking-[-0.04em]">{{ group.arc.title }}</h2>
             <p class="mt-1 text-sm text-muted">{{ group.arc.why }}</p>
           </div>
@@ -430,24 +426,24 @@ function pageBySeq(seq: number) {
               <p class="font-semibold">{{ lesson.number }}. {{ lesson.handle }}</p>
               <span class="shrink-0 text-xs" :class="selected?.id === lesson.id ? 'text-white/70' : 'text-muted'">
                 <template v-if="lesson.status === 'written'">
-                  {{ lesson.heardAt ? 'heard' : 'new' }}{{ lesson.triedAt ? ' · tried' : '' }}{{ lesson.ruleKept ? ' · rule kept' : '' }}
+                  {{ lesson.heardAt ? 'poslušano' : 'novo' }}{{ lesson.triedAt ? ' · preizkušeno' : '' }}{{ lesson.ruleKept ? ' · pravilo obdržano' : '' }}
                 </template>
-                <template v-else-if="lesson.status === 'failed'">didn't pass the checker</template>
-                <template v-else>not written yet</template>
+                <template v-else-if="lesson.status === 'failed'">ni prestala preverjanja</template>
+                <template v-else>še ni napisana</template>
               </span>
             </div>
             <p class="mt-1 text-xs" :class="selected?.id === lesson.id ? 'text-white/60' : 'text-muted'">
-              {{ lesson.plan.agree }} of {{ lesson.plan.of }} sources agree
+              strinja se {{ lesson.plan.agree }} od {{ lesson.plan.of }} virov
             </p>
           </button>
-          <p class="text-xs text-muted">Finish: {{ group.arc.finish }}</p>
+          <p class="text-xs text-muted">Zaključek: {{ group.arc.finish }}</p>
         </PanelCard>
       </div>
 
       <PanelCard v-if="selected" class="space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="eyebrow">Lesson {{ selected.number }} of {{ lessons.length }}</p>
+            <p class="eyebrow">{{ selected.number }}. lekcija od {{ lessons.length }}</p>
             <h2 class="mt-2 font-display text-3xl font-bold tracking-[-0.05em]">{{ selected.handle }}</h2>
           </div>
           <div v-if="selected.status === 'written'" class="flex flex-wrap gap-2 text-xs font-semibold">
@@ -456,21 +452,21 @@ function pageBySeq(seq: number) {
               :class="selected.heardAt ? 'bg-ink text-white' : 'bg-surface-low text-muted'"
               @click="setProgress(selected, { heard: !selected.heardAt })"
             >
-              Heard
+              Poslušano
             </button>
             <button
               class="rounded-full px-3 py-1.5"
               :class="selected.triedAt ? 'bg-ink text-white' : 'bg-surface-low text-muted'"
               @click="setProgress(selected, { tried: !selected.triedAt })"
             >
-              Tried it
+              Preizkušeno
             </button>
             <button
               class="rounded-full px-3 py-1.5"
               :class="selected.ruleKept ? 'bg-ink text-white' : 'bg-surface-low text-muted'"
               @click="setProgress(selected, { ruleKept: !selected.ruleKept })"
             >
-              Keep the rule
+              Obdrži pravilo
             </button>
           </div>
         </div>
@@ -489,25 +485,24 @@ function pageBySeq(seq: number) {
 
         <template v-else>
           <div v-if="selected.status === 'failed'" class="space-y-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            <p class="font-semibold">This lesson failed the checker {{ selected.attempts }} times, so it was set aside:</p>
+            <p class="font-semibold">Ta lekcija ni prestala preverjanja (poskusi: {{ selected.attempts }}), zato je dana na stran:</p>
             <ul class="list-disc space-y-1 pl-5">
               <li v-for="problem in selected.problems" :key="problem">{{ problem }}</li>
             </ul>
             <button class="rounded-full bg-ink px-4 py-2 font-semibold text-white" @click="retryLesson(selected)">
-              Try writing it again
+              Poskusi jo napisati znova
             </button>
           </div>
           <div class="space-y-3 text-sm leading-6">
-            <p class="eyebrow">From the plan</p>
+            <p class="eyebrow">Iz načrta</p>
             <p>{{ selected.plan.idea }}</p>
             <p class="text-muted">{{ selected.plan.whyItMatters }}</p>
             <p>
-              <span class="font-semibold">Try it</span> · {{ selected.plan.tryIt.energy }} · {{ selected.plan.tryIt.minutes }} min:
-              {{ selected.plan.tryIt.what }}
+              <span class="font-semibold">Preizkusi</span> · {{ selected.plan.tryIt.energy }} · {{ selected.plan.tryIt.minutes }} min: {{ selected.plan.tryIt.what }}
             </p>
-            <p><span class="font-semibold">Rule to keep:</span> {{ selected.plan.rule }}</p>
+            <p><span class="font-semibold">Pravilo za naprej:</span> {{ selected.plan.rule }}</p>
             <p v-if="selected.status === 'planned'" class="text-muted">
-              Not written yet{{ selected.attempts ? ` (attempt ${selected.attempts} was sent back by the checker)` : '' }}.
+              Še ni napisana{{ selected.attempts ? ` (${selected.attempts}. poskus je preverjanje zavrnilo)` : '' }}.
             </p>
           </div>
         </template>
@@ -519,35 +514,35 @@ function pageBySeq(seq: number) {
       <PanelCard class="space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="eyebrow">Playbook</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">The rules you keep.</h2>
+            <p class="eyebrow">Priročnik</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Pravila, ki jih obdržiš.</h2>
           </div>
           <div class="flex gap-2">
             <button class="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-2 text-xs font-semibold" @click="downloadPlaybook">
-              <Download class="h-3.5 w-3.5" /> Playbook
+              <Download class="h-3.5 w-3.5" /> Priročnik
             </button>
             <button class="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-2 text-xs font-semibold" @click="downloadCards">
-              <Download class="h-3.5 w-3.5" /> All cards
+              <Download class="h-3.5 w-3.5" /> Vse kartice
             </button>
           </div>
         </div>
         <p class="text-sm text-muted">{{ effortLine }}</p>
         <p v-if="!keptRules.length" class="text-sm text-muted">
-          Mark “Keep the rule” on a lesson and its rule lands here. That list is how the learning outlives the course.
+          Pri lekciji označi »Obdrži pravilo« in njeno pravilo pristane tukaj. Na tem seznamu ostane naučeno tudi po koncu tečaja.
         </p>
         <ul v-else class="space-y-2 text-sm">
           <li v-for="lesson in keptRules" :key="lesson.id" class="rounded-soft bg-surface-low px-4 py-3">
             <p class="font-semibold">{{ lesson.card!.rule }}</p>
-            <p class="mt-1 text-xs text-muted">Lesson {{ lesson.number }}, {{ lesson.handle }}</p>
+            <p class="mt-1 text-xs text-muted">{{ lesson.number }}. lekcija, {{ lesson.handle }}</p>
           </li>
         </ul>
       </PanelCard>
 
       <PanelCard v-if="course.splits.length || course.gaps.length" class="space-y-4">
         <div>
-          <p class="eyebrow">Splits</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Where good sources disagree.</h2>
-          <p class="mt-1 text-sm text-muted">These are decisions, not lessons.</p>
+          <p class="eyebrow">Razhajanja</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Kjer se dobri viri ne strinjajo.</h2>
+          <p class="mt-1 text-sm text-muted">To so odločitve, ne lekcije.</p>
         </div>
         <div v-for="split in course.splits" :key="split.question" class="space-y-2 rounded-soft bg-surface-low px-4 py-3 text-sm">
           <p class="font-semibold">{{ split.question }}</p>
@@ -568,10 +563,10 @@ function pageBySeq(seq: number) {
               </span>
             </li>
           </ul>
-          <p class="text-muted">How to decide: {{ split.howToDecide }}</p>
+          <p class="text-muted">Kako se odločiti: {{ split.howToDecide }}</p>
         </div>
         <div v-if="course.gaps.length" class="text-sm">
-          <p class="eyebrow">Coverage gaps</p>
+          <p class="eyebrow">Česa tečaj ne pokriva</p>
           <ul class="mt-2 list-disc space-y-1 pl-5 text-muted">
             <li v-for="gap in course.gaps" :key="gap">{{ gap }}</li>
           </ul>
@@ -583,9 +578,9 @@ function pageBySeq(seq: number) {
     <PanelCard v-if="course.subtopics.length" class="space-y-4">
       <details>
         <summary class="cursor-pointer">
-          <span class="eyebrow">Reading list</span>
+          <span class="eyebrow">Seznam virov</span>
           <span class="ml-2 text-sm text-muted">
-            {{ saved.length }} pages read · {{ failed.length }} could not be read · {{ course.subtopics.length }} sub-topics
+            prebrane strani: {{ saved.length }} · neberljive: {{ failed.length }} · podteme: {{ course.subtopics.length }}
           </span>
         </summary>
         <div class="mt-4 grid gap-6 lg:grid-cols-[0.7fr_1.3fr]">
@@ -609,9 +604,9 @@ function pageBySeq(seq: number) {
                 </a>
                 <p class="text-xs text-muted">
                   {{ page.kind }} · {{ page.subtopics.join(', ') }}
-                  <template v-if="page.status === 'saved'"> · {{ page.words }} words · {{ counted(page.noteCount, 'note', 'notes') }}</template>
-                  <template v-if="page.status === 'failed'"> · not saved: {{ page.failReason }}</template>
-                  <template v-if="page.skipReason"> · skipped: {{ page.skipReason }}</template>
+                  <template v-if="page.status === 'saved'"> · {{ page.words }} {{ plural(page.words, 'beseda', 'besedi', 'besede', 'besed') }} · {{ page.noteCount }} {{ plural(page.noteCount, 'zapisek', 'zapiska', 'zapiski', 'zapiskov') }}</template>
+                  <template v-if="page.status === 'failed'"> · ni shranjeno: {{ page.failReason }}</template>
+                  <template v-if="page.skipReason"> · preskočeno: {{ page.skipReason }}</template>
                 </p>
               </div>
             </li>

@@ -4,6 +4,7 @@ import type {
   InvestmentsOverview,
   PositionWithMetrics
 } from '~~/shared/types/investments'
+import { decimal, enumLabel, plural } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   /** Omit for the portfolio overview across every kind. */
@@ -16,12 +17,12 @@ const { data: overview, refresh } = await usePlannerFetch<InvestmentsOverview>(
 )
 
 const TABS = [
-  { label: 'Overview', to: '/investments' },
+  { label: 'Pregled', to: '/investments' },
   { label: 'ETF', to: '/investments/etf' },
-  { label: 'Stocks', to: '/investments/stocks' },
-  { label: 'Options', to: '/investments/options' },
-  { label: 'Analysis', to: '/investments/analysis' },
-  { label: 'Calculator', to: '/investments/calculator' }
+  { label: 'Delnice', to: '/investments/stocks' },
+  { label: 'Opcije', to: '/investments/options' },
+  { label: 'Analiza', to: '/investments/analysis' },
+  { label: 'Kalkulator', to: '/investments/calculator' }
 ]
 
 const route = useRoute()
@@ -55,7 +56,7 @@ function money(value: number | null | undefined, currency = 'USD') {
   if (value === null || value === undefined) {
     return '—'
   }
-  return value.toLocaleString('en-US', { style: 'currency', currency, maximumFractionDigits: 2 })
+  return value.toLocaleString('sl-SI', { style: 'currency', currency, maximumFractionDigits: 2 })
 }
 
 function signed(value: number, currency = 'USD') {
@@ -115,7 +116,7 @@ async function addPosition() {
     form.notes = ''
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to add that position. Check the symbol, quantity and prices.'
+    errorMessage.value = 'Pozicije ni bilo mogoče dodati. Preveri oznako, količino in ceni.'
   } finally {
     saving.value = false
   }
@@ -137,7 +138,7 @@ async function savePrice(position: PositionWithMetrics) {
     delete priceDrafts[position.id]
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to update that price.'
+    errorMessage.value = 'Cene ni bilo mogoče posodobiti.'
   }
 }
 
@@ -148,7 +149,7 @@ async function deletePosition(position: PositionWithMetrics) {
     await $fetch(`/api/investments/positions/${position.id}`, { method: 'DELETE' })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that position.'
+    errorMessage.value = 'Pozicije ni bilo mogoče izbrisati.'
   }
 }
 </script>
@@ -156,18 +157,18 @@ async function deletePosition(position: PositionWithMetrics) {
 <template>
   <div v-if="overview" class="space-y-8">
     <AppPageHero
-      eyebrow="Portfolio"
-      :title="activeGroup ? activeGroup.label : 'Investments'"
-      :subtitle="activeGroup ? activeGroup.blurb : 'Everything you hold, split across funds, shares, and contracts.'"
+      eyebrow="Portfelj"
+      :title="activeGroup ? activeGroup.label : 'Naložbe'"
+      :subtitle="activeGroup ? activeGroup.blurb : 'Vse, kar imaš v lasti, po skladih, delnicah in opcijah.'"
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Market value</p>
+          <p class="eyebrow">Tržna vrednost</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">
             {{ money(shownTotals?.marketValue) }}
           </p>
           <p class="mt-2 text-sm" :class="tone(shownTotals?.profitLoss || 0)">
-            {{ signed(shownTotals?.profitLoss || 0) }} ({{ shownTotals?.profitLossPercent.toFixed(2) }}%)
+            {{ signed(shownTotals?.profitLoss || 0) }} ({{ decimal(shownTotals?.profitLossPercent || 0, 2) }} %)
           </p>
         </PanelCard>
       </template>
@@ -191,23 +192,23 @@ async function deletePosition(position: PositionWithMetrics) {
 
     <div class="grid gap-4 md:grid-cols-4">
       <PanelCard>
-        <p class="eyebrow">Positions</p>
+        <p class="eyebrow">Pozicije</p>
         <p class="mt-2 text-2xl font-semibold">{{ shownTotals?.positionCount }}</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Invested</p>
+        <p class="eyebrow">Vloženo</p>
         <p class="mt-2 text-2xl font-semibold">{{ money(shownTotals?.invested) }}</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Market value</p>
+        <p class="eyebrow">Tržna vrednost</p>
         <p class="mt-2 text-2xl font-semibold">{{ money(shownTotals?.marketValue) }}</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Unrealised P/L</p>
+        <p class="eyebrow">Nerealiziran dobiček/izguba</p>
         <p class="mt-2 text-2xl font-semibold" :class="tone(shownTotals?.profitLoss || 0)">
           {{ signed(shownTotals?.profitLoss || 0) }}
         </p>
-        <p class="mt-1 text-sm text-muted">{{ shownTotals?.profitLossPercent.toFixed(2) }}%</p>
+        <p class="mt-1 text-sm text-muted">{{ decimal(shownTotals?.profitLossPercent || 0, 2) }} %</p>
       </PanelCard>
     </div>
 
@@ -219,8 +220,8 @@ async function deletePosition(position: PositionWithMetrics) {
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ money(group.marketValue) }}</h2>
           <p class="mt-1 text-sm text-muted">{{ group.blurb }}</p>
           <p class="mt-2 text-sm font-semibold" :class="tone(group.profitLoss)">
-            {{ signed(group.profitLoss) }} ({{ group.profitLossPercent.toFixed(2) }}%)
-            <span class="font-normal text-muted"> · {{ group.positionCount }} positions</span>
+            {{ signed(group.profitLoss) }} ({{ decimal(group.profitLossPercent, 2) }} %)
+            <span class="font-normal text-muted"> · {{ group.positionCount }} {{ plural(group.positionCount, 'pozicija', 'poziciji', 'pozicije', 'pozicij') }}</span>
           </p>
         </div>
 
@@ -235,18 +236,18 @@ async function deletePosition(position: PositionWithMetrics) {
               <p class="truncate text-xs text-muted">{{ position.name || `${position.quantity} @ ${money(position.unitCost)}` }}</p>
             </div>
             <p class="shrink-0 text-sm font-semibold" :class="tone(position.profitLoss)">
-              {{ position.profitLossPercent.toFixed(1) }}%
+              {{ decimal(position.profitLossPercent, 1) }} %
             </p>
           </div>
           <NuxtLink
             :to="`/investments/${group.kind === 'stock' ? 'stocks' : group.kind === 'option' ? 'options' : 'etf'}`"
             class="block pt-1 text-sm font-semibold text-accent"
           >
-            View all →
+            Prikaži vse →
           </NuxtLink>
         </div>
         <p v-else class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-          Nothing here yet.
+          Tukaj še ni ničesar.
         </p>
       </PanelCard>
     </div>
@@ -255,9 +256,9 @@ async function deletePosition(position: PositionWithMetrics) {
     <template v-else>
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">New position</p>
+          <p class="eyebrow">Nova pozicija</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            Add {{ isOption ? 'a contract' : activeGroup.label === 'ETF' ? 'a fund' : 'a holding' }}
+            Dodaj {{ isOption ? 'opcijo' : activeGroup.label === 'ETF' ? 'sklad' : 'delnico' }}
           </h2>
         </div>
         <form class="space-y-3" @submit.prevent="addPosition">
@@ -273,69 +274,69 @@ async function deletePosition(position: PositionWithMetrics) {
               v-model="form.name"
               class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="text"
-              placeholder="Name (optional)"
+              placeholder="Ime (neobvezno)"
             />
           </div>
 
           <div class="grid gap-3 md:grid-cols-3">
             <label class="block">
-              <span class="eyebrow">{{ isOption ? 'Contracts' : 'Quantity' }}</span>
+              <span class="eyebrow">{{ isOption ? 'Pogodbe' : 'Količina' }}</span>
               <input
                 v-model="form.quantity"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
                 type="number"
-                step="any"
+                step="poljubno"
                 min="0"
                 placeholder="10"
                 required
               />
             </label>
             <label class="block">
-              <span class="eyebrow">{{ isOption ? 'Premium paid' : 'Buy price' }}</span>
+              <span class="eyebrow">{{ isOption ? 'Plačana premija' : 'Nakupna cena' }}</span>
               <input
                 v-model="form.unitCost"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
                 type="number"
-                step="any"
+                step="poljubno"
                 min="0"
                 placeholder="102.50"
                 required
               />
             </label>
             <label class="block">
-              <span class="eyebrow">Current price</span>
+              <span class="eyebrow">Trenutna cena</span>
               <input
                 v-model="form.currentPrice"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
                 type="number"
-                step="any"
+                step="poljubno"
                 min="0"
-                placeholder="Optional"
+                placeholder="Neobvezno"
               />
             </label>
           </div>
 
           <div v-if="isOption" class="grid gap-3 md:grid-cols-3">
             <label class="block">
-              <span class="eyebrow">Type</span>
+              <span class="eyebrow">Vrsta</span>
               <select v-model="form.optionType" class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-                <option value="call">Call</option>
-                <option value="put">Put</option>
+                <option value="call">Nakupna (call)</option>
+                <option value="put">Prodajna (put)</option>
               </select>
             </label>
             <label class="block">
-              <span class="eyebrow">Strike</span>
+              <span class="eyebrow">Izvršilna cena</span>
               <input
                 v-model="form.strike"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
                 type="number"
-                step="any"
+                step="poljubno"
                 min="0"
                 placeholder="450"
               />
             </label>
             <label class="block">
-              <span class="eyebrow">Expiry</span>
+              <span class="eyebrow">Zapadlost</span>
               <input v-model="form.expiry" class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="date" />
             </label>
           </div>
@@ -344,27 +345,27 @@ async function deletePosition(position: PositionWithMetrics) {
             v-model="form.notes"
             class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
             type="text"
-            placeholder="Notes (optional)"
+            placeholder="Opombe (neobvezno)"
           />
           <button
             class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
             :disabled="saving || !form.symbol.trim() || !form.quantity || !form.unitCost"
           >
-            Add position
+            Dodaj pozicijo
           </button>
         </form>
       </PanelCard>
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Holdings</p>
+          <p class="eyebrow">V lasti</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            {{ activeGroup.positionCount }} {{ activeGroup.positionCount === 1 ? 'position' : 'positions' }}
+            {{ activeGroup.positionCount }} {{ plural(activeGroup.positionCount, 'pozicija', 'poziciji', 'pozicije', 'pozicij') }}
           </h2>
         </div>
 
         <p v-if="!activeGroup.positions.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">
-          No {{ activeGroup.label.toLowerCase() }} positions yet — add your first one above.
+          {{ activeGroup.label }}: pozicij še ni. Prvo dodaj zgoraj.
         </p>
 
         <div v-else class="space-y-3">
@@ -375,16 +376,16 @@ async function deletePosition(position: PositionWithMetrics) {
                   <p class="font-display text-lg font-bold tracking-[-0.03em] text-ink">{{ position.symbol }}</p>
                   <StatusPill
                     v-if="position.optionType"
-                    :label="position.optionType"
+                    :label="enumLabel(position.optionType)"
                     :tone="position.optionType === 'call' ? 'teal' : 'mist'"
                   />
-                  <span v-if="!position.priced" class="text-xs font-semibold text-muted">no live price</span>
+                  <span v-if="!position.priced" class="text-xs font-semibold text-muted">ni sprotne cene</span>
                 </div>
                 <p v-if="position.name" class="mt-1 text-sm text-muted">{{ position.name }}</p>
                 <p class="mt-1 text-sm text-muted">
-                  {{ position.quantity }} {{ isOption ? 'contracts' : 'units' }} @ {{ money(position.unitCost, position.currency) }}
-                  <span v-if="position.strike"> · strike {{ money(position.strike, position.currency) }}</span>
-                  <span v-if="position.expiry"> · expires {{ position.expiry }}</span>
+                  {{ position.quantity }} {{ isOption ? plural(position.quantity, 'pogodba', 'pogodbi', 'pogodbe', 'pogodb') : plural(position.quantity, 'enota', 'enoti', 'enote', 'enot') }} po {{ money(position.unitCost, position.currency) }}
+                  <span v-if="position.strike"> · izvršilna cena {{ money(position.strike, position.currency) }}</span>
+                  <span v-if="position.expiry"> · zapade {{ position.expiry }}</span>
                 </p>
                 <p v-if="position.notes" class="mt-1 text-sm text-muted">{{ position.notes }}</p>
               </div>
@@ -394,9 +395,9 @@ async function deletePosition(position: PositionWithMetrics) {
                   {{ money(position.marketValue, position.currency) }}
                 </p>
                 <p class="mt-1 text-sm font-semibold" :class="tone(position.profitLoss)">
-                  {{ signed(position.profitLoss, position.currency) }} ({{ position.profitLossPercent.toFixed(2) }}%)
+                  {{ signed(position.profitLoss, position.currency) }} ({{ decimal(position.profitLossPercent, 2) }} %)
                 </p>
-                <p class="mt-1 text-xs text-muted">Invested {{ money(position.invested, position.currency) }}</p>
+                <p class="mt-1 text-xs text-muted">Vloženo {{ money(position.invested, position.currency) }}</p>
               </div>
             </div>
 
@@ -406,9 +407,9 @@ async function deletePosition(position: PositionWithMetrics) {
                   v-model="priceDrafts[position.id]"
                   class="w-36 rounded-full bg-surface px-4 py-2 text-sm outline-none"
                   type="number"
-                  step="any"
+                  step="poljubno"
                   min="0"
-                  :placeholder="position.currentPrice !== null ? `Price ${position.currentPrice}` : 'Set price'"
+                  :placeholder="position.currentPrice !== null ? `Cena ${position.currentPrice}` : 'Nastavi ceno'"
                   @keyup.enter="savePrice(position)"
                 />
                 <button
@@ -417,11 +418,11 @@ async function deletePosition(position: PositionWithMetrics) {
                   :disabled="!priceDrafts[position.id]"
                   @click="savePrice(position)"
                 >
-                  Update price
+                  Posodobi ceno
                 </button>
               </div>
               <button class="text-xs font-semibold text-rose-700" type="button" @click="deletePosition(position)">
-                Delete
+                Izbriši
               </button>
             </div>
           </article>

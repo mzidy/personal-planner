@@ -171,3 +171,19 @@ progress, under `<plan slug>.<step key>`. Add a plan by adding an entry there;
 do not rename a slug or key, or the progress saved for it is orphaned. Write
 guides in our own words, credit the post, and say in `realityCheck` what it
 oversells.
+
+## Language
+
+The app is in Slovenian: pages, menus, server messages, demo data and what the
+AI features write. Address the user informally (tikanje) and avoid words that
+assume a gender, or write both forms ("shranil/-a"). In practice:
+- Counts go through `plural(count, '1', '2', '3–4', '5+')`, decimals through
+  `decimal()`, dates and prices through `sl-SI`; date-fns `format` needs
+  `{ locale: sl }` (`shared/utils/slovene.ts`).
+- Values stored in the database stay English (`critical`, `meeting`); show them
+  with `enumLabel()`.
+- Errors for the user go in `createError({ message })`, never `statusMessage`:
+  an HTTP status line is ASCII, so it drops č, š and ž. Pages read them with
+  `requestErrorMessage()`.
+- English on purpose: Alexa (it has no Slovenian; `readRoborockStatus(…, 'en')`),
+  the Claudemy pipeline and the lessons it writes, and the English voice phrases.

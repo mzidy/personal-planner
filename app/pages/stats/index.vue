@@ -10,6 +10,8 @@ import {
 import { GENDERS, GENDER_LABELS, ageOn, type Gender } from '~~/shared/utils/profile'
 import StatsWeightTrendChart from '~/components/stats/WeightTrendChart.vue'
 import { APPEARANCE_KEY } from '~/composables/useAppTheme'
+import { decimal, plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -18,8 +20,8 @@ definePageMeta({
 const { data: overview, refresh } = await usePlannerFetch<StatsOverview>('stats-overview', '/api/stats/overview')
 
 const TABS = [
-  { label: 'Overview', to: '/stats' },
-  { label: 'Personal Growth', to: '/stats/growth' }
+  { label: 'Pregled', to: '/stats' },
+  { label: 'Osebna rast', to: '/stats/growth' }
 ]
 
 const route = useRoute()
@@ -73,8 +75,7 @@ async function saveProfile() {
     // Gender and age choose the automatic theme, so it may change now.
     await Promise.all([refresh(), refreshNuxtData(APPEARANCE_KEY)])
   } catch (error) {
-    const fetchError = error as { data?: { statusMessage?: string } }
-    errorMessage.value = fetchError?.data?.statusMessage || 'Unable to save your profile. Check the values and try again.'
+    errorMessage.value = requestErrorMessage(error, 'Profila ni bilo mogoče shraniti. Preveri vrednosti in poskusi znova.')
   } finally {
     savingProfile.value = false
   }
@@ -119,7 +120,7 @@ async function saveWeighIn() {
     dateInput.value = todayIso()
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to save this weigh-in. Weight must be between 25 and 400 kg.'
+    errorMessage.value = 'Tehtanja ni bilo mogoče shraniti. Teža mora biti med 25 in 400 kg.'
   } finally {
     savingWeighIn.value = false
   }
@@ -132,7 +133,7 @@ async function deleteWeighIn(id: string) {
     await $fetch(`/api/stats/weigh-ins/${id}`, { method: 'DELETE' })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that weigh-in.'
+    errorMessage.value = 'Tehtanja ni bilo mogoče izbrisati.'
   }
 }
 
@@ -141,7 +142,7 @@ function formatDelta(value: number | null) {
     return '—'
   }
   const sign = value > 0 ? '+' : ''
-  return `${sign}${value.toFixed(1)} kg`
+  return `${sign}${decimal(value, 1)} kg`
 }
 
 function deltaTone(value: number | null) {
@@ -152,25 +153,25 @@ function deltaTone(value: number | null) {
 }
 
 function formatWeek(weekKey: string) {
-  return new Date(weekKey).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return new Date(weekKey).toLocaleDateString('sl-SI', { month: 'short', day: 'numeric' })
 }
 </script>
 
 <template>
   <div v-if="overview" class="space-y-8">
     <AppPageHero
-      eyebrow="Body Metrics"
-      title="Personal stats"
-      subtitle="One weigh-in a week is all it takes. Height and target stay fixed; the trend does the talking."
+      eyebrow="Telesne mere"
+      title="Moji podatki"
+      subtitle="Dovolj je eno tehtanje na teden. Višina in cilj ostaneta, gibanje pove vse."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Current weight</p>
+          <p class="eyebrow">Trenutna teža</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">
-            {{ overview.currentWeightKg !== null ? `${overview.currentWeightKg.toFixed(1)} kg` : '—' }}
+            {{ overview.currentWeightKg !== null ? `${decimal(overview.currentWeightKg, 1)} kg` : '—' }}
           </p>
           <p class="mt-2 text-sm" :class="deltaTone(overview.weekChangeKg)">
-            {{ formatDelta(overview.weekChangeKg) }} vs last entry
+            {{ formatDelta(overview.weekChangeKg) }} glede na prejšnji vnos
           </p>
         </PanelCard>
       </template>
@@ -194,30 +195,30 @@ function formatWeek(weekKey: string) {
 
     <div class="grid gap-4 md:grid-cols-4">
       <PanelCard>
-        <p class="eyebrow">12-week change</p>
+        <p class="eyebrow">Sprememba v 12 tednih</p>
         <p class="mt-2 text-2xl font-semibold" :class="deltaTone(overview.twelveWeekChangeKg)">
           {{ formatDelta(overview.twelveWeekChangeKg) }}
         </p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">BMI</p>
-        <p class="mt-2 text-2xl font-semibold">{{ overview.bmi !== null ? overview.bmi.toFixed(1) : '—' }}</p>
-        <p class="mt-1 text-sm text-muted">{{ overview.bmiLabel || 'Add your height' }}</p>
+        <p class="eyebrow">ITM</p>
+        <p class="mt-2 text-2xl font-semibold">{{ overview.bmi !== null ? decimal(overview.bmi, 1) : '—' }}</p>
+        <p class="mt-1 text-sm text-muted">{{ overview.bmiLabel || 'Dodaj svojo višino' }}</p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">To target</p>
+        <p class="eyebrow">Do cilja</p>
         <p class="mt-2 text-2xl font-semibold">
           {{ overview.targetDeltaKg !== null ? formatDelta(overview.targetDeltaKg) : '—' }}
         </p>
         <p class="mt-1 text-sm text-muted">
-          {{ overview.profile?.targetWeightKg != null ? `Target ${overview.profile.targetWeightKg} kg` : 'Set a target' }}
+          {{ overview.profile?.targetWeightKg != null ? `Cilj ${overview.profile.targetWeightKg} kg` : 'Nastavi cilj' }}
         </p>
       </PanelCard>
       <PanelCard>
-        <p class="eyebrow">Weigh-in streak</p>
-        <p class="mt-2 text-2xl font-semibold">{{ overview.streakWeeks }} wk</p>
+        <p class="eyebrow">Niz tehtanj</p>
+        <p class="mt-2 text-2xl font-semibold">{{ overview.streakWeeks }} ted.</p>
         <p class="mt-1 text-sm" :class="overview.currentWeekLogged ? 'text-emerald-700' : 'text-muted'">
-          {{ overview.currentWeekLogged ? 'This week logged' : 'This week pending' }}
+          {{ overview.currentWeekLogged ? 'Ta teden je vpisan' : 'Ta teden še čaka' }}
         </p>
       </PanelCard>
     </div>
@@ -225,20 +226,20 @@ function formatWeek(weekKey: string) {
     <PanelCard class="space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="eyebrow">Trend</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Last 12 weeks</h2>
+          <p class="eyebrow">Gibanje</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zadnjih 12 tednov</h2>
         </div>
         <div class="flex items-center gap-4 text-sm text-muted">
-          <span class="flex items-center gap-2"><span class="h-2 w-6 rounded-full bg-ink"></span>Weight</span>
+          <span class="flex items-center gap-2"><span class="h-2 w-6 rounded-full bg-ink"></span>Teža</span>
           <span v-if="overview.profile?.targetWeightKg != null" class="flex items-center gap-2">
-            <span class="h-0.5 w-6 rounded-full bg-teal"></span>Target
+            <span class="h-0.5 w-6 rounded-full bg-teal"></span>Cilj
           </span>
         </div>
       </div>
 
       <StatsWeightTrendChart :series="overview.series" :target-weight-kg="overview.profile?.targetWeightKg">
         <template #empty>
-          No weigh-ins yet — log your first one below and the chart will fill in week by week.
+          Tehtanj še ni. Prvo vpiši spodaj in graf se bo polnil teden za tednom.
         </template>
       </StatsWeightTrendChart>
     </PanelCard>
@@ -246,21 +247,20 @@ function formatWeek(weekKey: string) {
     <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Weekly weigh-in</p>
+          <p class="eyebrow">Tedensko tehtanje</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            {{ selectedWeekLogged ? 'Update that week' : 'Log a weigh-in' }}
+            {{ selectedWeekLogged ? 'Popravi ta teden' : 'Vpiši tehtanje' }}
           </h2>
           <p class="mt-2 text-sm text-muted">
             <template v-if="selectedWeekKey">
-              Week of {{ formatWeek(selectedWeekKey) }}. One entry per week —
-              {{ selectedWeekLogged ? 'saving replaces the one already there.' : 'this will be its first.' }}
+              Teden {{ formatWeek(selectedWeekKey) }}: en vnos na teden, {{ selectedWeekLogged ? 'shranjevanje zamenja obstoječega.' : 'ta bo prvi.' }}
             </template>
-            <template v-else>Pick a date.</template>
+            <template v-else>Izberi datum.</template>
           </p>
         </div>
         <form class="space-y-3" @submit.prevent="saveWeighIn">
           <label class="block">
-            <span class="eyebrow">Date</span>
+            <span class="eyebrow">Datum</span>
             <input
               v-model="dateInput"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -270,7 +270,7 @@ function formatWeek(weekKey: string) {
           </label>
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="block">
-              <span class="eyebrow">Weight (kg)</span>
+              <span class="eyebrow">Teža (kg)</span>
               <input
                 v-model="weightInput"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -281,7 +281,7 @@ function formatWeek(weekKey: string) {
               />
             </label>
             <label class="block">
-              <span class="eyebrow">Body fat % (optional)</span>
+              <span class="eyebrow">Telesna maščoba % (neobvezno)</span>
               <input
                 v-model="bodyFatInput"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -297,30 +297,30 @@ function formatWeek(weekKey: string) {
             v-model="notesInput"
             class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
             type="text"
-            placeholder="Optional note, e.g. after travel week"
+            placeholder="Opomba (neobvezno), npr. po tednu na poti"
           />
           <button
             class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
             :disabled="savingWeighIn || !canSaveWeighIn"
           >
-            {{ selectedWeekLogged ? 'Update weigh-in' : 'Save weigh-in' }}
+            {{ selectedWeekLogged ? 'Posodobi tehtanje' : 'Shrani tehtanje' }}
           </button>
         </form>
       </PanelCard>
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Body profile</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Height &amp; target</h2>
+          <p class="eyebrow">Telesni profil</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Višina in cilj</h2>
           <p v-if="age !== null || overview.profile?.gender" class="mt-1 text-sm text-muted">
             <template v-if="overview.profile?.gender">{{ GENDER_LABELS[overview.profile.gender] }}</template>
             <template v-if="age !== null && overview.profile?.gender"> · </template>
-            <template v-if="age !== null">{{ age }} years old</template>
+            <template v-if="age !== null">starost: {{ age }}</template>
           </p>
         </div>
         <form class="space-y-3" @submit.prevent="saveProfile">
           <label class="block">
-            <span class="eyebrow">Height (cm)</span>
+            <span class="eyebrow">Višina (cm)</span>
             <input
               v-model="heightInput"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -332,7 +332,7 @@ function formatWeek(weekKey: string) {
             />
           </label>
           <label class="block">
-            <span class="eyebrow">Target weight (kg)</span>
+            <span class="eyebrow">Ciljna teža (kg)</span>
             <input
               v-model="targetInput"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -345,14 +345,14 @@ function formatWeek(weekKey: string) {
           </label>
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="block">
-              <span class="eyebrow">Gender</span>
+              <span class="eyebrow">Spol</span>
               <select v-model="genderInput" class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-                <option value="">Not set</option>
+                <option value="">Ni nastavljeno</option>
                 <option v-for="gender in GENDERS" :key="gender" :value="gender">{{ GENDER_LABELS[gender] }}</option>
               </select>
             </label>
             <label class="block">
-              <span class="eyebrow">Date of birth</span>
+              <span class="eyebrow">Datum rojstva</span>
               <input v-model="birthInput" class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="date" />
             </label>
           </div>
@@ -360,7 +360,7 @@ function formatWeek(weekKey: string) {
             class="w-full rounded-full bg-surface-low px-5 py-3 font-semibold text-ink disabled:opacity-50"
             :disabled="savingProfile"
           >
-            Save profile
+            Shrani profil
           </button>
         </form>
       </PanelCard>
@@ -368,12 +368,12 @@ function formatWeek(weekKey: string) {
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">History</p>
+        <p class="eyebrow">Zgodovina</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ overview.history.length }} recorded weigh-ins
+          {{ overview.history.length }} {{ plural(overview.history.length, 'zabeleženo tehtanje', 'zabeleženi tehtanji', 'zabeležena tehtanja', 'zabeleženih tehtanj') }}
         </h2>
       </div>
-      <p v-if="!overview.history.length" class="text-sm text-muted">Nothing recorded yet.</p>
+      <p v-if="!overview.history.length" class="text-sm text-muted">Zabeleženega še ni ničesar.</p>
       <div v-else class="space-y-3">
         <div
           v-for="entry in overview.history"
@@ -382,16 +382,16 @@ function formatWeek(weekKey: string) {
         >
           <div>
             <p class="font-semibold text-ink">
-              {{ entry.weightKg.toFixed(1) }} kg
+              {{ decimal(entry.weightKg, 1) }} kg
               <span v-if="entry.bodyFatPercent !== null" class="ml-2 text-sm font-normal text-muted">
-                {{ entry.bodyFatPercent.toFixed(1) }}% body fat
+                {{ decimal(entry.bodyFatPercent, 1) }} % telesne maščobe
               </span>
             </p>
             <p class="mt-1 text-sm text-muted">
-              Week of {{ formatWeek(entry.weekKey) }}<span v-if="entry.notes"> · {{ entry.notes }}</span>
+              Teden {{ formatWeek(entry.weekKey) }}<span v-if="entry.notes"> · {{ entry.notes }}</span>
             </p>
           </div>
-          <button class="text-sm font-semibold text-rose-700" @click="deleteWeighIn(entry.id)">Delete</button>
+          <button class="text-sm font-semibold text-rose-700" @click="deleteWeighIn(entry.id)">Izbriši</button>
         </div>
       </div>
     </PanelCard>

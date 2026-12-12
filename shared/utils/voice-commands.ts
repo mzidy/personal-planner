@@ -1,3 +1,5 @@
+import { enumLabel } from './slovene'
+
 /**
  * The command library behind Voice control.
  *
@@ -128,8 +130,8 @@ const SHOPPING_HORIZONS: Record<string, string> = {
 export const VOICE_COMMANDS: VoiceCommand[] = [
   {
     key: 'note',
-    label: 'Add a note',
-    example: '"Add a note the boiler service is due" · "Dodaj zapisek servis peči zapade marca"',
+    label: 'Dodaj zapisek',
+    example: '»Dodaj zapisek servis peči zapade marca« · »Add a note the boiler service is due«',
     triggers: [
       'add a note', 'add note', 'new note', 'note that', 'take a note',
       'dodaj zapisek', 'nov zapisek', 'zapisi si', 'zabelezi', 'zapisek'
@@ -140,14 +142,14 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
       return {
         endpoint: '/api/notes',
         body: { body: capitalise(body), source: 'manual' },
-        summary: `Note: ${capitalise(body)}`
+        summary: `Zapisek: ${capitalise(body)}`
       }
     }
   },
   {
     key: 'task',
-    label: 'Add a task',
-    example: '"Add a task finish the fence high priority" · "Dodaj nalogo dokončaj ograjo visoka prioriteta"',
+    label: 'Dodaj nalogo',
+    example: '»Dodaj nalogo dokončaj ograjo visoka prioriteta« · »Add a task finish the fence high priority«',
     triggers: [
       'add a task', 'add task', 'new task', 'remind me to', 'i need to',
       'dodaj nalogo', 'nova naloga', 'spomni me', 'opravilo'
@@ -161,19 +163,19 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
           title: capitalise(title),
           // The schema needs at least three characters here, and a spoken
           // command only carries a title.
-          detail: 'Captured by voice.',
+          detail: 'Dodano z glasom.',
           status: 'focus',
           urgency,
-          focusWindow: 'Morning deep work'
+          focusWindow: 'Jutranje poglobljeno delo'
         },
-        summary: `Task: ${capitalise(title)} (${urgency})`
+        summary: `Naloga: ${capitalise(title)} (${enumLabel(urgency)})`
       }
     }
   },
   {
     key: 'shopping',
-    label: 'Add to the shopping list',
-    example: '"Add to shopping list a drill long term" · "Kupi oljčno olje"',
+    label: 'Dodaj na nakupovalni seznam',
+    example: '»Kupi oljčno olje« · »Add to shopping list a drill long term«',
     triggers: [
       'add to shopping list', 'add to the shopping list', 'add to shopping', 'buy',
       'dodaj na nakupovalni seznam', 'dodaj na seznam', 'kupi'
@@ -202,14 +204,14 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
       return {
         endpoint: '/api/shopping/items',
         body: { name: capitalise(text), horizon },
-        summary: `Shopping (${horizon}): ${capitalise(text)}`
+        summary: `Nakup (${enumLabel(horizon)}): ${capitalise(text)}`
       }
     }
   },
   {
     key: 'weight',
-    label: 'Log a weigh-in',
-    example: '"Log weight 85.4" · "Moja teža je 85,4"',
+    label: 'Vpiši tehtanje',
+    example: '»Moja teža je 85,4« · »Log weight 85.4«',
     triggers: [
       'log weight', 'log my weight', 'record weight', 'weigh in', 'weight is',
       'zabelezi tezo', 'teza je', 'moja teza je'
@@ -220,14 +222,14 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
       return {
         endpoint: '/api/stats/weigh-ins',
         body: { weightKg: value },
-        summary: `Weigh-in: ${value} kg`
+        summary: `Tehtanje: ${value} kg`
       }
     }
   },
   {
     key: 'diary',
-    label: 'Add a diary entry',
-    example: '"Add a diary entry today went well" · "Dodaj v dnevnik danes je šlo bolje"',
+    label: 'Dodaj zapis v dnevnik',
+    example: '»Dodaj v dnevnik danes je šlo bolje« · »Add a diary entry today went well«',
     triggers: [
       'add a diary entry', 'add diary entry', 'diary entry', 'journal that',
       'dodaj v dnevnik', 'zapisi v dnevnik', 'dnevniski vnos'
@@ -240,17 +242,17 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
         body: {
           title: capitalise(body.split(' ').slice(0, 6).join(' ')),
           body: capitalise(body),
-          prompt: 'Voice capture',
+          prompt: 'Glasovni zapis',
           focusTag: 'voice'
         },
-        summary: `Diary: ${capitalise(body)}`
+        summary: `Dnevnik: ${capitalise(body)}`
       }
     }
   },
   {
     key: 'routine',
-    label: 'Add a daily routine item',
-    example: '"Add a routine twenty minutes of reading" · "Dodaj rutino dvajset minut branja"',
+    label: 'Dodaj v dnevno rutino',
+    example: '»Dodaj rutino dvajset minut branja« · »Add a routine twenty minutes of reading«',
     triggers: [
       'add a routine', 'add routine', 'new routine',
       'dodaj rutino', 'nova rutina'
@@ -261,7 +263,7 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
       return {
         endpoint: '/api/routine/entries',
         body: { description: capitalise(description) },
-        summary: `Routine: ${capitalise(description)}`
+        summary: `Rutina: ${capitalise(description)}`
       }
     }
   }
@@ -300,7 +302,7 @@ export function matchVoiceCommand(transcript: string): VoiceMatch | VoiceMatchFa
   const text = fold(composed)
 
   if (!text) {
-    return { command: null, reason: 'Nothing was heard.' }
+    return { command: null, reason: 'Ničesar ni bilo slišati.' }
   }
 
   for (const { command, trigger } of SORTED) {
@@ -311,11 +313,11 @@ export function matchVoiceCommand(transcript: string): VoiceMatch | VoiceMatchFa
       if (action) {
         return { command, action }
       }
-      return { command, reason: `Heard "${command.label.toLowerCase()}" but not what to add.` }
+      return { command, reason: `Slišano »${command.label.toLowerCase()}«, ne pa tudi, kaj naj dodam.` }
     }
   }
 
-  return { command: null, reason: 'That did not match any command.' }
+  return { command: null, reason: 'To se ne ujema z nobenim ukazom.' }
 }
 
 export function isVoiceMatch(result: VoiceMatch | VoiceMatchFailure): result is VoiceMatch {

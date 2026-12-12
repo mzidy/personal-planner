@@ -12,7 +12,7 @@ export function useAnthropic() {
     if (!apiKey) {
       throw createError({
         statusCode: 503,
-        statusMessage: 'Assistant is not configured. Set NUXT_ANTHROPIC_API_KEY in .env.'
+        message: 'Pomočnik ni nastavljen. V .env dodaj NUXT_ANTHROPIC_API_KEY.'
       })
     }
 

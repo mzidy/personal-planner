@@ -25,17 +25,17 @@ watch(
 const selectedEntry = computed(() => (entries.value || []).find(item => item.id === selectedId.value) || null)
 
 const form = reactive({
-  title: 'New reflection',
+  title: 'Nov zapis',
   body: '',
-  prompt: 'What should remain simple tomorrow?',
-  focusTag: 'Reflection',
+  prompt: 'Kaj naj jutri ostane preprosto?',
+  focusTag: 'Razmislek',
   entryDate: ''
 })
 
 const errorMessage = ref('')
 
 function formatEntryDate(value: string) {
-  return new Date(`${value}T12:00:00`).toLocaleDateString('en-US', {
+  return new Date(`${value}T12:00:00`).toLocaleDateString('sl-SI', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -62,7 +62,7 @@ async function createEntry() {
     await refresh()
     selectedId.value = entries.value?.[0]?.id || null
   } catch {
-    errorMessage.value = 'Unable to save that entry. The body needs at least 10 characters.'
+    errorMessage.value = 'Zapisa ni bilo mogoče shraniti. Besedilo mora imeti vsaj 10 znakov.'
   }
 }
 </script>
@@ -70,9 +70,9 @@ async function createEntry() {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Timeline"
-      title="Diary and reflection"
-      subtitle="Keep the private narrative close to the calendar so decisions and emotional load stay legible."
+      eyebrow="Časovnica"
+      title="Dnevnik in razmislek"
+      subtitle="Zasebni zapisi naj bodo blizu koledarja, da so odločitve in počutje razumljivi tudi pozneje."
     />
 
     <DiaryTabs />
@@ -84,8 +84,8 @@ async function createEntry() {
     <div class="grid gap-6 xl:grid-cols-[0.7fr_1.3fr]">
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Entries</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Recent timeline</h2>
+          <p class="eyebrow">Zapisi</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zadnji zapisi</h2>
         </div>
         <div class="space-y-3">
           <button
@@ -110,7 +110,7 @@ async function createEntry() {
       <div class="grid gap-6">
         <PanelCard v-if="selectedEntry" class="space-y-6">
           <div>
-            <p class="eyebrow">Selected Entry</p>
+            <p class="eyebrow">Izbrani zapis</p>
             <h2 class="mt-2 font-display text-3xl font-bold tracking-[-0.05em]">{{ selectedEntry.title }}</h2>
             <p class="mt-2 text-sm text-muted">
               <span v-if="selectedEntry.entryDate" class="font-semibold text-ink">
@@ -120,7 +120,7 @@ async function createEntry() {
             </p>
           </div>
           <div class="rounded-soft bg-surface-low px-5 py-5">
-            <p class="eyebrow">Prompt</p>
+            <p class="eyebrow">Vprašanje</p>
             <p class="mt-3 text-lg leading-8 text-ink">{{ selectedEntry.prompt }}</p>
           </div>
           <p class="text-base leading-8 text-muted">{{ selectedEntry.body }}</p>
@@ -128,8 +128,8 @@ async function createEntry() {
 
         <PanelCard class="space-y-4">
           <div>
-            <p class="eyebrow">New Entry</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Capture a reflection</h2>
+            <p class="eyebrow">Nov zapis</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zapiši razmislek</h2>
           </div>
           <form class="space-y-3" @submit.prevent="createEntry">
             <input v-model="form.title" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="text" />
@@ -142,11 +142,11 @@ async function createEntry() {
                   class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
                   type="date"
                 />
-                <span class="mt-1 block px-1 text-xs text-muted">Date (optional) — adds it to the calendar</span>
+                <span class="mt-1 block px-1 text-xs text-muted">Datum (neobvezno) – zapis se doda na koledar</span>
               </label>
             </div>
             <textarea v-model="form.body" class="min-h-[10rem] w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" />
-            <button class="rounded-full bg-ink px-5 py-3 font-semibold text-white">Save entry</button>
+            <button class="rounded-full bg-ink px-5 py-3 font-semibold text-white">Shrani zapis</button>
           </form>
         </PanelCard>
       </div>

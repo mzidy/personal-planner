@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   const record = await useInvestmentsRepository().updatePosition(user.id, positionId, body)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Position not found.' })
+    throw createError({ statusCode: 404, message: 'Pozicije ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'investment-position', record.id, {

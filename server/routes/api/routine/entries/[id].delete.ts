@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
   const record = await useRoutineRepository().archiveTemplate(user.id, templateId)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Routine item not found.' })
+    throw createError({ statusCode: 404, message: 'Postavke rutine ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'archive', 'routine-item', record.id, {

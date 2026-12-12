@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
   const record = await useRoutineRepository().updateTemplate(user.id, templateId, body)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Routine item not found.' })
+    throw createError({ statusCode: 404, message: 'Postavke rutine ni mogoče najti.' })
   }
 
   return record

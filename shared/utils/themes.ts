@@ -22,31 +22,31 @@ export interface ThemeInfo {
 }
 
 export const THEME_INFO: Record<ThemeName, ThemeInfo> = {
-  executive: { label: 'Executive', audience: 'Default', teen: false, dark: false, fontsHref: null },
+  executive: { label: 'Executive', audience: 'Privzeta', teen: false, dark: false, fontsHref: null },
   lavender: {
     label: 'Lavender Glass',
-    audience: 'Women 18+',
+    audience: 'Ženske 18+',
     teen: false,
     dark: false,
     fontsHref: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap'
   },
   graphite: {
     label: 'Graphite Pro',
-    audience: 'Men 18+',
+    audience: 'Moški 18+',
     teen: false,
     dark: true,
     fontsHref: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap'
   },
   chrome: {
     label: 'Y2K Chrome',
-    audience: 'Girls under 18',
+    audience: 'Dekleta do 18',
     teen: true,
     dark: false,
     fontsHref: 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Syne:wght@600;700;800&display=swap'
   },
   skate: {
     label: 'Skate Teal',
-    audience: 'Boys under 18',
+    audience: 'Fantje do 18',
     teen: true,
     dark: false,
     fontsHref: 'https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap'

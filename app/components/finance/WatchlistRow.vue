@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp, X } from 'lucide-vue-next'
 import type { WatchlistItem } from '~~/shared/types/watchlist'
+import { decimal } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   item: WatchlistItem
@@ -16,12 +17,12 @@ function money(value: number | null, currency: string) {
     return '—'
   }
   if (props.item.symbol.startsWith('^')) {
-    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(value)
+    return new Intl.NumberFormat('sl-SI', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(value)
   }
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(value)
+    return new Intl.NumberFormat('sl-SI', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(value)
   } catch {
-    return `${value.toFixed(2)} ${currency}`
+    return `${decimal(value, 2)} ${currency}`
   }
 }
 
@@ -29,7 +30,7 @@ function signed(value: number | null, suffix = '') {
   if (value === null) {
     return '—'
   }
-  return `${value > 0 ? '+' : ''}${value.toFixed(2)}${suffix}`
+  return `${value > 0 ? '+' : ''}${decimal(value, 2)}${suffix}`
 }
 
 function tone(value: number | null) {
@@ -46,7 +47,7 @@ function tone(value: number | null) {
       <button
         class="rounded-md p-0.5 text-muted transition hover:bg-surface hover:text-ink disabled:opacity-25"
         :disabled="first"
-        :title="`Move ${item.symbol} up`"
+        :title="`Premakni ${item.symbol} navzgor`"
         @click="emit('move', -1)"
       >
         <ChevronUp class="h-4 w-4" />
@@ -54,18 +55,18 @@ function tone(value: number | null) {
       <button
         class="rounded-md p-0.5 text-muted transition hover:bg-surface hover:text-ink disabled:opacity-25"
         :disabled="last"
-        :title="`Move ${item.symbol} down`"
+        :title="`Premakni ${item.symbol} navzdol`"
         @click="emit('move', 1)"
       >
         <ChevronDown class="h-4 w-4" />
       </button>
     </div>
 
-    <button class="min-w-0 flex-1 text-left" :title="`Chart ${item.symbol}`" @click="emit('select')">
+    <button class="min-w-0 flex-1 text-left" :title="`Graf ${item.symbol}`" @click="emit('select')">
       <span class="block font-display text-base font-bold tracking-[-0.02em]">{{ item.symbol }}</span>
       <span class="block truncate text-xs text-muted">{{ item.error || item.name }}</span>
       <span v-if="!item.error" class="block text-[11px] text-muted sm:hidden">
-        200-day {{ money(item.ma200, item.currency) }}
+        200 dni {{ money(item.ma200, item.currency) }}
         <span :class="tone(item.gapToMa200Percent)">{{ signed(item.gapToMa200Percent, '%') }}</span>
       </span>
     </button>
@@ -78,14 +79,14 @@ function tone(value: number | null) {
     </div>
 
     <div class="hidden w-28 shrink-0 text-right sm:block">
-      <p class="text-xs text-muted">200-day</p>
+      <p class="text-xs text-muted">200 dni</p>
       <p class="text-sm font-semibold tabular-nums">{{ money(item.ma200, item.currency) }}</p>
       <p class="text-[11px] tabular-nums" :class="tone(item.gapToMa200Percent)">{{ signed(item.gapToMa200Percent, '%') }}</p>
     </div>
 
     <button
       class="shrink-0 rounded-full p-1.5 text-muted transition hover:bg-surface hover:text-rose-700"
-      :title="`Remove ${item.symbol}`"
+      :title="`Odstrani ${item.symbol}`"
       @click="emit('remove')"
     >
       <X class="h-3.5 w-3.5" />

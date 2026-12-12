@@ -2,6 +2,7 @@
 import { Pause, Play, RotateCcw } from 'lucide-vue-next'
 import type { ClaudemyTurn } from '~~/shared/types/claudemy'
 import { spokenLine } from '~~/shared/utils/claudemy-check'
+import { plural } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   script: ClaudemyTurn[]
@@ -161,7 +162,7 @@ onBeforeUnmount(() => {
         @click="playing ? pause() : play()"
       >
         <component :is="playing ? Pause : Play" class="h-4 w-4" />
-        {{ playing ? 'Pause' : current > 0 ? 'Resume' : 'Listen' }}
+        {{ playing ? 'Premor' : current > 0 ? 'Nadaljuj' : 'Poslušaj' }}
       </button>
       <button
         class="inline-flex items-center gap-2 rounded-full bg-surface-low px-4 py-2.5 text-sm font-semibold text-ink disabled:opacity-50"
@@ -169,33 +170,33 @@ onBeforeUnmount(() => {
         @click="restart"
       >
         <RotateCcw class="h-4 w-4" />
-        From the top
+        Od začetka
       </button>
-      <span class="text-sm text-muted">about {{ minutes }} min · {{ words }} words</span>
-      <span v-if="finished" class="text-sm font-semibold text-teal">Heard ✓</span>
+      <span class="text-sm text-muted">približno {{ minutes }} min · {{ words }} {{ plural(words, 'beseda', 'besedi', 'besede', 'besed') }}</span>
+      <span v-if="finished" class="text-sm font-semibold text-teal">Poslušano ✓</span>
     </div>
 
     <p v-if="!supported" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-      This browser has no speech voices. The script below reads just as well.
+      Ta brskalnik nima glasov za branje. Spodnje besedilo lahko prebereš.
     </p>
 
     <details v-else class="text-sm">
-      <summary class="cursor-pointer text-muted hover:text-ink">Voices and speed</summary>
+      <summary class="cursor-pointer text-muted hover:text-ink">Glasovi in hitrost</summary>
       <div class="mt-3 grid gap-3 sm:grid-cols-3">
         <label class="space-y-1">
-          <span class="eyebrow">Host A</span>
+          <span class="eyebrow">Voditelj A</span>
           <select v-model="voiceA" class="w-full rounded-xl bg-surface-low px-3 py-2 outline-none">
             <option v-for="voice in voices" :key="voice.name" :value="voice.name">{{ voice.name }}</option>
           </select>
         </label>
         <label class="space-y-1">
-          <span class="eyebrow">Host B</span>
+          <span class="eyebrow">Voditelj B</span>
           <select v-model="voiceB" class="w-full rounded-xl bg-surface-low px-3 py-2 outline-none">
             <option v-for="voice in voices" :key="voice.name" :value="voice.name">{{ voice.name }}</option>
           </select>
         </label>
         <label class="space-y-1">
-          <span class="eyebrow">Speed</span>
+          <span class="eyebrow">Hitrost</span>
           <select v-model.number="rate" class="w-full rounded-xl bg-surface-low px-3 py-2 outline-none">
             <option v-for="option in RATES" :key="option" :value="option">{{ option }}×</option>
           </select>

@@ -90,18 +90,18 @@ async function call(
       signal: AbortSignal.timeout(TIMEOUT_MS)
     })
   } catch {
-    throw new RoborockApiError(`Could not reach Roborock (${url.host}).`)
+    throw new RoborockApiError(`Roborock ni dosegljiv (${url.host}).`)
   }
   try {
     return (await response.json()) as ApiAnswer
   } catch {
-    throw new RoborockApiError(`Roborock answered with something other than JSON (HTTP ${response.status}).`)
+    throw new RoborockApiError(`Roborock ni odgovoril v obliki JSON (HTTP ${response.status}).`)
   }
 }
 
 function failure(answer: ApiAnswer, messages: Record<number, string>) {
   const code = typeof answer.code === 'number' ? answer.code : null
-  return new RoborockApiError((code !== null && messages[code]) || `Roborock said: ${answer.msg || 'unknown error'} (code ${code ?? '?'}).`, code)
+  return new RoborockApiError((code !== null && messages[code]) || `Roborock sporoča: ${answer.msg || 'neznana napaka'} (koda ${code ?? '?'}).`, code)
 }
 
 export function newClientIdentifier() {
@@ -119,8 +119,8 @@ export async function findRoborockRegion(email: string, baseUrls = BASE_URLS): P
     }
     if (answer.code !== 200) {
       throw failure(answer, {
-        2003: 'That email address is not formatted correctly.',
-        1001: 'Roborock needs an email address for this.'
+        2003: 'Ta e-naslov ni pravilno zapisan.',
+        1001: 'Roborock za to potrebuje e-naslov.'
       })
     }
     const data = (answer.data || {}) as { url?: string; country?: string | null; countrycode?: string | number | null }
@@ -128,12 +128,12 @@ export async function findRoborockRegion(email: string, baseUrls = BASE_URLS): P
       return { baseUrl: data.url, country: data.country || '', countryCode: data.countrycode ? String(data.countrycode) : '' }
     }
   }
-  throw new RoborockApiError('No Roborock account was found for this email on any Roborock server.')
+  throw new RoborockApiError('Na strežnikih Roborock ni računa s to e-pošto.')
 }
 
 const CODE_ERRORS = {
-  2008: 'No Roborock account uses this email. A Mi Home account is not the same as a Roborock app account.',
-  9002: 'Too many codes were requested. Wait a while and try again.'
+  2008: 'S to e-pošto ni računa Roborock. Račun Mi Home ni isto kot račun v aplikaciji Roborock.',
+  9002: 'Zahtevanih je bilo preveč kod. Počakaj malo in poskusi znova.'
 }
 
 /** Sends the login code by email. Returns the region actually used, which can change on code 3030. */
@@ -186,16 +186,16 @@ async function agreementVersion(baseUrl: string, country: string) {
 }
 
 const LOGIN_ERRORS = {
-  2018: 'That code is not right. Check the latest email from Roborock and try again.',
-  3009: 'Accept the user agreement in the Roborock app first, then try again.',
-  3006: 'Roborock wants its user agreement accepted again in the app. (This also happens with a Mi Home account.)',
-  3039: 'No Roborock account was found for this email in its region.'
+  2018: 'Koda ni prava. Preveri zadnje sporočilo od Roborocka in poskusi znova.',
+  3009: 'Najprej sprejmi uporabniške pogoje v aplikaciji Roborock, nato poskusi znova.',
+  3006: 'Roborock želi, da v aplikaciji znova sprejmeš uporabniške pogoje. (To se zgodi tudi pri računu Mi Home.)',
+  3039: 'V tej regiji ni računa Roborock s to e-pošto.'
 }
 
 function readSession(data: unknown): RoborockSession {
   const session = data as Partial<RoborockSession> | null
   if (!session?.token || !session.rriot?.u || !session.rriot.k || !session.rriot.r?.a || !session.rriot.r.m) {
-    throw new RoborockApiError('Roborock logged in but did not return a usable session.')
+    throw new RoborockApiError('Roborock je prijavo sprejel, a ni vrnil uporabne seje.')
   }
   return { token: session.token, rriot: session.rriot }
 }
@@ -264,7 +264,7 @@ export async function listRoborockDevices(
     headers: { header_clientid: headerClientId(email, clientIdentifier), Authorization: session.token }
   })
   if (home.code === 2010) {
-    throw new RoborockApiError('The Roborock session has expired. Connect the account again.', 2010, true)
+    throw new RoborockApiError('Seja Roborock je potekla. Znova poveži račun.', 2010, true)
   }
   const homeId = (home.data as { rrHomeId?: number | string } | undefined)?.rrHomeId
   if (home.code !== 200 || homeId === undefined) {
@@ -277,7 +277,7 @@ export async function listRoborockDevices(
     headers: { Authorization: hawkAuthorization(session.rriot, path) }
   })
   if (!answer.success) {
-    throw new RoborockApiError(`Roborock would not list the home's devices: ${answer.msg || 'unknown error'}.`)
+    throw new RoborockApiError(`Roborock ni vrnil seznama naprav: ${answer.msg || 'neznana napaka'}.`)
   }
 
   const result = (answer.result || {}) as {

@@ -167,6 +167,6 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div ref="box" class="flex w-full justify-center">
-    <canvas ref="canvas" role="img" :aria-label="`Vacuum map, ${map.rooms.length} rooms`" />
+    <canvas ref="canvas" role="img" :aria-label="`Zemljevid sesalnika, število sob: ${map.rooms.length}`" />
   </div>
 </template>

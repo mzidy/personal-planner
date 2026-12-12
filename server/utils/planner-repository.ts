@@ -1,3 +1,4 @@
+import { sl } from 'date-fns/locale'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { format, isSameDay, parseISO } from 'date-fns'
 import type {
@@ -21,6 +22,7 @@ import * as tables from '~~/server/database/schema'
 import { createId } from '~~/server/utils/id'
 import { createOpaqueToken, hashOpaqueToken } from '~~/server/utils/tokens'
 import { calculateBudgetHealth, calculateCompletionRate, calculateSavingsRate } from '~~/shared/utils/planner-metrics'
+import { plural } from '~~/shared/utils/slovene'
 
 function nowIso() {
   return new Date().toISOString()
@@ -31,25 +33,25 @@ function monthKey(date = new Date()) {
 }
 
 function sessionDateLabel(date = new Date()) {
-  return format(date, 'EEEE, MMMM d')
+  return format(date, 'EEEE, d. MMMM', { locale: sl })
 }
 
 function bestFocusWindow() {
-  return '07:00 AM - 10:00 AM'
+  return '7.00–10.00'
 }
 
 function buildGreeting(name: string) {
   const hour = new Date().getHours()
 
   if (hour < 12) {
-    return `Good morning, ${name.split(' ')[0]}.`
+    return `Dobro jutro, ${name.split(' ')[0]}.`
   }
 
   if (hour < 18) {
-    return `Good afternoon, ${name.split(' ')[0]}.`
+    return `Dober dan, ${name.split(' ')[0]}.`
   }
 
-  return `Good evening, ${name.split(' ')[0]}.`
+  return `Dober večer, ${name.split(' ')[0]}.`
 }
 
 async function buildFinanceOverview(userId: string): Promise<FinanceOverview> {
@@ -138,27 +140,27 @@ async function buildAiBrief(userId: string): Promise<AiBriefPayload> {
   const nextAgenda = todayAgenda[0]
 
   return {
-    headline: 'Your afternoon remains structurally sound.',
-    summary: `You have ${openObjectives.length} active priorities, ${todayAgenda.length} scheduled blocks today, and ${finance.monthlySpend.toLocaleString('en-US', { style: 'currency', currency: 'USD' })} in verified spend this month.`,
+    headline: 'Tvoje popoldne je dobro postavljeno.',
+    summary: `Danes: ${openObjectives.length} ${plural(openObjectives.length, 'odprta naloga', 'odprti nalogi', 'odprte naloge', 'odprtih nalog')}, ${todayAgenda.length} ${plural(todayAgenda.length, 'načrtovan blok', 'načrtovana bloka', 'načrtovani bloki', 'načrtovanih blokov')}. Poraba ta mesec: ${finance.monthlySpend.toLocaleString('sl-SI', { style: 'currency', currency: 'USD' })}.`,
     recommendations: [
       nextAgenda
-        ? `Protect ${format(parseISO(nextAgenda.startsAt), 'HH:mm')} for ${nextAgenda.title.toLowerCase()}.`
-        : 'Add one deliberate focus block to tomorrow morning.',
+        ? `Ob ${format(parseISO(nextAgenda.startsAt), 'HH:mm')} zaščiti čas za: ${nextAgenda.title}.`
+        : 'V jutrišnje dopoldne dodaj en premišljen fokus blok.',
       finance.savingsRate >= 25
-        ? 'Keep discretionary spend paused until the portfolio review is closed.'
-        : 'Tighten non-essential spend before the next travel confirmation.'
+        ? 'Z nenujnimi izdatki počakaj, dokler pregled portfelja ni zaključen.'
+        : 'Pred naslednjo potrditvijo poti omeji nenujne izdatke.'
     ],
     metrics: [
       {
-        label: 'Focus minutes',
+        label: 'Minute fokusa',
         value: `${focusSessions.reduce((sum, item) => sum + item.actualMinutes, 0)} min`
       },
       {
-        label: 'Open priorities',
+        label: 'Odprte naloge',
         value: String(openObjectives.length)
       },
       {
-        label: 'Savings rate',
+        label: 'Stopnja varčevanja',
         value: `${finance.savingsRate}%`
       }
     ]
@@ -549,7 +551,7 @@ export function usePlannerRepository() {
         title: String(input.title),
         body: String(input.body),
         prompt: String(input.prompt || ''),
-        focusTag: String(input.focusTag || 'Reflection'),
+        focusTag: String(input.focusTag || 'Razmislek'),
         entryDate: (input.entryDate as string | null) || null,
         createdAt: nowIso(),
         updatedAt: nowIso()
@@ -663,7 +665,7 @@ export function usePlannerRepository() {
     async getDashboard(userId: string) {
       const user = await findUser(userId)
       if (!user) {
-        throw createError({ statusCode: 404, statusMessage: 'User not found.' })
+        throw createError({ statusCode: 404, message: 'Uporabnika ni mogoče najti.' })
       }
 
       const db = useDatabase()
@@ -709,7 +711,7 @@ export function usePlannerRepository() {
         },
         finance: await buildFinanceOverview(userId),
         goals: await buildGoals(userId),
-        quickJournalPrompt: 'What deserves protection before the day fragments?',
+        quickJournalPrompt: 'Kaj si zasluži zaščito, preden se dan razdrobi?',
         aiBrief: await buildAiBrief(userId)
       }
     },

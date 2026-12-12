@@ -24,7 +24,7 @@ export async function assertRateLimit(event: H3Event, bucket: string, limit = DE
   if (current.count > limit) {
     throw createError({
       statusCode: 429,
-      statusMessage: 'Too many attempts. Please wait before trying again.'
+      message: 'Preveč poskusov. Počakaj malo in poskusi znova.'
     })
   }
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { estimateClaudemyCost } from '~~/shared/utils/claudemy-check'
+import { plural } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   inputTokens: number
@@ -31,19 +32,19 @@ function compact(value: number) {
 <template>
   <div
     class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border sm:rounded-full border-outline/20 bg-surface/95 px-4 py-2 text-xs shadow-ambient backdrop-blur"
-    :title="`Claude API usage${label ? ` (${label})` : ''}: ${inputTokens.toLocaleString('en-US')} input tokens (cache weighted as billed), ${outputTokens.toLocaleString('en-US')} output tokens, ${webSearches} web searches. Estimated at Claude Opus 5.5 list prices: $4 / $20 per million tokens and $10 per 1,000 searches.`"
+    :title="`Poraba Claude API${label ? ` (${label})` : ''}: ${inputTokens.toLocaleString('sl-SI')} vhodnih žetonov (predpomnilnik upoštevan po obračunu), ${outputTokens.toLocaleString('sl-SI')} izhodnih žetonov, ${webSearches} ${plural(webSearches, 'spletno iskanje', 'spletni iskanji', 'spletna iskanja', 'spletnih iskanj')}. Ocena po ceniku za Claude Opus 5.5: 4 $ / 20 $ na milijon žetonov in 10 $ na 1.000 iskanj.`"
   >
     <span class="flex items-center gap-1.5 font-semibold uppercase tracking-[0.14em] text-muted">
       <span class="relative flex h-2 w-2">
         <span v-if="running" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-75" />
         <span class="relative inline-flex h-2 w-2 rounded-full" :class="running ? 'bg-teal' : 'bg-outline'" />
       </span>
-      {{ label || 'Tokens' }}
+      {{ label || 'Žetoni' }}
     </span>
     <span class="tabular-nums text-ink">
-      <span class="font-semibold">{{ compact(inputTokens) }}</span> in · <span class="font-semibold">{{ compact(outputTokens) }}</span> out
+      <span class="font-semibold">{{ compact(inputTokens) }}</span> noter · <span class="font-semibold">{{ compact(outputTokens) }}</span> ven
     </span>
-    <span class="tabular-nums text-muted">{{ webSearches }} {{ webSearches === 1 ? 'search' : 'searches' }}</span>
+    <span class="tabular-nums text-muted">{{ webSearches }} {{ plural(webSearches, 'iskanje', 'iskanji', 'iskanja', 'iskanj') }}</span>
     <span class="font-display text-sm font-bold tabular-nums text-ink">≈ ${{ cost.toFixed(2) }}</span>
   </div>
 </template>

@@ -22,26 +22,26 @@ const unrealized = computed(() => {
   <PanelCard class="flex min-w-0 flex-col gap-4">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <p class="eyebrow">Open trades</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ trades.length }} open</h2>
+        <p class="eyebrow">Odprti posli</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">odprti: {{ trades.length }}</h2>
         <p class="mt-1 text-xs text-muted">
           <template v-if="priced.length">
-            {{ winning }} of {{ priced.length }} in profit · unrealized
+            {{ winning }} od {{ priced.length }} v dobičku · nerealizirano
             <span class="font-semibold" :class="tone(Object.values(unrealized)[0])">{{ totals(unrealized) }}</span>
           </template>
-          <template v-else>Single positions from entry to exit, with an optional target and stop.</template>
+          <template v-else>Posamezne pozicije od vstopa do izstopa, po želji s ciljem in stopom.</template>
         </p>
       </div>
       <button
         class="flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white"
         @click="emit('add')"
       >
-        <Plus class="h-3.5 w-3.5" /> Add
+        <Plus class="h-3.5 w-3.5" /> Dodaj
       </button>
     </div>
 
     <p v-if="!trades.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm leading-6 text-muted">
-      No open trades. Add a position to follow it live until you close it.
+      Odprtih poslov ni. Dodaj pozicijo in jo spremljaj v živo, dokler je ne zapreš.
     </p>
 
     <ul v-else class="space-y-3">
@@ -78,7 +78,7 @@ const unrealized = computed(() => {
             </span>
             <span v-if="item.result.rMultiple !== null" class="font-semibold text-ink">{{ signed(item.result.rMultiple, 'R', 1) }}</span>
             <span v-if="item.targetPrice !== null">
-              Target {{ money(item.targetPrice, item.currency) }} <span class="text-emerald-700">{{ signed(item.result.toTargetPercent) }}</span>
+              Cilj {{ money(item.targetPrice, item.currency) }} <span class="text-emerald-700">{{ signed(item.result.toTargetPercent) }}</span>
             </span>
           </div>
         </div>
@@ -90,14 +90,14 @@ const unrealized = computed(() => {
             class="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold transition hover:bg-surface-high"
             @click="emit('trade', 'close', item)"
           >
-            Close
+            Zapri
           </button>
-          <button class="rounded-full p-1.5 text-muted transition hover:bg-surface hover:text-ink" title="Edit" @click="emit('trade', 'edit', item)">
+          <button class="rounded-full p-1.5 text-muted transition hover:bg-surface hover:text-ink" title="Uredi" @click="emit('trade', 'edit', item)">
             <Pencil class="h-3.5 w-3.5" />
           </button>
           <button
             class="rounded-full p-1.5 text-muted transition hover:bg-surface hover:text-rose-700"
-            title="Delete"
+            title="Izbriši"
             @click="emit('trade', 'remove', item)"
           >
             <X class="h-3.5 w-3.5" />

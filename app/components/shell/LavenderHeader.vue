@@ -52,10 +52,10 @@ const glass = 'border border-white/80 bg-white/55 backdrop-blur-xl'
 
       <div class="ml-auto flex items-center gap-2.5">
         <!-- Search and notifications are not wired up yet; shown only where the bar has room. -->
-        <button type="button" aria-label="Search" class="hidden h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] 2xl:flex" :class="glass">
+        <button type="button" aria-label="Išči" class="hidden h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] 2xl:flex" :class="glass">
           <Search class="h-4 w-4" />
         </button>
-        <button type="button" aria-label="Notifications" class="hidden h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] 2xl:flex" :class="glass">
+        <button type="button" aria-label="Obvestila" class="hidden h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] 2xl:flex" :class="glass">
           <Bell class="h-4 w-4" />
         </button>
         <ShellThemeMenu :trigger-class="`flex h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] ${glass}`" />
@@ -66,7 +66,7 @@ const glass = 'border border-white/80 bg-white/55 backdrop-blur-xl'
           type="button"
           class="flex h-11 w-11 items-center justify-center rounded-full text-[#4F4A6B] xl:hidden"
           :class="glass"
-          :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+          :aria-label="menuOpen ? 'Zapri meni' : 'Odpri meni'"
           @click="menuOpen = !menuOpen"
         >
           <X v-if="menuOpen" class="h-4 w-4" />

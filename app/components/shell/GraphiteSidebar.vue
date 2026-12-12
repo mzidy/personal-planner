@@ -10,8 +10,8 @@ const route = useRoute()
 const main = computed(() => navigation.value.filter(item => !item.accent))
 const ai = computed(() => navigation.value.filter(item => item.accent))
 
-/** "AI Assistant" reads as "Assistant" under the AI heading. */
-const aiLabel = (label: string) => label.replace(/^AI\s+/, '')
+/** "Pomočnik AI" reads as "Pomočnik" under the AI heading. */
+const aiLabel = (label: string) => label.replace(/\s+(z\s+)?AI$/, '')
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const aiLabel = (label: string) => label.replace(/^AI\s+/, '')
       <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#38D5F0] font-display font-bold text-[#15171B]">SE</span>
       <span>
         <span class="block font-display font-bold tracking-[-0.02em] text-[#E8EAEE]">Serene Executive</span>
-        <span class="block text-[11px]">Digital concierge</span>
+        <span class="block text-[11px]">Digitalni pomočnik</span>
       </span>
     </NuxtLink>
 
@@ -86,9 +86,9 @@ const aiLabel = (label: string) => label.replace(/^AI\s+/, '')
         class="flex items-center gap-2 rounded-lg px-3 py-2.5 transition-colors hover:text-[#E8EAEE]"
         :class="{ 'bg-[#1E2126] text-[#E8EAEE]': route.path === '/voice' }"
       >
-        <Mic class="h-4 w-4" /> Voice control
+        <Mic class="h-4 w-4" /> Glasovno upravljanje
       </NuxtLink>
-      <span class="px-3 py-2.5">Settings</span>
+      <span class="px-3 py-2.5">Nastavitve</span>
     </div>
   </aside>
 </template>

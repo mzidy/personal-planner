@@ -1,3 +1,4 @@
+import { sl } from 'date-fns/locale'
 import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { format, parseISO } from 'date-fns'
 import type {
@@ -23,7 +24,7 @@ function todayKey() {
 }
 
 function dayLabel(entryDate: string) {
-  return format(parseISO(entryDate), 'EEEE, MMMM d')
+  return format(parseISO(entryDate), 'EEEE, d. MMMM', { locale: sl })
 }
 
 export function useRoutineRepository() {
@@ -224,7 +225,7 @@ export function useRoutineRepository() {
         const item: RoutineDayItem = {
           id: row.id,
           templateId: row.templateId,
-          description: describe.get(row.templateId) || 'Removed item',
+          description: describe.get(row.templateId) || 'Odstranjena postavka',
           position: 0,
           state: row.state as RoutineState
         }

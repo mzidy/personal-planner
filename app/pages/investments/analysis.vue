@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { TickerReviewRecord, TickerReviewsPayload } from '~~/shared/types/ticker'
+import { decimal, plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -11,12 +13,12 @@ const { data: payload, refresh } = await usePlannerFetch<TickerReviewsPayload>(
 )
 
 const TABS = [
-  { label: 'Overview', to: '/investments' },
+  { label: 'Pregled', to: '/investments' },
   { label: 'ETF', to: '/investments/etf' },
-  { label: 'Stocks', to: '/investments/stocks' },
-  { label: 'Options', to: '/investments/options' },
-  { label: 'Analysis', to: '/investments/analysis' },
-  { label: 'Calculator', to: '/investments/calculator' }
+  { label: 'Delnice', to: '/investments/stocks' },
+  { label: 'Opcije', to: '/investments/options' },
+  { label: 'Analiza', to: '/investments/analysis' },
+  { label: 'Kalkulator', to: '/investments/calculator' }
 ]
 
 const route = useRoute()
@@ -46,12 +48,7 @@ async function runAnalysis() {
     await refresh()
     expandedId.value = record.id
   } catch (error) {
-    const message =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string; message?: string } }).data?.statusMessage ||
-          (error as { data?: { message?: string } }).data?.message
-        : null
-    errorMessage.value = message || 'That analysis could not be run. Check the ticker and try again.'
+    errorMessage.value = requestErrorMessage(error, 'Analize ni bilo mogoče izvesti. Preveri oznako in poskusi znova.')
   } finally {
     running.value = false
   }
@@ -64,7 +61,7 @@ async function deleteReview(review: TickerReviewRecord) {
     await $fetch(`/api/ticker/reviews/${review.id}`, { method: 'DELETE' })
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that review.'
+    errorMessage.value = 'Analize ni bilo mogoče izbrisati.'
   }
 }
 
@@ -77,20 +74,20 @@ function money(value: number | null, currency = 'USD') {
     return '—'
   }
   const abs = Math.abs(value)
-  if (abs >= 1e9) return `${(value / 1e9).toFixed(2)}B ${currency}`
-  if (abs >= 1e6) return `${(value / 1e6).toFixed(2)}M ${currency}`
-  return `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`
+  if (abs >= 1e9) return `${decimal(value / 1e9, 2)}B ${currency}`
+  if (abs >= 1e6) return `${decimal(value / 1e6, 2)}M ${currency}`
+  return `${value.toLocaleString('sl-SI', { maximumFractionDigits: 2 })} ${currency}`
 }
 
 function num(value: number | null, suffix = '') {
-  return value === null ? '—' : `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}${suffix}`
+  return value === null ? '—' : `${value.toLocaleString('sl-SI', { maximumFractionDigits: 2 })}${suffix}`
 }
 
 function signedPercent(value: number | null) {
   if (value === null) {
     return '—'
   }
-  return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`
+  return `${value > 0 ? '+' : ''}${decimal(value, 2)} %`
 }
 
 function tone(value: number | null) {
@@ -101,7 +98,7 @@ function tone(value: number | null) {
 }
 
 function shortDateTime(value: string) {
-  return new Date(value).toLocaleString('en-US', {
+  return new Date(value).toLocaleString('sl-SI', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -169,15 +166,15 @@ function inlineMarkdown(value: string) {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Research"
-      title="Ticker analysis"
-      subtitle="Enter a symbol for a straight read on the technicals and the fundamentals. Every run is kept."
+      eyebrow="Raziskava"
+      title="Analiza delnice"
+      subtitle="Vpiši oznako za jasen pregled tehnične in temeljne slike. Vsaka analiza se shrani."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Saved reviews</p>
+          <p class="eyebrow">Shranjene analize</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ history.length }}</p>
-          <p class="mt-2 text-sm text-muted">Newest first</p>
+          <p class="mt-2 text-sm text-muted">Najnovejše najprej</p>
         </PanelCard>
       </template>
     </AppPageHero>
@@ -196,10 +193,10 @@ function inlineMarkdown(value: string) {
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">New analysis</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Run a ticker</h2>
+        <p class="eyebrow">Nova analiza</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Analiziraj delnico</h2>
         <p class="mt-1 text-sm text-muted">
-          Prices from Yahoo Finance, fundamentals straight from the company's SEC filings.
+          Cene z Yahoo Finance, temeljni podatki neposredno iz poročil podjetja pri SEC.
         </p>
       </div>
 
@@ -218,34 +215,32 @@ function inlineMarkdown(value: string) {
           class="rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:opacity-50"
           :disabled="running || !symbolInput.trim()"
         >
-          {{ running ? 'Analysing…' : 'Analyse' }}
+          {{ running ? 'Analiziranje …' : 'Analiziraj' }}
         </button>
       </form>
 
       <p v-if="running" class="text-sm text-muted">
-        Pulling two years of prices and the latest annual filing, then writing the review. This takes a few
-        seconds.
+        Pridobivam cene za dve leti in zadnje letno poročilo, nato sledi pisna ocena. To traja nekaj sekund.
       </p>
       <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
         {{ errorMessage }}
       </p>
 
       <p class="rounded-soft bg-surface-low px-4 py-3 text-xs leading-5 text-muted">
-        Educational research, not investment advice. The written review is generated by a language model and
-        can be wrong; the numbers above it are computed directly from the sources named.
+        To je izobraževalna raziskava, ne naložbeni nasvet. Pisno oceno ustvari jezikovni model in je lahko napačna, številke nad njo pa so izračunane neposredno iz navedenih virov.
       </p>
     </PanelCard>
 
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">History</p>
+        <p class="eyebrow">Zgodovina</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ history.length }} saved {{ history.length === 1 ? 'review' : 'reviews' }}
+          {{ history.length }} {{ plural(history.length, 'shranjena analiza', 'shranjeni analizi', 'shranjene analize', 'shranjenih analiz') }}
         </h2>
       </div>
 
       <p v-if="!history.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">
-        Nothing analysed yet — run your first ticker above.
+        Analiz še ni. Zgoraj vpiši prvo oznako.
       </p>
 
       <div v-else class="space-y-3">
@@ -267,10 +262,10 @@ function inlineMarkdown(value: string) {
             </button>
             <div class="flex shrink-0 items-center gap-3">
               <button type="button" class="text-xs font-semibold text-ink" @click="toggle(review)">
-                {{ expandedId === review.id ? 'Hide' : 'Open' }}
+                {{ expandedId === review.id ? 'Skrij' : 'Odpri' }}
               </button>
               <button type="button" class="text-xs font-semibold text-rose-700" @click="deleteReview(review)">
-                Delete
+                Izbriši
               </button>
             </div>
           </div>
@@ -278,10 +273,10 @@ function inlineMarkdown(value: string) {
           <div v-if="expandedId === review.id" class="space-y-6 border-t border-outline/10 px-5 py-5">
             <!-- Technical -->
             <section>
-              <p class="eyebrow">Technical</p>
+              <p class="eyebrow">Tehnično</p>
               <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-2xl bg-surface px-4 py-3">
-                  <p class="eyebrow">Price</p>
+                  <p class="eyebrow">Cena</p>
                   <p class="mt-1 font-semibold text-ink">{{ num(review.technical.price) }}</p>
                 </div>
                 <div class="rounded-2xl bg-surface px-4 py-3">
@@ -289,20 +284,20 @@ function inlineMarkdown(value: string) {
                   <p class="mt-1 font-semibold text-ink">{{ num(review.technical.rsi14) }}</p>
                 </div>
                 <div class="rounded-2xl bg-surface px-4 py-3">
-                  <p class="eyebrow">52-week range</p>
+                  <p class="eyebrow">52-tedenski razpon</p>
                   <p class="mt-1 font-semibold text-ink">
                     {{ num(review.technical.low52w) }} – {{ num(review.technical.high52w) }}
                   </p>
                 </div>
                 <div class="rounded-2xl bg-surface px-4 py-3">
-                  <p class="eyebrow">Volatility</p>
+                  <p class="eyebrow">Nihajnost</p>
                   <p class="mt-1 font-semibold text-ink">{{ num(review.technical.volatility, '%') }}</p>
                 </div>
               </div>
 
               <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div v-for="span in (['1m', '3m', '6m', '12m'] as const)" :key="span" class="rounded-2xl bg-surface px-4 py-3">
-                  <p class="eyebrow">{{ span }} return</p>
+                  <p class="eyebrow">Donos {{ span }}</p>
                   <p
                     class="mt-1 font-semibold"
                     :class="tone(review.technical[`return${span}` as 'return1m'])"
@@ -325,28 +320,28 @@ function inlineMarkdown(value: string) {
 
             <!-- Fundamental -->
             <section>
-              <p class="eyebrow">Fundamental</p>
+              <p class="eyebrow">Temeljno</p>
               <p v-if="!review.fundamental.available" class="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm leading-6 text-muted">
                 {{ review.fundamental.note }}
               </p>
               <template v-else>
                 <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div class="rounded-2xl bg-surface px-4 py-3">
-                    <p class="eyebrow">Revenue</p>
+                    <p class="eyebrow">Prihodki</p>
                     <p class="mt-1 font-semibold text-ink">{{ money(review.fundamental.revenue) }}</p>
                     <p class="mt-1 text-xs" :class="tone(review.fundamental.revenueGrowthPercent)">
-                      {{ signedPercent(review.fundamental.revenueGrowthPercent) }} YoY
+                      {{ signedPercent(review.fundamental.revenueGrowthPercent) }} na leto
                     </p>
                   </div>
                   <div class="rounded-2xl bg-surface px-4 py-3">
-                    <p class="eyebrow">Net income</p>
+                    <p class="eyebrow">Čisti dobiček</p>
                     <p class="mt-1 font-semibold text-ink">{{ money(review.fundamental.netIncome) }}</p>
                     <p class="mt-1 text-xs text-muted">
-                      {{ num(review.fundamental.netMarginPercent, '%') }} margin
+                      {{ num(review.fundamental.netMarginPercent, ' %') }} marža
                     </p>
                   </div>
                   <div class="rounded-2xl bg-surface px-4 py-3">
-                    <p class="eyebrow">Return on equity</p>
+                    <p class="eyebrow">Donos na kapital</p>
                     <p class="mt-1 font-semibold text-ink">
                       {{ num(review.fundamental.returnOnEquityPercent, '%') }}
                     </p>
@@ -354,7 +349,7 @@ function inlineMarkdown(value: string) {
                   <div class="rounded-2xl bg-surface px-4 py-3">
                     <p class="eyebrow">P/E</p>
                     <p class="mt-1 font-semibold text-ink">{{ num(review.fundamental.peRatio) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ money(review.fundamental.marketCap) }} cap</p>
+                    <p class="mt-1 text-xs text-muted">tržna kapitalizacija {{ money(review.fundamental.marketCap) }}</p>
                   </div>
                 </div>
 
@@ -373,12 +368,12 @@ function inlineMarkdown(value: string) {
 
             <!-- Written review -->
             <section>
-              <p class="eyebrow">The review</p>
+              <p class="eyebrow">Ocena</p>
               <p
                 v-if="!review.review"
                 class="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900"
               >
-                No written review for this run.
+                Za to analizo ni pisne ocene.
                 <span v-if="review.reviewError">{{ review.reviewError }}</span>
               </p>
               <div v-else class="mt-3 space-y-4">

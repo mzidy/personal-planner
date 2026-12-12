@@ -10,7 +10,7 @@ defineProps<{
 <template>
   <div class="space-y-5 text-sm leading-6">
     <div>
-      <p class="eyebrow">The idea, in three lines</p>
+      <p class="eyebrow">Ideja v treh vrsticah</p>
       <ul class="mt-2 space-y-1.5">
         <li v-for="(line, index) in card.ideaLines" :key="index" class="flex gap-2">
           <span class="text-muted">·</span>
@@ -21,32 +21,32 @@ defineProps<{
 
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <p class="eyebrow">Impact</p>
+        <p class="eyebrow">Učinek</p>
         <p class="mt-1">{{ card.impact }}</p>
       </div>
       <div>
-        <p class="eyebrow">Who says it</p>
+        <p class="eyebrow">Kdo to pravi</p>
         <p class="mt-1">{{ card.whoSaysIt }}</p>
       </div>
     </div>
 
     <div class="rounded-soft bg-surface-low px-5 py-4">
-      <p class="eyebrow">Try it · {{ card.tryIt.energy }} · {{ card.tryIt.minutes }} min</p>
+      <p class="eyebrow">Preizkusi · {{ card.tryIt.energy }} · {{ card.tryIt.minutes }} min</p>
       <p class="mt-2 whitespace-pre-line">{{ card.tryIt.steps }}</p>
     </div>
 
     <div>
-      <p class="eyebrow">Rule to keep</p>
+      <p class="eyebrow">Pravilo za naprej</p>
       <p class="mt-1 font-semibold">{{ card.rule }}</p>
     </div>
 
     <p class="text-muted">
-      <span class="font-semibold">Skip</span> · no cost, no catch-up.
-      <template v-if="nextNumber">Lesson {{ nextNumber }} is just lesson {{ nextNumber }}.</template>
+      <span class="font-semibold">Preskoči</span> · brez posledic, ničesar ni treba nadoknaditi.
+      <template v-if="nextNumber">Lekcija {{ nextNumber }} je samo lekcija {{ nextNumber }}.</template>
     </p>
 
     <div v-if="card.deeper.length">
-      <p class="eyebrow">Go deeper (optional)</p>
+      <p class="eyebrow">Za poglobitev (neobvezno)</p>
       <ul class="mt-2 space-y-1">
         <li v-for="link in card.deeper" :key="link.url">
           {{ link.label }}:

@@ -11,18 +11,19 @@ import {
   type ContributionTiming,
   type InvestmentInputs
 } from '~~/shared/utils/investment-math'
+import { enumLabel } from '~~/shared/utils/slovene'
 
 definePageMeta({
   middleware: 'protected'
 })
 
 const TABS = [
-  { label: 'Overview', to: '/investments' },
+  { label: 'Pregled', to: '/investments' },
   { label: 'ETF', to: '/investments/etf' },
-  { label: 'Stocks', to: '/investments/stocks' },
-  { label: 'Options', to: '/investments/options' },
-  { label: 'Analysis', to: '/investments/analysis' },
-  { label: 'Calculator', to: '/investments/calculator' }
+  { label: 'Delnice', to: '/investments/stocks' },
+  { label: 'Opcije', to: '/investments/options' },
+  { label: 'Analiza', to: '/investments/analysis' },
+  { label: 'Kalkulator', to: '/investments/calculator' }
 ]
 
 const route = useRoute()
@@ -31,11 +32,11 @@ const route = useRoute()
 type SolveFor = 'endAmount' | 'contribution' | 'returnRate' | 'startingAmount' | 'years'
 
 const MODES: { key: SolveFor; label: string }[] = [
-  { key: 'endAmount', label: 'End Amount' },
-  { key: 'contribution', label: 'Additional Contribution' },
-  { key: 'returnRate', label: 'Return Rate' },
-  { key: 'startingAmount', label: 'Starting Amount' },
-  { key: 'years', label: 'Investment Length' }
+  { key: 'endAmount', label: 'Končni znesek' },
+  { key: 'contribution', label: 'Dodatno vplačilo' },
+  { key: 'returnRate', label: 'Stopnja donosa' },
+  { key: 'startingAmount', label: 'Začetni znesek' },
+  { key: 'years', label: 'Trajanje naložbe' }
 ]
 
 const mode = ref<SolveFor>('endAmount')
@@ -84,7 +85,7 @@ const solved = computed<Solved>(() => {
   switch (mode.value) {
     case 'contribution': {
       const value = solveContribution(inputs.value, target)
-      return { value, unit: `per ${form.contributionFrequency}`, unreachable: value === null }
+      return { value, unit: form.contributionFrequency === 'month' ? 'na mesec' : 'na leto', unreachable: value === null }
     }
     case 'startingAmount': {
       const value = solveStartingAmount(inputs.value, target)
@@ -92,11 +93,11 @@ const solved = computed<Solved>(() => {
     }
     case 'returnRate': {
       const value = solveReturnRate(inputs.value, target)
-      return { value, unit: '% per year', unreachable: value === null }
+      return { value, unit: '% na leto', unreachable: value === null }
     }
     case 'years': {
       const value = solveYears(inputs.value, target)
-      return { value, unit: value === 1 ? 'year' : 'years', unreachable: value === null }
+      return { value, unit: 'let', unreachable: value === null }
     }
     default:
       return { value: null, unit: '', unreachable: false }
@@ -136,7 +137,7 @@ function money(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return '—'
   }
-  return value.toLocaleString('en-US', {
+  return value.toLocaleString('sl-SI', {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 2,
@@ -146,9 +147,9 @@ function money(value: number | null | undefined) {
 
 // ---- Donut ----------------------------------------------------------------
 const SEGMENTS = [
-  { key: 'startingAmount', label: 'Starting Amount', tone: 'text-ink' },
-  { key: 'totalContributions', label: 'Total Contributions', tone: 'text-teal' },
-  { key: 'totalInterest', label: 'Interest', tone: 'text-rose-400' }
+  { key: 'startingAmount', label: 'Začetni znesek', tone: 'text-ink' },
+  { key: 'totalContributions', label: 'Skupna vplačila', tone: 'text-teal' },
+  { key: 'totalInterest', label: 'Obresti', tone: 'text-rose-400' }
 ] as const
 
 const donut = computed(() => {
@@ -190,13 +191,13 @@ const donut = computed(() => {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Calculator"
-      title="Investment calculator"
-      subtitle="Solve for any one of the five figures — leave the rest as inputs and the calculator finds the missing one."
+      eyebrow="Kalkulator"
+      title="Naložbeni kalkulator"
+      subtitle="Izračunaj katerokoli od petih vrednosti. Ostale vpiši, kalkulator poišče manjkajočo."
     >
       <template #aside>
         <PanelCard class="min-w-[15rem]" tone="muted">
-          <p class="eyebrow">End balance</p>
+          <p class="eyebrow">Končno stanje</p>
           <p class="mt-3 font-display text-3xl font-bold tracking-[-0.05em]">
             {{ money(result?.endBalance) }}
           </p>
@@ -234,14 +235,14 @@ const donut = computed(() => {
       <!-- Inputs -->
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Inputs</p>
+          <p class="eyebrow">Vnosi</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            Solving for {{ solvedLabel }}
+            Računam: {{ solvedLabel }}
           </h2>
         </div>
 
         <label v-if="mode !== 'endAmount'" class="block">
-          <span class="eyebrow">Target end balance</span>
+          <span class="eyebrow">Ciljno končno stanje</span>
           <input
             v-model.number="form.targetAmount"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -252,7 +253,7 @@ const donut = computed(() => {
         </label>
 
         <label v-if="shows('startingAmount')" class="block">
-          <span class="eyebrow">Starting amount</span>
+          <span class="eyebrow">Začetni znesek</span>
           <input
             v-model.number="form.startingAmount"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -262,7 +263,7 @@ const donut = computed(() => {
         </label>
 
         <label v-if="shows('years')" class="block">
-          <span class="eyebrow">After (years)</span>
+          <span class="eyebrow">Po (letih)</span>
           <input
             v-model.number="form.years"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -273,7 +274,7 @@ const donut = computed(() => {
         </label>
 
         <label v-if="shows('returnRate')" class="block">
-          <span class="eyebrow">Return rate (%)</span>
+          <span class="eyebrow">Stopnja donosa (%)</span>
           <input
             v-model.number="form.returnRate"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -283,7 +284,7 @@ const donut = computed(() => {
         </label>
 
         <label class="block">
-          <span class="eyebrow">Compound</span>
+          <span class="eyebrow">Obrestovanje</span>
           <select
             v-model="form.compound"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -295,7 +296,7 @@ const donut = computed(() => {
         </label>
 
         <label v-if="shows('contribution')" class="block">
-          <span class="eyebrow">Additional contribution</span>
+          <span class="eyebrow">Dodatno vplačilo</span>
           <input
             v-model.number="form.contribution"
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -305,18 +306,18 @@ const donut = computed(() => {
         </label>
 
         <div class="rounded-soft bg-surface-low px-4 py-4">
-          <p class="eyebrow">Contribute at the</p>
+          <p class="eyebrow">Vplačilo na</p>
           <div class="mt-3 flex flex-wrap items-center gap-4">
             <label v-for="timing in (['beginning', 'end'] as const)" :key="timing" class="flex items-center gap-2">
               <input v-model="form.contributionTiming" :value="timing" type="radio" class="h-4 w-4 accent-black" />
-              <span class="text-sm font-medium text-ink">{{ timing }}</span>
+              <span class="text-sm font-medium text-ink">{{ enumLabel(timing) }}</span>
             </label>
           </div>
-          <p class="eyebrow mt-4">of each</p>
+          <p class="eyebrow mt-4">vsakega obdobja:</p>
           <div class="mt-3 flex flex-wrap items-center gap-4">
             <label v-for="freq in (['month', 'year'] as const)" :key="freq" class="flex items-center gap-2">
               <input v-model="form.contributionFrequency" :value="freq" type="radio" class="h-4 w-4 accent-black" />
-              <span class="text-sm font-medium text-ink">{{ freq }}</span>
+              <span class="text-sm font-medium text-ink">{{ enumLabel(freq) }}</span>
             </label>
           </div>
         </div>
@@ -325,16 +326,15 @@ const donut = computed(() => {
       <!-- Results -->
       <PanelCard class="space-y-5">
         <div>
-          <p class="eyebrow">Results</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Breakdown</h2>
+          <p class="eyebrow">Rezultati</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Razčlenitev</h2>
         </div>
 
         <p
           v-if="solved.unreachable"
           class="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900"
         >
-          That target cannot be reached with these inputs. Try a longer term, a higher contribution, or a
-          higher return.
+          S temi vnosi cilja ni mogoče doseči. Poskusi z daljšim obdobjem, višjim vplačilom ali višjim donosom.
         </p>
 
         <div v-else-if="result" class="space-y-5">
@@ -342,40 +342,36 @@ const donut = computed(() => {
             v-if="mode !== 'endAmount' && solved.value !== null"
             class="rounded-soft bg-accent px-5 py-5 text-white"
           >
-            <p class="eyebrow text-white/55">Required {{ solvedLabel.toLowerCase() }}</p>
+            <p class="eyebrow text-white/55">Potrebno: {{ solvedLabel.toLowerCase() }}</p>
             <p class="mt-2 font-display text-3xl font-bold tracking-[-0.05em]">
-              {{
-                mode === 'returnRate' || mode === 'years'
-                  ? `${solved.value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${solved.unit}`
-                  : `${money(solved.value)} ${solved.unit}`
-              }}
+              {{ mode === 'returnRate' || mode === 'years' ? `${solved.value.toLocaleString('sl-SI', { maximumFractionDigits: 2 })} ${solved.unit}` : `${money(solved.value)} ${solved.unit}` }}
             </p>
           </div>
 
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-4 border-b border-outline/10 pb-2">
-              <span class="font-semibold text-ink">End Balance</span>
+              <span class="font-semibold text-ink">Končno stanje</span>
               <span class="font-display text-xl font-bold tracking-[-0.03em]">
                 {{ money(result.endBalance) }}
               </span>
             </div>
             <div class="flex items-center justify-between gap-4">
-              <span class="text-muted">Starting Amount</span>
+              <span class="text-muted">Začetni znesek</span>
               <span class="font-semibold text-ink">{{ money(result.startingAmount) }}</span>
             </div>
             <div class="flex items-center justify-between gap-4">
-              <span class="text-muted">Total Contributions</span>
+              <span class="text-muted">Skupna vplačila</span>
               <span class="font-semibold text-ink">{{ money(result.totalContributions) }}</span>
             </div>
             <div class="flex items-center justify-between gap-4">
-              <span class="text-muted">Total Interest</span>
+              <span class="text-muted">Skupne obresti</span>
               <span class="font-semibold text-ink">{{ money(result.totalInterest) }}</span>
             </div>
           </div>
 
           <!-- Donut -->
           <div v-if="donut.length" class="flex flex-wrap items-center gap-6">
-            <svg viewBox="0 0 160 160" class="h-40 w-40 shrink-0 -rotate-90" role="img" aria-label="Balance composition">
+            <svg viewBox="0 0 160 160" class="h-40 w-40 shrink-0 -rotate-90" role="img" aria-label="Sestava stanja">
               <circle
                 v-for="segment in donut"
                 :key="segment.key"
@@ -394,7 +390,7 @@ const donut = computed(() => {
               <li v-for="segment in donut" :key="segment.key" class="flex items-center gap-3">
                 <span class="h-3 w-3 shrink-0 rounded-sm bg-current" :class="segment.tone"></span>
                 <span class="text-sm text-muted">{{ segment.label }}</span>
-                <span class="text-sm font-semibold text-ink">{{ segment.percent }}%</span>
+                <span class="text-sm font-semibold text-ink">{{ segment.percent }} %</span>
               </li>
             </ul>
           </div>
@@ -405,18 +401,18 @@ const donut = computed(() => {
     <!-- Yearly schedule -->
     <PanelCard v-if="result && result.schedule.length" class="space-y-4">
       <div>
-        <p class="eyebrow">Year by year</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Accumulation schedule</h2>
+        <p class="eyebrow">Leto za letom</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Potek varčevanja</h2>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full min-w-[34rem] text-sm">
           <thead>
             <tr class="border-b border-outline/15 text-left">
-              <th class="py-2 pr-4 font-semibold text-ink">Year</th>
-              <th class="py-2 pr-4 text-right font-semibold text-ink">Start</th>
-              <th class="py-2 pr-4 text-right font-semibold text-ink">Contributions</th>
-              <th class="py-2 pr-4 text-right font-semibold text-ink">Interest</th>
-              <th class="py-2 text-right font-semibold text-ink">End</th>
+              <th class="py-2 pr-4 font-semibold text-ink">Leto</th>
+              <th class="py-2 pr-4 text-right font-semibold text-ink">Začetek</th>
+              <th class="py-2 pr-4 text-right font-semibold text-ink">Vplačila</th>
+              <th class="py-2 pr-4 text-right font-semibold text-ink">Obresti</th>
+              <th class="py-2 text-right font-semibold text-ink">Konec</th>
             </tr>
           </thead>
           <tbody>
@@ -431,8 +427,7 @@ const donut = computed(() => {
         </table>
       </div>
       <p class="text-xs leading-5 text-muted">
-        The return rate is compounded {{ COMPOUND_LABELS[form.compound] }} and converted to the equivalent
-        rate for each contribution period. Figures are before tax, fees and inflation.
+        Stopnja donosa se obrestuje {{ COMPOUND_LABELS[form.compound] }} in se preračuna v enakovredno stopnjo za vsako obdobje vplačila. Zneski so pred davki, stroški in inflacijo.
       </p>
     </PanelCard>
   </div>
