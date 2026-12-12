@@ -640,3 +640,24 @@ export const alexaLinkCodes = sqliteTable(
   },
   table => [uniqueIndex('alexa_link_codes_user').on(table.userId)]
 )
+
+/**
+ * Progress through the Personal Game Plan guides. The guides themselves live in
+ * shared/utils/game-plans.ts; a row exists once a step has been touched.
+ */
+export const gamePlanSteps = sqliteTable(
+  'game_plan_steps',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** "<plan slug>.<step key>" */
+    stepId: text('step_id').notNull(),
+    doneAt: text('done_at'),
+    note: text('note').notNull().default(''),
+    /** When its task or routine item was put into the planner. */
+    addedAt: text('added_at'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull()
+  },
+  table => [uniqueIndex('game_plan_steps_user_step').on(table.userId, table.stepId)]
+)

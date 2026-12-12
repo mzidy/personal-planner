@@ -162,3 +162,12 @@ not loosen any of those checks, even to test: they are all that stands
 between the endpoint and anyone who can send a POST. Commands go through the
 Voice control library and `runVoiceAction`, so they only ever add; the
 vacuum intents (`alexa-vacuum.ts`) are the Smart Home page's fixed commands.
+
+## Personal Game Plan
+
+Guides made from posts saved on X, under `/game-plan`. The content is
+`shared/utils/game-plans.ts`; the database (`game_plan_steps`) only holds
+progress, under `<plan slug>.<step key>`. Add a plan by adding an entry there;
+do not rename a slug or key, or the progress saved for it is orphaned. Write
+guides in our own words, credit the post, and say in `realityCheck` what it
+oversells.
