@@ -5,66 +5,66 @@ import type { VacuumConsumables, VacuumFanOption, VacuumStatus, VacuumSummary } 
  * python-roborock (roborock/data/v1/v1_code_mappings.py and const.py).
  */
 
-const STATES: Record<number, string> = {
-  1: 'Starting',
-  2: 'Charger disconnected',
-  3: 'Idle',
-  4: 'Remote control',
-  5: 'Cleaning',
-  6: 'Returning home',
-  7: 'Manual mode',
-  8: 'Charging',
-  9: 'Charging problem',
-  10: 'Paused',
-  11: 'Spot cleaning',
-  12: 'Error',
-  13: 'Shutting down',
-  14: 'Updating',
-  15: 'Docking',
-  16: 'Going to target',
-  17: 'Zoned cleaning',
-  18: 'Room cleaning',
-  22: 'Emptying the bin',
-  23: 'Washing the mop',
-  26: 'Going to wash the mop',
-  29: 'Mapping',
-  100: 'Fully charged',
-  101: 'Offline',
-  103: 'Locked'
+const STATES: Record<number, [sl: string, en: string]> = {
+  1: ['Zaganjanje', 'Starting'],
+  2: ['Polnilnik odklopljen', 'Charger disconnected'],
+  3: ['Pripravljen', 'Idle'],
+  4: ['Daljinsko upravljanje', 'Remote control'],
+  5: ['Sesanje', 'Cleaning'],
+  6: ['Vračanje na postajo', 'Returning home'],
+  7: ['Ročni način', 'Manual mode'],
+  8: ['Polnjenje', 'Charging'],
+  9: ['Težava s polnjenjem', 'Charging problem'],
+  10: ['Premor', 'Paused'],
+  11: ['Točkovno sesanje', 'Spot cleaning'],
+  12: ['Napaka', 'Error'],
+  13: ['Izklapljanje', 'Shutting down'],
+  14: ['Posodabljanje', 'Updating'],
+  15: ['Priklapljanje na postajo', 'Docking'],
+  16: ['Na poti do cilja', 'Going to target'],
+  17: ['Sesanje območja', 'Zoned cleaning'],
+  18: ['Sesanje sobe', 'Room cleaning'],
+  22: ['Praznjenje posode', 'Emptying the bin'],
+  23: ['Pranje krpe', 'Washing the mop'],
+  26: ['Na poti na pranje krpe', 'Going to wash the mop'],
+  29: ['Kartiranje', 'Mapping'],
+  100: ['Napolnjen', 'Fully charged'],
+  101: ['Nedosegljiv', 'Offline'],
+  103: ['Zaklenjen', 'Locked']
 }
 
-const ERRORS: Record<number, string> = {
-  1: 'Laser sensor blocked',
-  2: 'Bumper stuck',
-  3: 'Wheels suspended',
-  4: 'Cliff sensor error',
-  5: 'Main brush jammed',
-  6: 'Side brush jammed',
-  7: 'Wheels jammed',
-  8: 'Robot trapped',
-  9: 'No dustbin',
-  10: 'Filter is wet or blocked',
-  11: 'Strong magnetic field detected',
-  12: 'Battery low',
-  13: 'Charging error',
-  14: 'Battery error',
-  15: 'Wall sensor dirty',
-  16: 'Robot tilted',
-  17: 'Side brush error',
-  18: 'Fan error',
-  19: 'Dock not connected to power',
-  20: 'Optical flow sensor dirty',
-  21: 'Vertical bumper pressed',
-  22: 'Dock locator error',
-  23: 'Could not return to the dock',
-  24: 'No-go zone detected',
-  25: 'Camera error',
-  26: 'Wall sensor error',
-  28: 'Robot on carpet',
-  29: 'Filter blocked',
-  30: 'Invisible wall detected',
-  31: 'Cannot cross carpet',
-  32: 'Internal error'
+const ERRORS: Record<number, [sl: string, en: string]> = {
+  1: ['Laserski senzor je zakrit', 'Laser sensor blocked'],
+  2: ['Odbijač je zataknjen', 'Bumper stuck'],
+  3: ['Kolesa visijo v zraku', 'Wheels suspended'],
+  4: ['Napaka senzorja za previs', 'Cliff sensor error'],
+  5: ['Glavna krtača je blokirana', 'Main brush jammed'],
+  6: ['Stranska krtača je blokirana', 'Side brush jammed'],
+  7: ['Kolesa so blokirana', 'Wheels jammed'],
+  8: ['Robot je ujet', 'Robot trapped'],
+  9: ['Ni posode za prah', 'No dustbin'],
+  10: ['Filter je moker ali zamašen', 'Filter is wet or blocked'],
+  11: ['Zaznano močno magnetno polje', 'Strong magnetic field detected'],
+  12: ['Baterija je skoraj prazna', 'Battery low'],
+  13: ['Napaka pri polnjenju', 'Charging error'],
+  14: ['Napaka baterije', 'Battery error'],
+  15: ['Stenski senzor je umazan', 'Wall sensor dirty'],
+  16: ['Robot je nagnjen', 'Robot tilted'],
+  17: ['Napaka stranske krtače', 'Side brush error'],
+  18: ['Napaka ventilatorja', 'Fan error'],
+  19: ['Postaja ni priključena na elektriko', 'Dock not connected to power'],
+  20: ['Optični senzor je umazan', 'Optical flow sensor dirty'],
+  21: ['Navpični odbijač je pritisnjen', 'Vertical bumper pressed'],
+  22: ['Napaka iskalnika postaje', 'Dock locator error'],
+  23: ['Vrnitev na postajo ni uspela', 'Could not return to the dock'],
+  24: ['Zaznano prepovedano območje', 'No-go zone detected'],
+  25: ['Napaka kamere', 'Camera error'],
+  26: ['Napaka stenskega senzorja', 'Wall sensor error'],
+  28: ['Robot je na preprogi', 'Robot on carpet'],
+  29: ['Filter je zamašen', 'Filter blocked'],
+  30: ['Zaznan navidezni zid', 'Invisible wall detected'],
+  31: ['Preproge ni mogoče prečkati', 'Cannot cross carpet'],
+  32: ['Notranja napaka', 'Internal error']
 }
 
 /** States in which the robot is out doing something, so Pause and Dock make sense. */
@@ -76,18 +76,18 @@ const ON_DOCK = new Set([8, 9, 22, 23, 100])
  * 101 on newer ones. The current value says which table the robot speaks.
  */
 const FAN_MODES: VacuumFanOption[] = [
-  { value: 101, label: 'Quiet' },
-  { value: 102, label: 'Balanced' },
+  { value: 101, label: 'Tiho' },
+  { value: 102, label: 'Uravnoteženo' },
   { value: 103, label: 'Turbo' },
-  { value: 104, label: 'Max' }
+  { value: 104, label: 'Največ' }
 ]
 const FAN_PERCENT: VacuumFanOption[] = [
-  { value: 38, label: 'Quiet' },
-  { value: 60, label: 'Balanced' },
+  { value: 38, label: 'Tiho' },
+  { value: 60, label: 'Uravnoteženo' },
   { value: 75, label: 'Turbo' },
-  { value: 100, label: 'Max' }
+  { value: 100, label: 'Največ' }
 ]
-const OTHER_FAN_LABELS: Record<number, string> = { 105: 'Gentle', 106: 'Auto', 77: 'Turbo', 90: 'Max' }
+const OTHER_FAN_LABELS: Record<number, string> = { 105: 'Nežno', 106: 'Samodejno', 77: 'Turbo', 90: 'Največ' }
 
 export const ROBOROCK_FAN_VALUES = new Set([...FAN_MODES, ...FAN_PERCENT].map(option => option.value))
 
@@ -100,7 +100,7 @@ function fanLabel(value: number | null) {
     return ''
   }
   const known = [...FAN_MODES, ...FAN_PERCENT].find(option => option.value === value)
-  return known?.label || OTHER_FAN_LABELS[value] || (value <= 100 ? `${value}%` : `Mode ${value}`)
+  return known?.label || OTHER_FAN_LABELS[value] || (value <= 100 ? `${value} %` : `Način ${value}`)
 }
 
 function numberOrNull(value: unknown) {
@@ -108,10 +108,12 @@ function numberOrNull(value: unknown) {
 }
 
 /** get_status answers with a one-element list holding the status object. */
-export function readRoborockStatus(result: unknown, checkedAt: string): VacuumStatus {
+export function readRoborockStatus(result: unknown, checkedAt: string, language: 'sl' | 'en' = 'sl'): VacuumStatus {
+  // Alexa speaks English only, the pages are Slovenian.
+  const word = language === 'sl' ? 0 : 1
   const raw = (Array.isArray(result) ? result[0] : result) as Record<string, unknown> | undefined
   if (!raw || typeof raw !== 'object') {
-    throw new Error('The vacuum answered without a status')
+    throw new Error('Sesalnik je odgovoril brez stanja')
   }
 
   const state = numberOrNull(raw.state) ?? 0
@@ -121,7 +123,7 @@ export function readRoborockStatus(result: unknown, checkedAt: string): VacuumSt
 
   return {
     state,
-    stateLabel: STATES[state] || `State ${state}`,
+    stateLabel: STATES[state]?.[word] || `${language === 'sl' ? 'Stanje' : 'State'} ${state}`,
     active: ACTIVE.has(state),
     onDock: ON_DOCK.has(state),
     battery: numberOrNull(raw.battery),
@@ -132,7 +134,7 @@ export function readRoborockStatus(result: unknown, checkedAt: string): VacuumSt
     // The robot reports area in mm².
     cleanAreaM2: cleanArea === null ? null : Math.round(cleanArea / 100_000) / 10,
     errorCode,
-    errorLabel: errorCode ? ERRORS[errorCode] || `Error ${errorCode}` : '',
+    errorLabel: errorCode ? ERRORS[errorCode]?.[word] || `${language === 'sl' ? 'Napaka' : 'Error'} ${errorCode}` : '',
     dndEnabled: raw.dnd_enabled === 1,
     checkedAt
   }

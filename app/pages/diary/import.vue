@@ -2,6 +2,7 @@
 import type { NoteRecord } from '~~/shared/types/notes'
 import { detectTable, linesFromBlocks, tableToText } from '~~/shared/utils/ocr-table'
 import DiaryTabs from '~/components/diary/DiaryTabs.vue'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 const { exportXlsx, exportPdf } = useNoteExport()
 
@@ -49,7 +50,7 @@ async function exportNow(format: 'xlsx' | 'pdf') {
   try {
     await (format === 'xlsx' ? exportXlsx(payload) : exportPdf(payload))
   } catch {
-    errorMessage.value = `Could not build the ${format.toUpperCase()} file.`
+    errorMessage.value = `Datoteke ${format.toUpperCase()} ni bilo mogoče ustvariti.`
   } finally {
     exportingFormat.value = null
   }
@@ -99,13 +100,13 @@ async function handleFile(event: Event) {
   reset()
 
   if (!file.type.startsWith('image/')) {
-    errorMessage.value = 'That is not an image.'
+    errorMessage.value = 'To ni slika.'
     input.value = ''
     return
   }
 
   if (file.size > MAX_BYTES) {
-    errorMessage.value = 'That image is over 12 MB. Try a smaller one.'
+    errorMessage.value = 'Slika je večja od 12 MB. Poskusi z manjšo.'
     input.value = ''
     return
   }
@@ -121,7 +122,7 @@ async function handleFile(event: Event) {
 async function readText(file: File) {
   reading.value = true
   progress.value = 0
-  stage.value = 'Loading the recogniser'
+  stage.value = 'Nalaganje prepoznavanja'
 
   try {
     /*
@@ -158,14 +159,14 @@ async function readText(file: File) {
       tableReason.value = detection.reason
 
       if (!extracted.value) {
-        errorMessage.value = 'No text was found in that image.'
+        errorMessage.value = 'Na sliki ni bilo najdenega besedila.'
       }
     } finally {
       await worker.terminate()
     }
   } catch (error) {
     errorMessage.value =
-      error instanceof Error ? `Could not read that image: ${error.message}` : 'Could not read that image.'
+      error instanceof Error ? `Slike ni bilo mogoče prebrati: ${error.message}` : 'Slike ni bilo mogoče prebrati.'
   } finally {
     reading.value = false
     stage.value = ''
@@ -192,7 +193,7 @@ async function saveNote() {
       }
     })
 
-    const stamp = new Date(note.createdAt).toLocaleString('en-US', {
+    const stamp = new Date(note.createdAt).toLocaleString('sl-SI', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -202,13 +203,9 @@ async function saveNote() {
 
     // reset() clears the messages too, so the confirmation is set after it.
     reset()
-    savedMessage.value = `Saved ${stamp}.`
+    savedMessage.value = `Shranjeno ${stamp}.`
   } catch (error) {
-    const detail =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string; message?: string } }).data
-        : null
-    errorMessage.value = detail?.statusMessage || detail?.message || 'That note could not be saved.'
+    errorMessage.value = requestErrorMessage(error, 'Zapiska ni bilo mogoče shraniti.')
   } finally {
     saving.value = false
   }
@@ -218,9 +215,9 @@ async function saveNote() {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Notes"
-      title="Import from an image"
-      subtitle="Pick a photo or screenshot and the text is read out of it here, in your browser. Only the text is saved."
+      eyebrow="Zapiski"
+      title="Uvoz s slike"
+      subtitle="Izberi fotografijo ali posnetek zaslona in besedilo se prebere kar v brskalniku. Shrani se samo besedilo."
     />
 
     <DiaryTabs />
@@ -228,16 +225,15 @@ async function saveNote() {
     <div class="grid gap-6 xl:grid-cols-2">
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Image</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Pick a file</h2>
+          <p class="eyebrow">Slika</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Izberi datoteko</h2>
           <p class="mt-1 text-sm leading-6 text-muted">
-            The image is never uploaded and is not stored — it is read locally and discarded when you
-            leave this page.
+            Slika se nikamor ne naloži in se ne shrani. Prebere se na tvoji napravi in zavrže, ko zapustiš stran.
           </p>
         </div>
 
         <label class="block">
-          <span class="eyebrow">Image file</span>
+          <span class="eyebrow">Datoteka s sliko</span>
           <input
             class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 text-sm outline-none file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             type="file"
@@ -249,25 +245,25 @@ async function saveNote() {
 
         <div v-if="previewUrl" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="eyebrow">Preview</p>
+            <p class="eyebrow">Predogled</p>
             <div class="flex items-center gap-4">
               <button
                 type="button"
                 class="text-xs font-semibold text-muted hover:text-ink disabled:opacity-40"
                 :disabled="reading"
-                :title="extracted ? 'Remove the picture and keep the text' : 'Remove the picture'"
+                :title="extracted ? 'Odstrani sliko in obdrži besedilo' : 'Odstrani sliko'"
                 @click="removeImage"
               >
-                Remove image
+                Odstrani sliko
               </button>
               <button
                 type="button"
                 class="text-xs font-semibold text-muted hover:text-rose-700 disabled:opacity-40"
                 :disabled="reading"
-                title="Clear the image and the extracted text"
+                title="Počisti sliko in prebrano besedilo"
                 @click="reset"
               >
-                Start over
+                Začni znova
               </button>
             </div>
           </div>
@@ -281,36 +277,34 @@ async function saveNote() {
           v-else-if="fileName && extracted"
           class="rounded-soft bg-surface-low px-4 py-3 text-sm leading-6 text-muted"
         >
-          Image removed. The text read from <span class="font-semibold text-ink">{{ fileName }}</span> is
-          still on the right.
+          Slika je odstranjena. Besedilo iz datoteke <span class="font-semibold text-ink">{{ fileName }}</span> je še vedno na desni.
         </p>
 
         <div v-if="reading" class="space-y-2">
           <div class="flex items-center justify-between text-sm text-muted">
-            <span>{{ stage || 'Reading' }}</span>
-            <span class="tabular-nums">{{ progress }}%</span>
+            <span>{{ stage || 'Branje' }}</span>
+            <span class="tabular-nums">{{ progress }} %</span>
           </div>
           <div class="h-1.5 overflow-hidden rounded-full bg-surface-low">
             <div class="h-full rounded-full bg-ink transition-[width] duration-200" :style="{ width: `${progress}%` }" />
           </div>
           <p class="text-xs leading-5 text-muted">
-            The first run downloads the recogniser and its English model, so it takes longer than later
-            ones.
+            Ob prvi uporabi se prenese program za prepoznavanje z angleškim modelom, zato traja dlje kot pozneje.
           </p>
         </div>
       </PanelCard>
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Extracted text</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Check it, then save</h2>
-          <p class="mt-1 text-sm text-muted">Recognition is rarely perfect — check it before saving.</p>
+          <p class="eyebrow">Prebrano besedilo</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Preveri in shrani</h2>
+          <p class="mt-1 text-sm text-muted">Prepoznavanje je redko popolno, zato besedilo pred shranjevanjem preveri.</p>
         </div>
 
         <div v-if="tableRows" class="space-y-3">
           <label class="flex items-center gap-3 rounded-2xl bg-surface-low px-4 py-3">
             <input v-model="keepTable" class="h-4 w-4 accent-black" type="checkbox" />
-            <span class="text-sm font-semibold text-ink">Keep it as a table</span>
+            <span class="text-sm font-semibold text-ink">Obdrži kot tabelo</span>
             <span class="text-xs text-muted">{{ tableReason }}</span>
           </label>
 
@@ -338,7 +332,7 @@ async function saveNote() {
           v-show="!tableRows || !keepTable"
           v-model="extracted"
           class="min-h-[18rem] w-full rounded-2xl bg-surface-low px-4 py-3 font-mono text-sm leading-6 outline-none"
-          placeholder="Text read from the image appears here."
+          placeholder="Tukaj se pokaže besedilo s slike."
           :disabled="reading"
         />
 
@@ -347,7 +341,7 @@ async function saveNote() {
         </p>
         <p v-else-if="savedMessage" class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {{ savedMessage }}
-          <NuxtLink to="/diary/notes" class="font-semibold underline">See it in Notes</NuxtLink>.
+          <NuxtLink to="/diary/notes" class="font-semibold underline">Odpri v zapiskih</NuxtLink>.
         </p>
 
         <div class="flex flex-wrap gap-3">
@@ -356,7 +350,7 @@ async function saveNote() {
             :disabled="!canSave"
             @click="saveNote"
           >
-            {{ saving ? 'Saving…' : 'Save as note' }}
+            {{ saving ? 'Shranjevanje …' : 'Shrani kot zapisek' }}
           </button>
           <button
             class="rounded-full bg-surface-low px-5 py-3 font-semibold text-ink disabled:opacity-40"
@@ -373,7 +367,7 @@ async function saveNote() {
             {{ exportingFormat === 'pdf' ? '…' : 'PDF' }}
           </button>
         </div>
-        <p class="text-xs text-muted">Export takes what is on screen — saving it as a note is optional.</p>
+        <p class="text-xs text-muted">Izvozi se to, kar je na zaslonu. Shranjevanje med zapiske je neobvezno.</p>
       </PanelCard>
     </div>
   </div>

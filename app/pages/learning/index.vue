@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { LearningMessageRecord, LearningTopicRecord, LearningTopicSummary } from '~~/shared/types/learning'
+import { plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -44,7 +46,7 @@ async function openTopic(topicId: string) {
     messages.value = result.messages
     scrollThread()
   } catch {
-    errorMessage.value = 'Unable to load this topic.'
+    errorMessage.value = 'Teme ni bilo mogoče naložiti.'
   } finally {
     threadLoading.value = false
   }
@@ -69,7 +71,7 @@ async function createTopic() {
     await refreshTopics()
     await openTopic(record.id)
   } catch {
-    errorMessage.value = 'Unable to create the topic.'
+    errorMessage.value = 'Teme ni bilo mogoče ustvariti.'
   } finally {
     creatingTopic.value = false
   }
@@ -86,7 +88,7 @@ async function deleteTopic(topicId: string) {
     }
     await refreshTopics()
   } catch {
-    errorMessage.value = 'Unable to delete the topic.'
+    errorMessage.value = 'Teme ni bilo mogoče izbrisati.'
   }
 }
 
@@ -124,9 +126,7 @@ async function sendMessage() {
   } catch (error) {
     messages.value = messages.value.filter(item => item.id !== optimistic.id)
     chatInput.value = text
-    const fetchError = error as { data?: { statusMessage?: string; message?: string }; message?: string }
-    errorMessage.value =
-      fetchError?.data?.statusMessage || fetchError?.data?.message || fetchError?.message || 'The tutor request failed.'
+    errorMessage.value = requestErrorMessage(error, 'Zahteva učitelju ni uspela.')
   } finally {
     chatBusy.value = false
   }
@@ -134,18 +134,18 @@ async function sendMessage() {
 
 function formatDay(value: string | null) {
   if (!value) {
-    return 'No sessions yet'
+    return 'Pogovorov še ni'
   }
-  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return new Date(value).toLocaleDateString('sl-SI', { month: 'short', day: 'numeric' })
 }
 </script>
 
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Executive AI"
-      title="AI learning notebook"
-      subtitle="A tutor with memory. Every topic keeps its full conversation history, so each session builds on the last."
+      eyebrow="Pomočnik AI"
+      title="Učni zvezek z AI"
+      subtitle="Učitelj s spominom. Vsaka tema ohrani celoten pogovor, zato vsako srečanje nadgradi prejšnje."
     />
 
     <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -156,38 +156,38 @@ function formatDay(value: string | null) {
       <div class="grid content-start gap-6">
         <PanelCard class="space-y-4">
           <div>
-            <p class="eyebrow">New Topic</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Start learning something.</h2>
+            <p class="eyebrow">Nova tema</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Začni se nekaj učiti.</h2>
           </div>
           <form class="space-y-3" @submit.prevent="createTopic">
             <input
               v-model="newTopicTitle"
               class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="text"
-              placeholder="Topic, e.g. Spanish, SQL, Roman history"
+              placeholder="Tema, npr. španščina, SQL, rimska zgodovina"
               required
             />
             <input
               v-model="newTopicFocus"
               class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="text"
-              placeholder="Optional focus, e.g. conversational basics for travel"
+              placeholder="Poudarek (neobvezno), npr. osnove pogovora za potovanje"
             />
             <button
               class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
               :disabled="creatingTopic || !newTopicTitle.trim()"
             >
-              Create topic
+              Ustvari temo
             </button>
           </form>
         </PanelCard>
 
         <PanelCard class="space-y-4">
           <div>
-            <p class="eyebrow">Topics</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ topics?.length || 0 }} notebooks</h2>
+            <p class="eyebrow">Teme</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ topics?.length || 0 }} {{ plural(topics?.length || 0, 'zvezek', 'zvezka', 'zvezki', 'zvezkov') }}</h2>
           </div>
-          <p v-if="!topics?.length" class="text-sm text-muted">No topics yet — create your first one above.</p>
+          <p v-if="!topics?.length" class="text-sm text-muted">Tem še ni. Prvo ustvari zgoraj.</p>
           <div v-else class="space-y-3">
             <button
               v-for="topic in topics"
@@ -202,7 +202,7 @@ function formatDay(value: string | null) {
                   class="shrink-0 text-xs"
                   :class="activeTopic?.id === topic.id ? 'text-white/60' : 'text-muted'"
                 >
-                  {{ topic.messageCount }} msgs · {{ formatDay(topic.lastMessageAt) }}
+                  sporočila: {{ topic.messageCount }} · {{ formatDay(topic.lastMessageAt) }}
                 </span>
               </div>
               <p v-if="topic.focus" class="mt-1 text-sm" :class="activeTopic?.id === topic.id ? 'text-white/70' : 'text-muted'">
@@ -216,15 +216,14 @@ function formatDay(value: string | null) {
       <PanelCard class="flex min-h-[36rem] flex-col space-y-4">
         <div v-if="!activeTopic" class="flex flex-1 items-center justify-center">
           <p class="max-w-sm text-center text-sm leading-6 text-muted">
-            Pick a topic on the left — or create one — and start a tutoring session. The conversation is saved to your
-            notebook.
+            Izberi temo na levi ali ustvari novo in začni učenje. Pogovor se shrani v tvoj zvezek.
           </p>
         </div>
 
         <template v-else>
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="eyebrow">Notebook</p>
+              <p class="eyebrow">Zvezek</p>
               <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ activeTopic.title }}</h2>
               <p v-if="activeTopic.focus" class="mt-1 text-sm text-muted">{{ activeTopic.focus }}</p>
             </div>
@@ -232,14 +231,14 @@ function formatDay(value: string | null) {
               class="shrink-0 rounded-full bg-surface-low px-4 py-2 text-sm font-semibold text-rose-700"
               @click="deleteTopic(activeTopic.id)"
             >
-              Delete
+              Izbriši
             </button>
           </div>
 
           <div ref="threadEl" class="flex-1 space-y-3 overflow-y-auto pr-1">
-            <p v-if="threadLoading" class="text-sm text-muted">Loading notebook…</p>
+            <p v-if="threadLoading" class="text-sm text-muted">Nalaganje zvezka …</p>
             <p v-else-if="!messages.length" class="text-sm text-muted">
-              No sessions yet. Ask your first question — try “Give me a beginner roadmap for this topic”.
+              Pogovorov še ni. Postavi prvo vprašanje, na primer »Pripravi mi začetniški načrt za to temo«.
             </p>
             <div
               v-for="message in messages"
@@ -249,7 +248,7 @@ function formatDay(value: string | null) {
             >
               <p class="whitespace-pre-line">{{ message.content }}</p>
             </div>
-            <p v-if="chatBusy" class="text-sm text-muted">Tutor is thinking…</p>
+            <p v-if="chatBusy" class="text-sm text-muted">Učitelj razmišlja …</p>
           </div>
 
           <form class="flex gap-3" @submit.prevent="sendMessage">
@@ -257,14 +256,14 @@ function formatDay(value: string | null) {
               v-model="chatInput"
               class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="text"
-              placeholder="Ask the tutor anything about this topic…"
+              placeholder="Vprašaj karkoli o tej temi …"
               :disabled="chatBusy"
             />
             <button
               class="shrink-0 rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:opacity-50"
               :disabled="chatBusy || !chatInput.trim()"
             >
-              Send
+              Pošlji
             </button>
           </form>
         </template>

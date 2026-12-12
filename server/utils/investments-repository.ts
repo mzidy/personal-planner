@@ -13,9 +13,9 @@ import * as tables from '~~/server/database/schema'
 import { createId } from '~~/server/utils/id'
 
 const KINDS: { kind: InvestmentKind; label: string; blurb: string }[] = [
-  { kind: 'etf', label: 'ETF', blurb: 'Index and sector funds held for the long run.' },
-  { kind: 'stock', label: 'Stocks', blurb: 'Individual company shares.' },
-  { kind: 'option', label: 'Options', blurb: 'Calls and puts, priced per contract.' }
+  { kind: 'etf', label: 'ETF', blurb: 'Indeksni in panožni skladi za dolgi rok.' },
+  { kind: 'stock', label: 'Delnice', blurb: 'Delnice posameznih podjetij.' },
+  { kind: 'option', label: 'Opcije', blurb: 'Nakupne in prodajne opcije, cena na pogodbo.' }
 ]
 
 const DEFAULT_CONTRACT_SIZE = 100

@@ -5,6 +5,8 @@ import MarketsIndexTrendChart from '~/components/markets/IndexTrendChart.vue'
 import MarketsPriceMaChart from '~/components/markets/PriceMaChart.vue'
 import MarketsVolatilityStrip from '~/components/markets/VolatilityStrip.vue'
 import type { TickerSeries } from '~~/shared/types/ticker-series'
+import { decimal, enumLabel } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 const props = defineProps<{
   section: 'overview' | 'investing' | 'income' | 'expenses'
@@ -70,26 +72,26 @@ const visibleCategories = computed(() => {
 const sectionHeading = computed(() => {
   switch (props.section) {
     case 'investing':
-      return 'Long-horizon capital remains visible.'
+      return 'Dolgoročni kapital ostaja na očeh.'
     case 'income':
-      return 'Income signal stays easy to audit.'
+      return 'Prihodke je preprosto preveriti.'
     case 'expenses':
-      return 'Expenses stay deliberate, not noisy.'
+      return 'Odhodki naj bodo premišljeni.'
     default:
-      return 'Your wealth is breathing.'
+      return 'Tvoje premoženje diha.'
   }
 })
 
 const sectionSubtitle = computed(() => {
   switch (props.section) {
     case 'investing':
-      return 'Track investment balances, reinvestment activity, and portfolio posture without turning the suite into a brokerage terminal.'
+      return 'Spremljaj stanje naložb, ponovna vlaganja in sestavo portfelja, ne da bi se načrtovalnik spremenil v borzni terminal.'
     case 'income':
-      return 'Separate inflows from the rest of the ledger so salary, dividends, and transfers remain legible at a glance.'
+      return 'Prilivi so ločeni od ostalih zapisov, da so plača, dividende in prenosi berljivi na prvi pogled.'
     case 'expenses':
-      return 'Focus on discretionary drag, threshold pressure, and category budgets with enough clarity to make fast corrections.'
+      return 'Osredotoči se na nenujne izdatke, pritisk na mejo porabe in proračune po kategorijah, da lahko hitro ukrepaš.'
     default:
-      return 'Manual money tracking stays lightweight, but the monthly signal remains visible enough to guide deliberate tradeoffs.'
+      return 'Ročno beleženje denarja ostaja preprosto, mesečna slika pa dovolj jasna za premišljene odločitve.'
   }
 })
 
@@ -111,11 +113,7 @@ async function lookupTicker() {
     tickerSeries.value = await $fetch<TickerSeries>('/api/markets/series', { query: { symbol } })
   } catch (error) {
     tickerSeries.value = null
-    const detail =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string } }).data?.statusMessage
-        : null
-    tickerError.value = detail || 'That ticker could not be loaded.'
+    tickerError.value = requestErrorMessage(error, 'Te oznake ni bilo mogoče naložiti.')
   } finally {
     loadingTicker.value = false
   }
@@ -131,7 +129,7 @@ function signedPercent(value: number | null) {
   if (value === null) {
     return '—'
   }
-  return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`
+  return `${value > 0 ? '+' : ''}${decimal(value, 2)} %`
 }
 
 function percentTone(value: number | null) {
@@ -193,16 +191,12 @@ async function addInvestment() {
       }
     })
 
-    investmentSaved.value = `${investment.symbol.trim().toUpperCase()} added.`
+    investmentSaved.value = `${investment.symbol.trim().toUpperCase()}: dodano.`
     investment.symbol = ''
     investment.lot = ''
     investment.price = ''
   } catch (error) {
-    const detail =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string; message?: string } }).data
-        : null
-    investmentError.value = detail?.statusMessage || detail?.message || 'That investment could not be saved.'
+    investmentError.value = requestErrorMessage(error, 'Naložbe ni bilo mogoče shraniti.')
   } finally {
     savingInvestment.value = false
   }
@@ -211,7 +205,7 @@ async function addInvestment() {
 const form = reactive({
   accountId: '',
   categoryId: '',
-  title: 'New ledger entry',
+  title: 'Nova postavka',
   amount: 250,
   direction: 'expense',
   status: 'verified',
@@ -256,10 +250,10 @@ async function createTransaction() {
 
 <template>
   <div v-if="finance" class="space-y-8">
-    <AppPageHero eyebrow="Fiscal Summary" :title="sectionHeading" :subtitle="sectionSubtitle">
+    <AppPageHero eyebrow="Finančni povzetek" :title="sectionHeading" :subtitle="sectionSubtitle">
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Net worth</p>
+          <p class="eyebrow">Neto vrednost</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ currency(finance.netWorth) }}</p>
         </PanelCard>
       </template>
@@ -272,9 +266,9 @@ async function createTransaction() {
       <PanelCard class="min-w-0 space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="eyebrow">Ticker</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Price and 200-day average</h2>
-            <p class="mt-1 text-sm text-muted">Last twelve months of daily closes.</p>
+            <p class="eyebrow">Oznaka delnice</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Cena in 200-dnevno povprečje</h2>
+            <p class="mt-1 text-sm text-muted">Zaključni tečaji zadnjih dvanajstih mesecev.</p>
           </div>
           <form class="flex flex-wrap items-center gap-2" @submit.prevent="lookupTicker">
             <input
@@ -290,7 +284,7 @@ async function createTransaction() {
               class="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
               :disabled="loadingTicker || !tickerInput.trim()"
             >
-              {{ loadingTicker ? 'Loading…' : 'Show' }}
+              {{ loadingTicker ? 'Nalaganje …' : 'Prikaži' }}
             </button>
           </form>
         </div>
@@ -306,13 +300,13 @@ async function createTransaction() {
               <p class="mt-1 text-sm text-muted">{{ tickerSeries.name }}</p>
             </div>
             <div>
-              <p class="eyebrow">12-month change</p>
+              <p class="eyebrow">Sprememba v 12 mesecih</p>
               <p class="mt-1 font-display text-xl font-bold" :class="percentTone(tickerSeries.changePercent)">
                 {{ signedPercent(tickerSeries.changePercent) }}
               </p>
             </div>
             <div>
-              <p class="eyebrow">Against the 200-day</p>
+              <p class="eyebrow">Glede na 200-dnevno povprečje</p>
               <p class="mt-1 font-display text-xl font-bold" :class="percentTone(tickerSeries.gapToMa200Percent)">
                 {{ signedPercent(tickerSeries.gapToMa200Percent) }}
               </p>
@@ -326,7 +320,7 @@ async function createTransaction() {
           v-else-if="!tickerError"
           class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted"
         >
-          Enter a ticker to chart it — for example AAPL, MSFT or VWCE.DE.
+          Vpiši oznako za prikaz grafa, na primer AAPL, MSFT ali VWCE.DE.
         </p>
       </PanelCard>
 
@@ -336,14 +330,14 @@ async function createTransaction() {
     <PanelCard class="space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="eyebrow">Markets</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Last 12 weeks</h2>
+          <p class="eyebrow">Trgi</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zadnjih 12 tednov</h2>
           <p class="mt-1 text-sm text-muted">
-            Percent change from the first week, so both indices share one axis.
+            Sprememba v odstotkih od prvega tedna, zato si oba indeksa delita isto os.
           </p>
         </div>
         <p v-if="markets?.fetchedAt && !markets.error" class="text-xs text-muted">
-          Live from Yahoo Finance · updated {{ shortDate(markets.fetchedAt) }}
+          V živo z Yahoo Finance · posodobljeno {{ shortDate(markets.fetchedAt) }}
         </p>
       </div>
 
@@ -351,25 +345,25 @@ async function createTransaction() {
 
       <MarketsVolatilityStrip v-if="markets?.volatility" :series="markets.volatility" />
       <p v-else class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">
-        Market data is unavailable right now. It refreshes automatically on the next load.
+        Podatki o trgih trenutno niso na voljo. Ob naslednjem nalaganju se osvežijo samodejno.
       </p>
     </PanelCard>
 
     <!-- Investing shows only this: the generic ledger cards belong to the other sections. -->
     <PanelCard v-if="section === 'investing'" class="space-y-4">
       <div>
-        <p class="eyebrow">New transaction</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Add an investment</h2>
+        <p class="eyebrow">Nova transakcija</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Dodaj naložbo</h2>
         <p class="mt-1 text-sm text-muted">
-          Saved as a position, so it also appears under
-          <NuxtLink to="/investments" class="font-semibold text-accent">Investments</NuxtLink>.
+          Shrani se kot pozicija, zato je vidna tudi v razdelku
+          <NuxtLink to="/investments" class="font-semibold text-accent">Naložbe</NuxtLink>.
         </p>
       </div>
 
       <form class="space-y-3" @submit.prevent="addInvestment">
         <div class="grid gap-3 md:grid-cols-2">
           <label class="block">
-            <span class="eyebrow">Ticker</span>
+            <span class="eyebrow">Oznaka delnice</span>
             <input
               v-model="investment.symbol"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 uppercase outline-none"
@@ -382,12 +376,12 @@ async function createTransaction() {
             />
           </label>
           <label class="block">
-            <span class="eyebrow">Type</span>
+            <span class="eyebrow">Vrsta</span>
             <select
               v-model="investment.kind"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
             >
-              <option value="stock">Stock</option>
+              <option value="stock">Delnica</option>
               <option value="etf">ETF</option>
             </select>
           </label>
@@ -395,24 +389,24 @@ async function createTransaction() {
 
         <div class="grid gap-3 md:grid-cols-2">
           <label class="block">
-            <span class="eyebrow">Lot</span>
+            <span class="eyebrow">Količina</span>
             <input
               v-model="investment.lot"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="number"
-              step="any"
+              step="poljubno"
               min="0"
               placeholder="10"
               required
             />
           </label>
           <label class="block">
-            <span class="eyebrow">Price per unit</span>
+            <span class="eyebrow">Cena na enoto</span>
             <input
               v-model="investment.price"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="number"
-              step="any"
+              step="poljubno"
               min="0"
               placeholder="118.40"
               required
@@ -422,7 +416,7 @@ async function createTransaction() {
 
         <div class="grid gap-3 md:grid-cols-2">
           <label class="block">
-            <span class="eyebrow">Date</span>
+            <span class="eyebrow">Datum</span>
             <input
               v-model="investment.openedAt"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -430,7 +424,7 @@ async function createTransaction() {
             />
           </label>
           <label class="block">
-            <span class="eyebrow">Currency</span>
+            <span class="eyebrow">Valuta</span>
             <select
               v-model="investment.currency"
               class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -451,7 +445,7 @@ async function createTransaction() {
           class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
           :disabled="savingInvestment || !investmentValid"
         >
-          {{ savingInvestment ? 'Saving…' : 'Add investment' }}
+          {{ savingInvestment ? 'Shranjevanje …' : 'Dodaj naložbo' }}
         </button>
       </form>
     </PanelCard>
@@ -460,46 +454,46 @@ async function createTransaction() {
       <PanelCard class="space-y-4">
         <div class="grid gap-4 md:grid-cols-4">
           <div class="rounded-soft bg-surface-low px-4 py-4">
-            <p class="eyebrow">Monthly spend</p>
+            <p class="eyebrow">Mesečna poraba</p>
             <p class="mt-2 text-xl font-semibold">{{ currency(finance.monthlySpend) }}</p>
           </div>
           <div class="rounded-soft bg-surface-low px-4 py-4">
-            <p class="eyebrow">Monthly income</p>
+            <p class="eyebrow">Mesečni prihodki</p>
             <p class="mt-2 text-xl font-semibold">{{ currency(finance.monthlyIncome) }}</p>
           </div>
           <div class="rounded-soft bg-surface-low px-4 py-4">
-            <p class="eyebrow">Savings rate</p>
+            <p class="eyebrow">Stopnja varčevanja</p>
             <p class="mt-2 text-xl font-semibold">{{ percent(finance.savingsRate) }}</p>
           </div>
           <div class="rounded-soft bg-surface-low px-4 py-4">
-            <p class="eyebrow">Budget health</p>
+            <p class="eyebrow">Stanje proračuna</p>
             <p class="mt-2 text-xl font-semibold">{{ finance.budgetHealth }}</p>
           </div>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
           <div class="rounded-soft bg-surface-low px-5 py-5">
-            <p class="eyebrow">Accounts</p>
+            <p class="eyebrow">Računi</p>
             <div class="mt-4 space-y-3">
               <div v-for="account in visibleAccounts" :key="account.id" class="flex items-center justify-between gap-4">
                 <div>
                   <p class="font-semibold text-ink">{{ account.name }}</p>
-                  <p class="text-sm text-muted">{{ account.type }}</p>
+                  <p class="text-sm text-muted">{{ enumLabel(account.type) }}</p>
                 </div>
                 <p class="font-semibold text-ink">{{ currency(account.balance) }}</p>
               </div>
             </div>
           </div>
           <div class="rounded-soft bg-surface-low px-5 py-5">
-            <p class="eyebrow">{{ section === 'income' ? 'Income Categories' : 'Category Budgets' }}</p>
+            <p class="eyebrow">{{ section === 'income' ? 'Kategorije prihodkov' : 'Proračuni po kategorijah' }}</p>
             <div class="mt-4 space-y-3">
               <div v-for="category in visibleCategories" :key="category.id" class="flex items-center justify-between gap-4">
                 <div>
                   <p class="font-semibold text-ink">{{ category.name }}</p>
-                  <p class="text-sm text-muted">{{ category.icon }}</p>
+                  <p class="text-sm text-muted">{{ enumLabel(category.type) }}</p>
                 </div>
                 <p class="font-semibold text-ink">
-                  {{ category.budget ? currency(category.budget) : category.type === 'income' ? 'Tracked' : 'Open' }}
+                  {{ category.budget ? currency(category.budget) : category.type === 'income' ? 'Spremljano' : 'Brez omejitve' }}
                 </p>
               </div>
             </div>
@@ -509,17 +503,16 @@ async function createTransaction() {
 
       <PanelCard tone="dark" class="space-y-4">
         <div>
-          <p class="eyebrow text-white/55">Budget Health</p>
+          <p class="eyebrow text-white/55">Stanje proračuna</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ finance.budgetHealth }}</h2>
         </div>
         <p class="text-sm leading-7 text-white/78">
-          You are currently tracking against the monthly threshold with room to absorb strategic travel
-          without crowding out savings.
+          Trenutno si znotraj mesečne meje, zato ostane prostor za potovanja, ne da bi trpelo varčevanje.
         </p>
         <div class="rounded-soft bg-white/6 px-5 py-5">
-          <p class="eyebrow text-white/55">Threshold</p>
+          <p class="eyebrow text-white/55">Meja</p>
           <p class="mt-2 text-lg font-semibold text-white">
-            {{ finance.target ? currency(finance.target.spendingLimit) : 'No target set' }}
+            {{ finance.target ? currency(finance.target.spendingLimit) : 'Cilj ni nastavljen' }}
           </p>
         </div>
       </PanelCard>
@@ -528,15 +521,9 @@ async function createTransaction() {
     <div v-if="section !== 'investing'" class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Ledger Activities</p>
+          <p class="eyebrow">Postavke</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-            {{
-              section === 'income'
-                ? 'Income ledger'
-                : section === 'expenses'
-                  ? 'Expense ledger'
-                  : 'Recent transactions'
-            }}
+            {{ section === 'income' ? 'Prihodki' : section === 'expenses' ? 'Odhodki' : 'Nedavne transakcije' }}
           </h2>
         </div>
         <div class="space-y-3">
@@ -556,8 +543,8 @@ async function createTransaction() {
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">New Transaction</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Manual money tracking</h2>
+          <p class="eyebrow">Nova transakcija</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Ročno beleženje denarja</h2>
         </div>
         <form class="space-y-3" @submit.prevent="createTransaction">
           <select v-model="form.accountId" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
@@ -566,8 +553,8 @@ async function createTransaction() {
             </option>
           </select>
           <select v-model="form.direction" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
+            <option value="expense">Odhodek</option>
+            <option value="income">Prihodek</option>
           </select>
           <select v-model="form.categoryId" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
             <option v-for="category in finance.categories.filter(item => item.type === form.direction)" :key="category.id" :value="category.id">
@@ -578,7 +565,7 @@ async function createTransaction() {
           <input v-model.number="form.amount" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="number" min="1" />
           <input v-model="form.occurredAt" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="datetime-local" />
           <textarea v-model="form.notes" class="min-h-[7rem] w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" />
-          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Add transaction</button>
+          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Dodaj transakcijo</button>
         </form>
       </PanelCard>
     </div>

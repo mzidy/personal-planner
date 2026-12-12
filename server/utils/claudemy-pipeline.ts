@@ -1047,7 +1047,7 @@ export async function runClaudemyStep(userId: string, courseId: string) {
   const repository = useClaudemyRepository()
   const course = await repository.findCourse(userId, courseId)
   if (!course) {
-    throw createError({ statusCode: 404, statusMessage: 'Course not found.' })
+    throw createError({ statusCode: 404, message: 'Course not found.' })
   }
   if (!isClaudemyWorking(course.stage)) {
     return { busy: false }

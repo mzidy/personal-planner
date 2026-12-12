@@ -35,7 +35,7 @@ export async function fetchWatchlistQuote(symbol: string): Promise<WatchlistQuot
 
   const result = response?.chart?.result?.[0]
   if (!result?.timestamp?.length) {
-    throw createError({ statusCode: 404, statusMessage: `No quote found for "${symbol}". Check the ticker.` })
+    throw createError({ statusCode: 404, message: `Za »${symbol}« ni tečaja. Preveri oznako.` })
   }
 
   const quote = readWatchlistQuote(symbol, result)
@@ -68,7 +68,7 @@ export async function fetchCloseOnDate(symbol: string, date: string): Promise<Cl
   const result = response?.chart?.result?.[0]
   const found = result ? closeOnDate(result, date) : null
   if (!found) {
-    throw createError({ statusCode: 404, statusMessage: `No close found for ${symbol} on or before ${date}.` })
+    throw createError({ statusCode: 404, message: `Za ${symbol} ni zaključnega tečaja na dan ${date} ali prej.` })
   }
 
   const close: CloseOnDate = { symbol, ...found, currency: result?.meta?.currency || 'USD' }

@@ -11,9 +11,9 @@ import * as tables from '~~/server/database/schema'
 import { createId } from '~~/server/utils/id'
 
 const HORIZONS: { horizon: ShoppingHorizon; label: string; blurb: string }[] = [
-  { horizon: 'short', label: 'Short-term', blurb: 'Buying soon — this week or this month.' },
-  { horizon: 'medium', label: 'Medium-term', blurb: 'Planned for the next few months.' },
-  { horizon: 'long', label: 'Long-term', blurb: 'Bigger purchases to save toward.' }
+  { horizon: 'short', label: 'Kratkoročno', blurb: 'Nakup kmalu: ta teden ali ta mesec.' },
+  { horizon: 'medium', label: 'Srednjeročno', blurb: 'Načrtovano za naslednjih nekaj mesecev.' },
+  { horizon: 'long', label: 'Dolgoročno', blurb: 'Večji nakupi, za katere varčuješ.' }
 ]
 
 function nowIso() {

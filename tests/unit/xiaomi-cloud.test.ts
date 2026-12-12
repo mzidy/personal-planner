@@ -223,7 +223,7 @@ describe('map download', () => {
       'fetch',
       fakeCloud(path => (path === '/home/getmapfileurl' ? { code: 0, result: { url: 'http://files.example/map.gz' } } : { code: 0, result: ['robomap/1'] }))
     )
-    await expect(fetchXiaomiVacuumMap(SESSION, 'de', '987')).rejects.toThrow('download link')
+    await expect(fetchXiaomiVacuumMap(SESSION, 'de', '987')).rejects.toThrow('povezave za prenos')
   })
 })
 

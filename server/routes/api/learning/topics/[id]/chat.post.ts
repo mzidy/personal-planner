@@ -17,6 +17,7 @@ function buildSystemPrompt(displayName: string, title: string, focus: string) {
     '- End substantial explanations with either one short comprehension question or a concrete suggestion for what to learn next — not both, and skip it for quick factual answers.',
     '- If the learner answers a quiz question, grade it honestly and correct misconceptions.',
     '- Use plain text with simple structure (short paragraphs, numbered lists, dashes). No markdown headers or tables.',
+    '- Reply in Slovenian, informally (tikanje), unless the learner writes in another language or the topic is a language being practised.',
     '- Keep responses focused; a typical reply is 150-400 words unless the learner asks for more.'
   ]
     .filter(Boolean)
@@ -33,7 +34,7 @@ export default defineEventHandler(async event => {
   const repository = useLearningRepository()
   const topic = await repository.findTopic(user.id, topicId)
   if (!topic) {
-    throw createError({ statusCode: 404, statusMessage: 'Topic not found.' })
+    throw createError({ statusCode: 404, message: 'Teme ni mogoče najti.' })
   }
 
   const client = useAnthropic()
@@ -58,7 +59,7 @@ export default defineEventHandler(async event => {
     .trim()
 
   if (response.stop_reason === 'refusal' || !reply) {
-    reply = reply || 'I could not answer that one. Could you rephrase the question?'
+    reply = reply || 'Na to ne znam odgovoriti. Lahko vprašanje zastaviš drugače?'
   }
 
   const userMessage = await repository.appendMessage(user.id, topicId, 'user', body.message)

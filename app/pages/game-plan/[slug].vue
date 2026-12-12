@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-vue-next'
 import { GAME_PLANS, gamePlanBySlug, gamePlanProgress, gamePlanStepId, type GamePlanStates, type GamePlanStep } from '~~/shared/utils/game-plans'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected',
@@ -33,8 +34,7 @@ function send(request: () => Promise<GamePlanStates>) {
       states.value = await request()
       errorMessage.value = ''
     } catch (error) {
-      const fetchError = error as { data?: { statusMessage?: string } }
-      errorMessage.value = fetchError?.data?.statusMessage || 'That could not be saved. Please try again.'
+      errorMessage.value = requestErrorMessage(error, 'Tega ni bilo mogoče shraniti. Poskusi znova.')
     }
   })
 }
@@ -62,13 +62,13 @@ function add(step: GamePlanStep) {
 <template>
   <div class="space-y-8">
     <NuxtLink to="/game-plan" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
-      <ArrowLeft class="h-4 w-4" /> All plans
+      <ArrowLeft class="h-4 w-4" /> Vsi načrti
     </NuxtLink>
 
     <AppPageHero :eyebrow="plan.duration" :title="plan.title" :subtitle="plan.promise">
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Progress</p>
+          <p class="eyebrow">Napredek</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">
             {{ progress.done }}<span class="text-2xl text-muted">/{{ progress.total }}</span>
           </p>
@@ -79,14 +79,14 @@ function add(step: GamePlanStep) {
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">The ideas</p>
+          <p class="eyebrow">Ideje</p>
           <a
             :href="plan.source.url"
             target="_blank"
             rel="noopener noreferrer"
             class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent"
           >
-            “{{ plan.source.title }}” by {{ plan.source.author }} <ExternalLink class="h-3.5 w-3.5" />
+            »{{ plan.source.title }}«, {{ plan.source.author }} <ExternalLink class="h-3.5 w-3.5" />
           </a>
         </div>
         <dl class="space-y-3">
@@ -97,7 +97,7 @@ function add(step: GamePlanStep) {
         </dl>
       </PanelCard>
       <PanelCard tone="muted">
-        <p class="eyebrow">Reality check</p>
+        <p class="eyebrow">Realen pogled</p>
         <p class="mt-3 text-sm leading-7">{{ plan.realityCheck }}</p>
       </PanelCard>
     </div>
@@ -112,7 +112,7 @@ function add(step: GamePlanStep) {
               type="button"
               role="checkbox"
               :aria-checked="stateOf(step).done"
-              :aria-label="`Step ${index + 1} done: ${step.title}`"
+              :aria-label="`${index + 1}. korak opravljen: ${step.title}`"
               class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold transition-colors"
               :class="stateOf(step).done ? 'bg-ink text-white' : 'border-2 border-outline/40 text-muted hover:border-ink hover:text-ink'"
               @click="toggle(step)"
@@ -130,7 +130,7 @@ function add(step: GamePlanStep) {
             <ul class="list-disc space-y-2 pl-5 text-sm leading-6">
               <li v-for="action in step.actions" :key="action">{{ action }}</li>
             </ul>
-            <p class="text-sm leading-6"><span class="font-semibold">Done when:</span> {{ step.doneWhen }}</p>
+            <p class="text-sm leading-6"><span class="font-semibold">Opravljeno, ko:</span> {{ step.doneWhen }}</p>
 
             <label v-if="step.write" class="block">
               <span class="text-sm font-semibold">{{ step.write }}</span>
@@ -139,7 +139,7 @@ function add(step: GamePlanStep) {
                 rows="3"
                 maxlength="4000"
                 class="mt-2 w-full rounded-2xl bg-surface-low px-4 py-3 text-sm leading-6 outline-none"
-                placeholder="Write it here. It saves when you leave the field."
+                placeholder="Piši sem. Shrani se, ko zapustiš polje."
                 @blur="saveNote(step)"
               />
             </label>
@@ -151,7 +151,7 @@ function add(step: GamePlanStep) {
                 :to="step.add.kind === 'routine' ? '/priorities/routine' : '/priorities'"
                 class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"
               >
-                <Check class="h-4 w-4" /> In your {{ step.add.kind === 'routine' ? 'daily routine' : 'tasks' }}
+                <Check class="h-4 w-4" /> {{ step.add.kind === 'routine' ? 'V tvoji dnevni rutini' : 'Med tvojimi nalogami' }}
               </NuxtLink>
               <button
                 v-else
@@ -159,7 +159,7 @@ function add(step: GamePlanStep) {
                 class="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
                 @click="add(step)"
               >
-                <Plus class="h-4 w-4" /> Add to {{ step.add.kind === 'routine' ? 'daily routine' : 'tasks' }}
+                <Plus class="h-4 w-4" /> {{ step.add.kind === 'routine' ? 'Dodaj v dnevno rutino' : 'Dodaj med naloge' }}
               </button>
             </div>
           </div>
@@ -168,7 +168,7 @@ function add(step: GamePlanStep) {
     </ol>
 
     <NuxtLink v-if="following" :to="`/game-plan/${following.slug}`" class="block text-sm font-semibold text-accent">
-      Next plan: {{ following.title }} →
+      Naslednji načrt: {{ following.title }} →
     </NuxtLink>
   </div>
 </template>

@@ -3,7 +3,6 @@ withDefaults(defineProps<{ mobile?: boolean }>(), { mobile: false })
 
 const navigation = useNavigation()
 const { isParentActive, isChildActive } = useNavActive()
-const { firstName } = useAppTheme()
 </script>
 
 <template>
@@ -18,8 +17,8 @@ const { firstName } = useAppTheme()
     </div>
 
     <NuxtLink to="/dashboard" class="relative">
-      <span class="block text-2xl font-black uppercase italic leading-tight tracking-[-0.04em]">{{ firstName || 'My' }}'s<br />planner</span>
-      <span class="mt-1.5 block text-xs font-medium uppercase tracking-[0.14em] text-[#BFE8E8]">Roll with it</span>
+      <span class="block text-2xl font-black uppercase italic leading-tight tracking-[-0.04em]">Moj<br />načrtovalnik</span>
+      <span class="mt-1.5 block text-xs font-medium uppercase tracking-[0.14em] text-[#BFE8E8]">Pusti, da steče</span>
     </NuxtLink>
 
     <nav class="relative flex flex-1 flex-col gap-1 font-bold">
@@ -52,6 +51,6 @@ const { firstName } = useAppTheme()
       </template>
     </nav>
 
-    <span class="relative px-3.5 py-2.5 text-[13px] font-medium text-[#BFE8E8]">Settings</span>
+    <span class="relative px-3.5 py-2.5 text-[13px] font-medium text-[#BFE8E8]">Nastavitve</span>
   </aside>
 </template>

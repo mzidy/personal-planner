@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TimeBlockRecord } from '~~/shared/types/planner'
+import { enumLabel, plural } from '~~/shared/utils/slovene'
 
 definePageMeta({
   middleware: 'protected'
@@ -21,8 +22,8 @@ const groupedBlocks = computed(() => {
 })
 
 const form = reactive({
-  title: 'Quiet deep work',
-  description: 'Protect one uninterrupted block for the highest leverage deliverable.',
+  title: 'Mirno poglobljeno delo',
+  description: 'Zaščiti en nemoten blok za najpomembnejši rezultat.',
   startsAt: new Date().toISOString().slice(0, 16),
   endsAt: new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16),
   kind: 'focus',
@@ -45,19 +46,19 @@ async function createBlock() {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Executive Flow"
-      title="Calendar and time blocks"
-      subtitle="Shape the calendar around real energy and deliberate work, not passive meeting accumulation."
+      eyebrow="Potek dneva"
+      title="Koledar in časovni bloki"
+      subtitle="Koledar oblikuj po svoji energiji in premišljenem delu, ne po kopičenju sestankov."
     />
 
     <div class="grid gap-6 xl:grid-cols-[1.35fr_0.75fr]">
       <PanelCard class="space-y-6">
         <div class="flex items-center justify-between">
           <div>
-            <p class="eyebrow">Schedule</p>
-            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Upcoming agenda</h2>
+            <p class="eyebrow">Urnik</p>
+            <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Prihajajoči dogodki</h2>
           </div>
-          <StatusPill :label="`${blocks?.length || 0} blocks`" tone="mist" />
+          <StatusPill :label="`${blocks?.length || 0} ${plural(blocks?.length || 0, 'blok', 'bloka', 'bloki', 'blokov')}`" tone="mist" />
         </div>
 
         <div class="space-y-6">
@@ -66,12 +67,12 @@ async function createBlock() {
               <p class="font-display text-xl font-bold tracking-[-0.04em]">
                 {{ shortDate(group.items[0]?.startsAt || `${group.day}T09:00:00.000Z`) }}
               </p>
-              <span class="text-sm text-muted">{{ group.items.length }} scheduled</span>
+              <span class="text-sm text-muted">{{ group.items.length }} {{ plural(group.items.length, 'načrtovan', 'načrtovana', 'načrtovani', 'načrtovanih') }}</span>
             </div>
             <article v-for="item in group.items" :key="item.id" class="rounded-soft bg-surface-low px-5 py-4">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="font-semibold text-ink">{{ item.title }}</p>
-                <StatusPill :label="item.kind" :tone="item.kind === 'meeting' ? 'ink' : 'teal'" />
+                <StatusPill :label="enumLabel(item.kind)" :tone="item.kind === 'meeting' ? 'ink' : 'teal'" />
               </div>
               <p class="mt-2 text-sm leading-6 text-muted">{{ item.description }}</p>
               <p class="mt-3 text-sm font-medium text-ink">{{ shortTime(item.startsAt) }} - {{ shortTime(item.endsAt) }}</p>
@@ -82,8 +83,8 @@ async function createBlock() {
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Add Time Block</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Reserve the next clean hour.</h2>
+          <p class="eyebrow">Dodaj časovni blok</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Rezerviraj naslednjo prosto uro.</h2>
         </div>
         <form class="space-y-3" @submit.prevent="createBlock">
           <input v-model="form.title" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="text" required />
@@ -91,17 +92,17 @@ async function createBlock() {
           <input v-model="form.startsAt" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="datetime-local" />
           <input v-model="form.endsAt" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="datetime-local" />
           <select v-model="form.kind" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-            <option value="focus">Focus</option>
-            <option value="meeting">Meeting</option>
-            <option value="travel">Travel</option>
-            <option value="admin">Admin</option>
+            <option value="focus">Fokus</option>
+            <option value="meeting">Sestanek</option>
+            <option value="travel">Potovanje</option>
+            <option value="admin">Administracija</option>
           </select>
           <select v-model="form.tone" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-            <option value="teal">Teal highlight</option>
-            <option value="ink">Ink panel</option>
-            <option value="mist">Mist block</option>
+            <option value="teal">Zelen poudarek</option>
+            <option value="ink">Temna plošča</option>
+            <option value="mist">Svetel blok</option>
           </select>
-          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Create block</button>
+          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Ustvari blok</button>
         </form>
       </PanelCard>
     </div>

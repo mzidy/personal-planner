@@ -14,6 +14,7 @@ export default defineNuxtConfig({
   ],
   app: {
     head: {
+      htmlAttrs: { lang: 'sl' },
       title: 'The Serene Executive',
       titleTemplate: '%s · The Serene Executive',
       meta: [
@@ -21,7 +22,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Single-user personal planner for focus, time, diary, yearly goals, and manual money tracking.'
+            'Osebni načrtovalnik za pozornost, čas, dnevnik, letne cilje in ročno vodenje financ.'
         }
       ],
       link: [
@@ -64,7 +65,7 @@ export default defineNuxtConfig({
     },
     public: {
       appName: 'The Serene Executive',
-      appTagline: 'Digital concierge for focus, time, and money.'
+      appTagline: 'Digitalni pomočnik za pozornost, čas in denar.'
     }
   },
   auth: {

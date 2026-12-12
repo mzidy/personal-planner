@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await usePortfolioRepository().deleteRule(user.id, ruleId)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Rule not found.' })
+    throw createError({ statusCode: 404, message: 'Pravila ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'delete', 'portfolio-rule', record.id, {

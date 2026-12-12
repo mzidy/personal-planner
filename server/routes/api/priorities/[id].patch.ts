@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await usePlannerRepository().updateObjective(user.id, getRouterParam(event, 'id') || '', patch)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Priority not found.' })
+    throw createError({ statusCode: 404, message: 'Naloge ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'objective', record.id, patch)

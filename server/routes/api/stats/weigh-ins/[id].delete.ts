@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await useStatsRepository().deleteWeighIn(user.id, weighInId)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Weigh-in not found.' })
+    throw createError({ statusCode: 404, message: 'Tehtanja ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'delete', 'weigh-in', record.id, { weekKey: record.weekKey })

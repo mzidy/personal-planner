@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GoalAreaWithMilestones } from '~~/shared/types/planner'
+import { enumLabel } from '~~/shared/utils/slovene'
 
 definePageMeta({
   middleware: 'protected'
@@ -9,8 +10,8 @@ const { percent, longDate, toIso } = useExecutiveFormat()
 const { data: goals, refresh } = await usePlannerFetch<GoalAreaWithMilestones[]>('goals-page', '/api/goals')
 
 const form = reactive({
-  title: 'New yearly goal',
-  summary: 'Describe the target in one calm sentence.',
+  title: 'Nov letni cilj',
+  summary: 'Cilj opiši v enem mirnem stavku.',
   currentPercent: 0,
   targetPercent: 100,
   tone: 'ink',
@@ -32,9 +33,9 @@ async function createGoal() {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Architectural Focus"
-      title="Yearly goals"
-      subtitle="Track long arcs without turning them into motivational clutter. Progress stays measured, milestones stay concrete."
+      eyebrow="Dolgoročna smer"
+      title="Letni cilji"
+      subtitle="Spremljaj dolgoročne cilje brez motivacijske navlake. Napredek je izmerjen, mejniki so konkretni."
     />
 
     <div class="grid gap-6 xl:grid-cols-[1.35fr_0.75fr]">
@@ -42,7 +43,7 @@ async function createGoal() {
         <PanelCard v-for="goal in goals" :key="goal.id" :tone="goal.tone === 'ink' ? 'light' : 'muted'" class="space-y-4">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="eyebrow">Goal area</p>
+              <p class="eyebrow">Področje</p>
               <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ goal.title }}</h2>
             </div>
             <StatusPill :label="percent(goal.currentPercent)" :tone="goal.tone === 'teal' ? 'teal' : 'ink'" />
@@ -51,13 +52,13 @@ async function createGoal() {
           <div class="h-2 rounded-full bg-surface-high">
             <div class="h-2 rounded-full bg-accent" :style="{ width: `${goal.currentPercent}%` }" />
           </div>
-          <p class="text-sm text-muted">Target date: {{ goal.dueDate ? longDate(goal.dueDate) : 'Open ended' }}</p>
+          <p class="text-sm text-muted">Ciljni datum: {{ goal.dueDate ? longDate(goal.dueDate) : 'brez roka' }}</p>
           <div class="space-y-2">
-            <p class="eyebrow">Milestones</p>
+            <p class="eyebrow">Mejniki</p>
             <div v-for="milestone in goal.milestones" :key="milestone.id" class="rounded-soft bg-surface-low px-4 py-3">
               <div class="flex items-center justify-between gap-4">
                 <p class="font-medium text-ink">{{ milestone.title }}</p>
-                <StatusPill :label="milestone.status" :tone="milestone.status === 'completed' ? 'teal' : 'mist'" />
+                <StatusPill :label="enumLabel(milestone.status)" :tone="milestone.status === 'completed' ? 'teal' : 'mist'" />
               </div>
             </div>
           </div>
@@ -66,8 +67,8 @@ async function createGoal() {
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Create Goal</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Add a new yearly trajectory.</h2>
+          <p class="eyebrow">Ustvari cilj</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Dodaj novo letno usmeritev.</h2>
         </div>
         <form class="space-y-3" @submit.prevent="createGoal">
           <input v-model="form.title" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="text" />
@@ -75,12 +76,12 @@ async function createGoal() {
           <input v-model.number="form.currentPercent" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="number" min="0" max="100" />
           <input v-model.number="form.targetPercent" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="number" min="0" max="100" />
           <select v-model="form.tone" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-            <option value="ink">Ink</option>
-            <option value="teal">Teal</option>
-            <option value="mist">Mist</option>
+            <option value="ink">Temna</option>
+            <option value="teal">Zelena</option>
+            <option value="mist">Svetla</option>
           </select>
           <input v-model="form.dueDate" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none" type="datetime-local" />
-          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Create goal</button>
+          <button class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white">Ustvari cilj</button>
         </form>
       </PanelCard>
     </div>

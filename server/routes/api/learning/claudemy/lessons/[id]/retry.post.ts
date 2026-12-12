@@ -7,10 +7,10 @@ export default defineEventHandler(async event => {
 
   const lesson = await repository.findLesson(user.id, getRouterParam(event, 'id') || '')
   if (!lesson) {
-    throw createError({ statusCode: 404, statusMessage: 'Lesson not found.' })
+    throw createError({ statusCode: 404, message: 'Lekcije ni mogoče najti.' })
   }
   if (lesson.status !== 'failed') {
-    throw createError({ statusCode: 409, statusMessage: 'Only a lesson that failed the checker can be retried.' })
+    throw createError({ statusCode: 409, message: 'Ponoviti je mogoče samo lekcijo, ki ni prestala preverjanja.' })
   }
 
   const course = await repository.findCourse(user.id, lesson.courseId)

@@ -20,7 +20,7 @@ export default defineEventHandler(async event => {
   }
   if (new Date(pending.expiresAt).getTime() < Date.now()) {
     await repository.clearXiaomiPending(account)
-    throw createError({ statusCode: 410, statusMessage: 'The QR code expired. Show a new one.' })
+    throw createError({ statusCode: 410, message: 'Koda QR je potekla. Pokaži novo.' })
   }
 
   try {

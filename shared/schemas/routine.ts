@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const routineStateSchema = z.enum(['planned', 'done', 'partial', 'missed'])
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date.')
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum zapiši kot LLLL-MM-DD.')
 
 export const routineEntrySchema = z.object({
   description: z.string().min(1).max(400),

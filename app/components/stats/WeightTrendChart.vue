@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { WeeklyPoint } from '~~/shared/types/stats'
+import { decimal } from '~~/shared/utils/slovene'
 
 const props = withDefaults(
   defineProps<{
@@ -115,7 +116,7 @@ const gridLines = computed(() => {
   }
   return [0, 0.25, 0.5, 0.75, 1].map(ratio => {
     const weight = bounds.max - ratio * (bounds.max - bounds.min)
-    return { y: CHART.value.top + ratio * plot.value.height, label: weight.toFixed(1) }
+    return { y: CHART.value.top + ratio * plot.value.height, label: decimal(weight, 1) }
   })
 })
 
@@ -134,7 +135,7 @@ const targetY = computed(() => {
     :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
     class="w-full"
     role="img"
-    aria-label="Weight over the last 12 weeks"
+    aria-label="Teža v zadnjih 12 tednih"
   >
     <g>
       <line
@@ -197,7 +198,7 @@ const targetY = computed(() => {
         fill="currentColor"
         class="text-ink"
       >
-        <title>{{ point.label }} — {{ point.weightKg.toFixed(1) }} kg</title>
+        <title>{{ point.label }} – {{ decimal(point.weightKg, 1) }} kg</title>
       </circle>
     </g>
 
@@ -218,6 +219,6 @@ const targetY = computed(() => {
   </svg>
 
   <p v-else class="py-12 text-center text-sm text-muted">
-    <slot name="empty">No weigh-ins yet — the chart fills in week by week.</slot>
+    <slot name="empty">Tehtanj še ni. Graf se polni teden za tednom.</slot>
   </p>
 </template>

@@ -1,3 +1,4 @@
+import { sl } from 'date-fns/locale'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import { addWeeks, format, parseISO, startOfISOWeek, subWeeks } from 'date-fns'
 import type { StatsOverview, StatsProfileRecord, WeeklyPoint, WeighInRecord } from '~~/shared/types/stats'
@@ -19,7 +20,7 @@ export function weekKeyOf(date: Date | string = new Date()) {
 }
 
 function weekLabel(weekKey: string) {
-  return format(parseISO(weekKey), 'MMM d')
+  return format(parseISO(weekKey), 'd. MMM', { locale: sl })
 }
 
 function round(value: number, decimals = 1) {
@@ -28,10 +29,10 @@ function round(value: number, decimals = 1) {
 }
 
 function bmiLabelFor(bmi: number) {
-  if (bmi < 18.5) return 'Underweight'
-  if (bmi < 25) return 'Healthy range'
-  if (bmi < 30) return 'Overweight'
-  return 'Obese'
+  if (bmi < 18.5) return 'Premajhna teža'
+  if (bmi < 25) return 'Zdravo območje'
+  if (bmi < 30) return 'Prekomerna teža'
+  return 'Debelost'
 }
 
 export function useStatsRepository() {

@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   const record = await useShoppingRepository().updateItem(user.id, itemId, body)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Shopping item not found.' })
+    throw createError({ statusCode: 404, message: 'Izdelka ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'shopping-item', record.id, {

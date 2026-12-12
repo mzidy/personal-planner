@@ -7,24 +7,22 @@
           <div>
             <p class="text-sm uppercase tracking-[0.24em] text-white/70">The Serene Executive</p>
             <h1 class="mt-8 max-w-lg font-display text-5xl font-extrabold tracking-[-0.06em]">
-              Calm command over your focus, time, and money.
+              Mirno upravljanje pozornosti, časa in denarja.
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-8 text-white/72">
-              Built as a private executive workspace with deliberate routines, deep-work visibility,
-              and a manual money ledger that never loses the signal.
+              Zaseben prostor s premišljenimi rutinami, pregledom nad poglobljenim delom in ročno vodenimi financami, ki ostanejo jasne.
             </p>
           </div>
 
           <div class="grid gap-4">
             <div class="rounded-panel border border-white/10 bg-white/6 p-6 backdrop-blur">
-              <p class="eyebrow text-white/60">Production baseline</p>
-              <p class="mt-3 text-2xl font-display font-bold">OAuth, session sealing, audit trail.</p>
+              <p class="eyebrow text-white/60">Osnova</p>
+              <p class="mt-3 text-2xl font-display font-bold">Prijava OAuth, zapečatena seja, revizijska sled.</p>
             </div>
             <div class="rounded-panel border border-white/10 bg-white/6 p-6 backdrop-blur">
-              <p class="eyebrow text-white/60">Main focus</p>
+              <p class="eyebrow text-white/60">V središču</p>
               <p class="mt-3 text-lg leading-7 text-white/76">
-                Time blocks, focus sessions, diary capture, and goal visibility are the center of the
-                product, not finance noise.
+                Časovni bloki, osredotočeno delo, dnevnik in cilji so jedro načrtovalnika, finance pa so ob strani.
               </p>
             </div>
           </div>

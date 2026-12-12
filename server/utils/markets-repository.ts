@@ -1,3 +1,4 @@
+import { sl } from 'date-fns/locale'
 import { format, parseISO, startOfISOWeek } from 'date-fns'
 import type {
   MarketPoint,
@@ -64,7 +65,7 @@ async function fetchSeries(symbol: string, name: string): Promise<MarketSeries> 
   const closes = result?.indicators?.quote?.[0]?.close || []
 
   if (!timestamps.length) {
-    throw new Error(response.chart?.error?.description || `No data returned for ${symbol}.`)
+    throw new Error(response.chart?.error?.description || `Za ${symbol} ni podatkov.`)
   }
 
   // Yahoo repeats the in-progress week as a trailing partial bar, so collapse by
@@ -85,7 +86,7 @@ async function fetchSeries(symbol: string, name: string): Promise<MarketSeries> 
     const close = byWeek.get(weekKey)!
     return {
       weekKey,
-      label: format(parseISO(weekKey), 'MMM d'),
+      label: format(parseISO(weekKey), 'd. MMM', { locale: sl }),
       close: round(close),
       changePercent: round(((close - base) / base) * 100)
     }
@@ -120,7 +121,7 @@ async function fetchVolatility(): Promise<VolatilitySeries> {
   const closes = result?.indicators?.quote?.[0]?.close || []
 
   if (!timestamps.length) {
-    throw new Error('No data returned for the VIX.')
+    throw new Error('Za VIX ni podatkov.')
   }
 
   const byWeek = new Map<string, number>()
@@ -135,7 +136,7 @@ async function fetchVolatility(): Promise<VolatilitySeries> {
   const weeks = [...byWeek.keys()].sort().slice(-MARKET_WEEKS)
   const points: VolatilityPoint[] = weeks.map(weekKey => ({
     weekKey,
-    label: format(parseISO(weekKey), 'MMM d'),
+    label: format(parseISO(weekKey), 'd. MMM', { locale: sl }),
     close: round(byWeek.get(weekKey)!)
   }))
 
@@ -179,7 +180,7 @@ export function useMarketsRepository() {
           series: [],
           volatility: null,
           fetchedAt: new Date().toISOString(),
-          error: error instanceof Error ? error.message : 'Market data is unavailable right now.'
+          error: error instanceof Error ? error.message : 'Podatki o trgih trenutno niso na voljo.'
         }
       }
 

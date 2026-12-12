@@ -7,7 +7,7 @@ export const tickerReviewSchema = z.object({
     .trim()
     .min(1)
     .max(12)
-    .regex(/^[A-Za-z][A-Za-z0-9.-]*$/, 'Use a ticker symbol such as AAPL or BRK.B.')
+    .regex(/^[A-Za-z][A-Za-z0-9.-]*$/, 'Uporabi oznako, kot je AAPL ali BRK.B.')
 })
 
 export type TickerReviewInput = z.infer<typeof tickerReviewSchema>

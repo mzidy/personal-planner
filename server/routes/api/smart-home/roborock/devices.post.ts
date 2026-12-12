@@ -12,7 +12,7 @@ export default defineEventHandler(async event => {
   const found = await repository.findAccount(user.id)
   const session = found ? repository.session(found.account) : null
   if (!found || !session) {
-    throw createError({ statusCode: 401, statusMessage: 'Connect the Roborock account again.' })
+    throw createError({ statusCode: 401, message: 'Znova poveži račun Roborock.' })
   }
 
   try {

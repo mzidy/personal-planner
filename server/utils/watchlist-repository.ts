@@ -1,3 +1,4 @@
+import { httpErrorMessage } from '~~/server/utils/http-error'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type { WatchlistItem, WatchlistView } from '~~/shared/types/watchlist'
 import { useDatabase } from '~~/server/database/client'
@@ -39,7 +40,7 @@ export function useWatchlistRepository() {
           gapToMa200Percent: null,
           marketOpen: false,
           asOf: null,
-          error: (result.reason as { statusMessage?: string })?.statusMessage || 'Quote unavailable right now.'
+          error: httpErrorMessage(result.reason) || 'Tečaj trenutno ni na voljo.'
         }
       })
       return { items, marketOpen: items.some(item => item.marketOpen), fetchedAt: new Date().toISOString() }
@@ -52,7 +53,7 @@ export function useWatchlistRepository() {
         .from(tables.watchlistItems)
         .where(eq(tables.watchlistItems.userId, userId))
       if (Number(last?.count ?? 0) >= WATCHLIST_LIMIT) {
-        throw createError({ statusCode: 409, statusMessage: `The watchlist holds up to ${WATCHLIST_LIMIT} tickers.` })
+        throw createError({ statusCode: 409, message: `Na seznamu je lahko največ ${WATCHLIST_LIMIT} oznak.` })
       }
       const [existing] = await db
         .select({ id: tables.watchlistItems.id })
@@ -60,7 +61,7 @@ export function useWatchlistRepository() {
         .where(and(eq(tables.watchlistItems.userId, userId), eq(tables.watchlistItems.symbol, symbol)))
         .limit(1)
       if (existing) {
-        throw createError({ statusCode: 409, statusMessage: `${symbol} is already on the watchlist.` })
+        throw createError({ statusCode: 409, message: `${symbol} je že na seznamu.` })
       }
       await db.insert(tables.watchlistItems).values({
         id: createId('watch'),

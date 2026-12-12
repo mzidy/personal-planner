@@ -87,7 +87,7 @@ const dateTicks = computed(() => {
   for (let index = 0; index < count; index += step) {
     ticks.push({
       x: xFor(index),
-      label: new Date(`${points.value[index]!.date}T12:00:00`).toLocaleDateString('en-US', {
+      label: new Date(`${points.value[index]!.date}T12:00:00`).toLocaleDateString('sl-SI', {
         month: 'short',
         day: 'numeric'
       })
@@ -99,7 +99,7 @@ const dateTicks = computed(() => {
 function formatPrice(value: number) {
   const magnitude = Math.abs(value)
   const digits = magnitude >= 1000 ? 0 : magnitude >= 10 ? 1 : 2
-  return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return value.toLocaleString('sl-SI', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
 // ---- Hover ----------------------------------------------------------------
@@ -136,7 +136,7 @@ const active = computed(() => {
 })
 
 function formatDate(value: string) {
-  return new Date(`${value}T12:00:00`).toLocaleDateString('en-US', {
+  return new Date(`${value}T12:00:00`).toLocaleDateString('sl-SI', {
     month: 'short',
     day: 'numeric',
     year: 'numeric'
@@ -149,16 +149,16 @@ function formatDate(value: string) {
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       <span class="flex items-center gap-2">
         <span class="h-0.5 w-6 rounded-full bg-ink"></span>
-        <span class="text-sm font-semibold text-ink">Price</span>
+        <span class="text-sm font-semibold text-ink">Cena</span>
         <span class="text-sm text-muted">{{ formatPrice(series.latestClose || 0) }} {{ series.currency }}</span>
       </span>
       <span class="flex items-center gap-2">
         <svg class="h-2 w-6 text-teal" viewBox="0 0 24 4" aria-hidden="true">
           <line x1="0" y1="2" x2="24" y2="2" stroke="currentColor" stroke-width="3" stroke-dasharray="7 4" stroke-linecap="round" />
         </svg>
-        <span class="text-sm font-semibold text-ink">200-day average</span>
+        <span class="text-sm font-semibold text-ink">200-dnevno povprečje</span>
         <span class="text-sm text-muted">
-          {{ series.latestMa200 === null ? 'not enough history' : formatPrice(series.latestMa200) }}
+          {{ series.latestMa200 === null ? 'premalo zgodovine' : formatPrice(series.latestMa200) }}
         </span>
       </span>
     </div>
@@ -168,7 +168,7 @@ function formatDate(value: string) {
         :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
         class="w-full"
         role="img"
-        :aria-label="`${series.symbol} price and 200-day average over the last year`"
+        :aria-label="`${series.symbol}: cena in 200-dnevno povprečje v zadnjem letu`"
       >
         <g>
           <line
@@ -289,11 +289,11 @@ function formatDate(value: string) {
             </p>
             <div class="mt-3 space-y-1.5">
               <div class="flex items-center justify-between gap-4">
-                <span class="text-sm text-white/80">Price</span>
+                <span class="text-sm text-white/80">Cena</span>
                 <span class="text-sm font-semibold tabular-nums">{{ formatPrice(active.point.close) }}</span>
               </div>
               <div class="flex items-center justify-between gap-4">
-                <span class="text-sm text-white/80">200-day</span>
+                <span class="text-sm text-white/80">200 dni</span>
                 <span class="text-sm font-semibold tabular-nums">
                   {{ active.point.ma200 === null ? '—' : formatPrice(active.point.ma200) }}
                 </span>

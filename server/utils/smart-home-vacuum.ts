@@ -21,7 +21,7 @@ export interface VacuumLink {
 function reconnect(provider: SmartHomeProvider) {
   return createError({
     statusCode: 401,
-    statusMessage: provider === 'xiaomi' ? 'Connect the Xiaomi account again.' : 'Connect the Roborock account again.'
+    message: provider === 'xiaomi' ? 'Znova poveži račun Xiaomi.' : 'Znova poveži račun Roborock.'
   })
 }
 
@@ -29,14 +29,14 @@ export async function resolveVacuum(userId: string, deviceId: string): Promise<V
   const repository = useSmartHomeRepository()
   const found = await repository.findDevice(userId, deviceId)
   if (!found) {
-    throw createError({ statusCode: 404, statusMessage: 'Device not found.' })
+    throw createError({ statusCode: 404, message: 'Naprave ni mogoče najti.' })
   }
   const { device, account } = found
   const provider = account.provider as SmartHomeProvider
 
   if (provider === 'xiaomi') {
     if (device.protocolVersion !== 'miio') {
-      throw createError({ statusCode: 409, statusMessage: `${device.model} is not a Roborock-made vacuum, so these commands do not apply to it yet.` })
+      throw createError({ statusCode: 409, message: `${device.model} ni sesalnik proizvajalca Roborock, zato ti ukazi zanj še ne veljajo.` })
     }
     const session = repository.xiaomiState(account).session
     if (!session) {
@@ -58,7 +58,7 @@ export async function resolveVacuum(userId: string, deviceId: string): Promise<V
   if (device.protocolVersion !== '1.0') {
     throw createError({
       statusCode: 409,
-      statusMessage: `This device speaks Roborock protocol ${device.protocolVersion}, which is not supported here yet.`
+      message: `Ta naprava uporablja protokol Roborock ${device.protocolVersion}, ki tukaj še ni podprt.`
     })
   }
   const session = repository.session(account)
@@ -78,11 +78,11 @@ export async function resolveVacuum(userId: string, deviceId: string): Promise<V
 /** Provider failures as HTTP errors the page can show as they are. */
 export function smartHomeHttpError(error: unknown) {
   if (error instanceof RoborockApiError) {
-    return createError({ statusCode: error.sessionExpired ? 401 : 400, statusMessage: error.message })
+    return createError({ statusCode: error.sessionExpired ? 401 : 400, message: error.message })
   }
   if (error instanceof RoborockDeviceError || error instanceof XiaomiCloudError) {
     const expired = error instanceof XiaomiCloudError && error.sessionExpired
-    return createError({ statusCode: expired ? 401 : error.refused ? 409 : 504, statusMessage: error.message })
+    return createError({ statusCode: expired ? 401 : error.refused ? 409 : 504, message: error.message })
   }
   return error
 }

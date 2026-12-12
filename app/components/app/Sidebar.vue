@@ -93,7 +93,7 @@ function isChildActive(child: NavTarget) {
         <div
           class="grid grid-cols-2 gap-1 rounded-2xl bg-surface-low p-1 text-xs font-semibold"
           role="radiogroup"
-          aria-label="Sidebar view"
+          aria-label="Prikaz stranske vrstice"
         >
           <button
             v-for="option in (['basic', 'extended'] as const)"
@@ -105,7 +105,7 @@ function isChildActive(child: NavTarget) {
             :class="mode === option ? 'bg-ink text-white' : 'text-muted hover:text-ink'"
             @click="setMode(option)"
           >
-            {{ option === 'basic' ? 'Basic' : 'Extended' }}
+            {{ option === 'basic' ? 'Osnovno' : 'Razširjeno' }}
           </button>
         </div>
       </div>
@@ -118,13 +118,13 @@ function isChildActive(child: NavTarget) {
         :class="route.path === '/voice' ? 'bg-ink text-white' : 'bg-surface text-muted hover:text-ink'"
       >
         <Mic class="h-4 w-4 shrink-0" />
-        Voice control
+        Glasovno upravljanje
       </NuxtLink>
       <button class="w-full rounded-2xl bg-surface px-4 py-3 text-left font-medium text-muted transition hover:text-ink">
-        Settings
+        Nastavitve
       </button>
       <button class="w-full rounded-2xl bg-surface px-4 py-3 text-left font-medium text-muted transition hover:text-ink">
-        Support
+        Pomoč
       </button>
     </div>
   </div>

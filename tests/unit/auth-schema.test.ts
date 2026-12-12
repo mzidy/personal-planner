@@ -18,14 +18,14 @@ describe('auth schemas', () => {
   it('asks for a gender and a plausible date of birth when registering', () => {
     const base = { displayName: 'Julian Sterling', email: 'julian@example.com', password: 'ConciergeDemo123!' }
     expect(registerSchema.safeParse({ ...base, birthDate: '1990-05-14' }).error?.issues[0]?.message).toBe(
-      'Choose a gender, or "Prefer not to say".'
+      'Izberi spol ali »Ne želim povedati«.'
     )
     expect(registerSchema.safeParse({ ...base, gender: 'robot', birthDate: '1990-05-14' }).success).toBe(false)
     expect(registerSchema.safeParse({ ...base, gender: 'unspecified', birthDate: '1990-02-30' }).error?.issues[0]?.message).toBe(
-      'Enter the date of birth as a real date.'
+      'Vpiši veljaven datum rojstva.'
     )
     expect(registerSchema.safeParse({ ...base, gender: 'female', birthDate: '2099-01-01' }).error?.issues[0]?.message).toBe(
-      'The date of birth cannot be in the future.'
+      'Datum rojstva ne more biti v prihodnosti.'
     )
     expect(registerSchema.safeParse({ ...base, gender: 'other' }).success).toBe(false)
   })

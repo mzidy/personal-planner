@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HabitPlanRecord, HabitPlansPayload } from '~~/shared/types/habit'
 import { HABIT_WIZARD_STEPS, habitPlanTitle } from '~~/shared/utils/habit-wizard'
+import { enumLabel } from '~~/shared/utils/slovene'
 
 definePageMeta({
   middleware: 'protected'
@@ -12,8 +13,8 @@ const { data: payload, refresh } = await usePlannerFetch<HabitPlansPayload>(
 )
 
 const TABS = [
-  { label: 'Overview', to: '/goals' },
-  { label: 'Habit guide', to: '/goals/guide' }
+  { label: 'Pregled', to: '/goals' },
+  { label: 'Vodnik za navade', to: '/goals/guide' }
 ]
 
 const route = useRoute()
@@ -100,7 +101,7 @@ async function savePlan(status: 'draft' | 'active') {
       resetWizard()
     }
   } catch {
-    errorMessage.value = 'That habit could not be saved.'
+    errorMessage.value = 'Navade ni bilo mogoče shraniti.'
   } finally {
     saving.value = false
   }
@@ -117,7 +118,7 @@ async function deletePlan(plan: HabitPlanRecord) {
     }
     await refresh()
   } catch {
-    errorMessage.value = 'Unable to delete that habit.'
+    errorMessage.value = 'Navade ni bilo mogoče izbrisati.'
   }
 }
 
@@ -138,16 +139,16 @@ function statusTone(status: string) {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Habit guide"
-      title="Design a habit that holds"
-      subtitle="A step-by-step pass through the method in Atomic Habits — start from identity, then make the habit obvious, attractive, easy and satisfying."
+      eyebrow="Vodnik za navade"
+      title="Oblikuj navado, ki se obdrži"
+      subtitle="Korak za korakom po metodi iz knjige Atomic Habits: začni pri identiteti, nato naredi navado očitno, privlačno, preprosto in nagrajujočo."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Habits designed</p>
+          <p class="eyebrow">Oblikovane navade</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ plans.length }}</p>
           <p class="mt-2 text-sm text-muted">
-            {{ plans.filter(plan => plan.status === 'active').length }} active
+            aktivne: {{ plans.filter(plan => plan.status === 'active').length }}
           </p>
         </PanelCard>
       </template>
@@ -173,16 +174,16 @@ function statusTone(status: string) {
     <PanelCard v-if="wizardOpen" class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="eyebrow">{{ editingId ? 'Editing' : 'New habit' }}</p>
+          <p class="eyebrow">{{ editingId ? 'Urejanje' : 'Nova navada' }}</p>
           <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ draftTitle }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ completedCount }} of {{ steps.length }} steps complete</p>
+          <p class="mt-1 text-sm text-muted">opravljeni koraki: {{ completedCount }} od {{ steps.length }}</p>
         </div>
         <button
           type="button"
           class="text-xs font-semibold text-muted hover:text-ink"
           @click="wizardOpen = false"
         >
-          Close
+          Zapri
         </button>
       </div>
 
@@ -200,7 +201,7 @@ function statusTone(status: string) {
                 ? 'bg-teal text-ink'
                 : 'bg-surface-low text-muted hover:bg-surface-high'
           "
-          :aria-label="`Step ${index + 1}: ${step.title}`"
+          :aria-label="`${index + 1}. korak: ${step.title}`"
           :aria-current="index === stepIndex ? 'step' : undefined"
           @click="goTo(index)"
         >
@@ -218,7 +219,7 @@ function statusTone(status: string) {
         <div class="mt-6 space-y-4">
           <label v-for="field in currentStep.fields" :key="field.key" class="block">
             <span class="eyebrow">
-              {{ field.label }}<span v-if="field.optional" class="ml-1 normal-case text-muted">(optional)</span>
+              {{ field.label }}<span v-if="field.optional" class="ml-1 normal-case text-muted">(neobvezno)</span>
             </span>
             <textarea
               v-if="field.multiline"
@@ -236,14 +237,14 @@ function statusTone(status: string) {
           </label>
         </div>
 
-        <p class="mt-5 text-xs text-muted">Source: {{ currentStep.source }}</p>
+        <p class="mt-5 text-xs text-muted">Vir: {{ currentStep.source }}</p>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted">
-          <span v-if="saving">Saving…</span>
-          <span v-else-if="!canAdvance">Fill the required fields to continue</span>
-          <span v-else>Step {{ stepIndex + 1 }} of {{ steps.length }}</span>
+          <span v-if="saving">Shranjevanje …</span>
+          <span v-else-if="!canAdvance">Za nadaljevanje izpolni obvezna polja</span>
+          <span v-else>{{ stepIndex + 1 }}. korak od {{ steps.length }}</span>
         </p>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -253,7 +254,7 @@ function statusTone(status: string) {
             :disabled="isFirst || saving"
             @click="goTo(stepIndex - 1)"
           >
-            Back
+            Nazaj
           </button>
           <button
             type="button"
@@ -261,7 +262,7 @@ function statusTone(status: string) {
             :disabled="saving || !draftTitle"
             @click="savePlan('draft')"
           >
-            Save draft
+            Shrani osnutek
           </button>
           <button
             v-if="!isLast"
@@ -270,7 +271,7 @@ function statusTone(status: string) {
             :disabled="!canAdvance || saving"
             @click="goTo(stepIndex + 1)"
           >
-            Next
+            Naprej
           </button>
           <button
             v-else
@@ -279,7 +280,7 @@ function statusTone(status: string) {
             :disabled="!canAdvance || saving"
             @click="savePlan('active')"
           >
-            Commit to it
+            Zaveži se
           </button>
         </div>
       </div>
@@ -287,29 +288,28 @@ function statusTone(status: string) {
 
     <PanelCard v-else class="space-y-4">
       <div>
-        <p class="eyebrow">Start</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Design a new habit</h2>
+        <p class="eyebrow">Začetek</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Oblikuj novo navado</h2>
         <p class="mt-1 max-w-2xl text-sm leading-7 text-muted">
-          Six steps: who you want to become, the habit itself, then one step for each of the four laws
-          of behaviour change.
+          Šest korakov: kdo želiš postati, sama navada, nato po en korak za vsakega od štirih zakonov spreminjanja vedenja.
         </p>
       </div>
       <button class="rounded-full bg-ink px-6 py-3 font-semibold text-white" @click="startNew">
-        Start the guide
+        Začni vodnik
       </button>
     </PanelCard>
 
     <!-- Saved habits -->
     <PanelCard class="space-y-4">
       <div>
-        <p class="eyebrow">Your habits</p>
+        <p class="eyebrow">Tvoje navade</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ plans.length }} designed
+          oblikovane: {{ plans.length }}
         </h2>
       </div>
 
       <p v-if="!plans.length" class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">
-        Nothing yet — run the guide above to design your first habit.
+        Tukaj še ni ničesar. Z zgornjim vodnikom oblikuj prvo navado.
       </p>
 
       <div v-else class="space-y-3">
@@ -318,7 +318,7 @@ function statusTone(status: string) {
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="font-semibold text-ink">{{ plan.title }}</p>
-                <StatusPill :label="plan.status" :tone="statusTone(plan.status)" />
+                <StatusPill :label="enumLabel(plan.status)" :tone="statusTone(plan.status)" />
               </div>
               <div class="mt-3 space-y-2">
                 <div v-for="group in fieldsFor(plan)" :key="group.step.key">
@@ -334,10 +334,10 @@ function statusTone(status: string) {
             </div>
             <div class="flex shrink-0 items-center gap-3">
               <button type="button" class="text-xs font-semibold text-ink" @click="editPlan(plan)">
-                Edit
+                Uredi
               </button>
               <button type="button" class="text-xs font-semibold text-rose-700" @click="deletePlan(plan)">
-                Delete
+                Izbriši
               </button>
             </div>
           </div>
@@ -346,8 +346,7 @@ function statusTone(status: string) {
     </PanelCard>
 
     <p class="px-2 text-xs leading-5 text-muted">
-      The steps follow the framework in <em>Atomic Habits</em> by James Clear. Prompts are written for this
-      app; the book is the source for the method.
+      Koraki sledijo okviru iz knjige <em>Atomic Habits</em> avtorja Jamesa Cleara. Vprašanja so napisana za to aplikacijo, vir metode je knjiga.
     </p>
   </div>
 </template>

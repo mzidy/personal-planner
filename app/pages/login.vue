@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { requestErrorMessage } from '~~/shared/utils/request-error'
+
 definePageMeta({
   layout: 'auth',
   middleware: 'guest'
@@ -46,7 +48,7 @@ async function submit() {
   syncFromDom()
 
   if (!form.email.trim() || !form.password) {
-    errorMessage.value = 'Enter your email and password.'
+    errorMessage.value = 'Vpiši e-pošto in geslo.'
     return
   }
 
@@ -62,17 +64,7 @@ async function submit() {
     resetViewMode()
     await reloadNuxtApp({ path: '/dashboard', ttl: 0 })
   } catch (error) {
-    const fetchError = error as {
-      data?: { statusMessage?: string; message?: string }
-      statusMessage?: string
-      message?: string
-    }
-    errorMessage.value =
-      fetchError?.data?.statusMessage ||
-      fetchError?.data?.message ||
-      fetchError?.statusMessage ||
-      fetchError?.message ||
-      'Unable to sign in.'
+    errorMessage.value = requestErrorMessage(error, 'Prijava ni uspela.')
   } finally {
     pending.value = false
   }
@@ -93,17 +85,7 @@ async function resetDemoWorkspace() {
     form.password = response.demoCredentials.password
     await reloadNuxtApp({ path: '/login', ttl: 0 })
   } catch (error) {
-    const fetchError = error as {
-      data?: { statusMessage?: string; message?: string }
-      statusMessage?: string
-      message?: string
-    }
-    errorMessage.value =
-      fetchError?.data?.statusMessage ||
-      fetchError?.data?.message ||
-      fetchError?.statusMessage ||
-      fetchError?.message ||
-      'Unable to reset the local demo workspace.'
+    errorMessage.value = requestErrorMessage(error, 'Predstavitvenega prostora ni bilo mogoče ponastaviti.')
   } finally {
     resetPending.value = false
   }
@@ -113,17 +95,16 @@ async function resetDemoWorkspace() {
 <template>
   <div class="space-y-8">
     <div class="space-y-3">
-      <p class="eyebrow">Secure Sign In</p>
-      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Welcome back.</h1>
+      <p class="eyebrow">Varna prijava</p>
+      <h1 class="font-display text-4xl font-extrabold tracking-[-0.06em]">Dobrodošlica nazaj.</h1>
       <p class="text-base leading-7 text-muted">
-        Sign in to your private planning workspace. OAuth and password login share the same sealed
-        session model.
+        Prijavi se v svoj zasebni načrtovalnik z geslom ali z Googlovim računom.
       </p>
     </div>
 
     <form class="space-y-4" @submit.prevent="submit">
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Email</span>
+        <span class="text-sm font-medium text-ink">E-pošta</span>
         <input
           ref="emailInput"
           v-model="form.email"
@@ -135,7 +116,7 @@ async function resetDemoWorkspace() {
         />
       </label>
       <label class="block space-y-2">
-        <span class="text-sm font-medium text-ink">Password</span>
+        <span class="text-sm font-medium text-ink">Geslo</span>
         <input
           ref="passwordInput"
           v-model="form.password"
@@ -148,14 +129,13 @@ async function resetDemoWorkspace() {
       </label>
 
       <p v-if="route.query.oauth === 'error'" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-        Google OAuth did not complete successfully. Please try again.
+        Prijava z Googlom ni uspela. Poskusi znova.
       </p>
       <p v-if="route.query.oauth === 'workspace-locked'" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-        This single-user workspace is already claimed. Sign in with the original owner account.
+        Ta prostor že ima lastnika. Prijavi se z njegovim računom.
       </p>
       <p v-if="route.query.oauth === 'email-unverified'" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-        An account with this Google email already exists and was made with a password. Sign in with that
-        password instead.
+        Račun s tem Googlovim naslovom že obstaja in ima geslo. Prijavi se z njim.
       </p>
       <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
         {{ errorMessage }}
@@ -164,8 +144,7 @@ async function resetDemoWorkspace() {
         v-if="!bootstrap?.demoCredentials && bootstrap?.demoMode"
         class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700"
       >
-        Demo credentials are no longer active for this local workspace. Sign in with the current
-        owner account or reinitialize the workspace.
+        Predstavitveni podatki v tem prostoru ne veljajo več. Prijavi se s trenutnim računom ali prostor ponastavi.
       </p>
       <button
         v-if="!bootstrap?.demoCredentials && bootstrap?.demoMode"
@@ -174,7 +153,7 @@ async function resetDemoWorkspace() {
         type="button"
         @click="resetDemoWorkspace"
       >
-        {{ resetPending ? 'Resetting local demo workspace...' : 'Reset local demo workspace' }}
+        {{ resetPending ? 'Ponastavljanje predstavitvenega prostora …' : 'Ponastavi predstavitveni prostor' }}
       </button>
 
       <button
@@ -182,7 +161,7 @@ async function resetDemoWorkspace() {
         :disabled="pending"
         type="submit"
       >
-        {{ pending ? 'Signing in...' : 'Sign in with password' }}
+        {{ pending ? 'Prijavljanje …' : 'Prijava z geslom' }}
       </button>
     </form>
 
@@ -192,7 +171,7 @@ async function resetDemoWorkspace() {
         class="mt-3 flex w-full items-center justify-center rounded-full bg-surface-low px-5 py-3 font-semibold text-ink transition hover:bg-surface-high"
         href="/auth/google"
       >
-        Continue with Google
+        Nadaljuj z Googlom
       </a>
     </div>
 
@@ -200,15 +179,15 @@ async function resetDemoWorkspace() {
       v-if="bootstrap?.demoCredentials"
       class="rounded-panel border border-dashed border-outline/25 bg-surface-low px-6 py-5 text-sm text-muted"
     >
-      <p class="font-semibold text-ink">Demo workspace credentials</p>
+      <p class="font-semibold text-ink">Podatki za predstavitveni prostor</p>
       <p class="mt-2">{{ bootstrap.demoCredentials.email }}</p>
       <p>{{ bootstrap.demoCredentials.password }}</p>
     </div>
 
     <div class="flex items-center justify-between text-sm text-muted">
-      <NuxtLink class="hover:text-ink" to="/forgot-password">Forgot password?</NuxtLink>
+      <NuxtLink class="hover:text-ink" to="/forgot-password">Pozabljeno geslo?</NuxtLink>
       <NuxtLink class="hover:text-ink" to="/register">
-        {{ bootstrap?.singleUserMode === false ? 'Create an account' : 'Need to initialize the workspace?' }}
+        {{ bootstrap?.singleUserMode === false ? 'Ustvari račun' : 'Želiš pripraviti prostor?' }}
       </NuxtLink>
     </div>
   </div>

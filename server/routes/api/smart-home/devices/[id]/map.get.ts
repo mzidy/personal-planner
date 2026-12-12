@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
   await assertRateLimit(event, 'vacuum-map', 10, 60_000)
   const vacuum = await resolveVacuum(user.id, getRouterParam(event, 'id') || '')
   if (!vacuum.fetchMap) {
-    throw createError({ statusCode: 409, statusMessage: 'The map is available for vacuums connected through Xiaomi Home for now.' })
+    throw createError({ statusCode: 409, message: 'Zemljevid je za zdaj na voljo samo za sesalnike, povezane prek Xiaomi Home.' })
   }
 
   let raw: Buffer
@@ -19,6 +19,6 @@ export default defineEventHandler(async event => {
   try {
     return toMapView(parseRoborockMap(raw), new Date().toISOString())
   } catch (error) {
-    throw createError({ statusCode: 502, statusMessage: `The map could not be read: ${(error as Error).message}.` })
+    throw createError({ statusCode: 502, message: `Zemljevida ni bilo mogoče prebrati: ${(error as Error).message}.` })
   }
 })

@@ -60,8 +60,8 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: objectiveDeckId,
       userId,
-      title: 'Finalize Q4 strategy deck',
-      detail: 'Lock the narrative, financial appendix, and board framing for next week.',
+      title: 'Dokončaj strateško predstavitev za Q4',
+      detail: 'Zakleni zgodbo, finančno prilogo in okvir za upravo za naslednji teden.',
       status: 'focus',
       urgency: 'critical',
       focusWindow: '07:00 - 10:00',
@@ -73,8 +73,8 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: objectivePortfolioId,
       userId,
-      title: 'Review portfolio performance',
-      detail: 'Reconcile discretionary spend versus the Zurich fund allocation.',
+      title: 'Preglej uspešnost portfelja',
+      detail: 'Primerjaj nenujne izdatke z vplačili v sklad Zürich.',
       status: 'scheduled',
       urgency: 'high',
       focusWindow: '12:30 - 13:15',
@@ -86,11 +86,11 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: objectiveDinnerId,
       userId,
-      title: 'Confirm anniversary dinner',
-      detail: 'Finalize venue, guest list, and travel transfers for tomorrow evening.',
+      title: 'Potrdi večerjo ob obletnici',
+      detail: 'Uredi prostor, seznam gostov in prevoze za jutri zvečer.',
       status: 'indoor',
       urgency: 'medium',
-      focusWindow: 'Evening',
+      focusWindow: 'Večer',
       scheduledFor: null,
       dueDate: iso('2026-04-17T18:00:00.000Z'),
       createdAt: now.toISOString(),
@@ -103,7 +103,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('task'),
       userId,
       objectiveId: objectiveDeckId,
-      title: 'Refresh board metrics appendix',
+      title: 'Osveži prilogo s kazalniki za upravo',
       status: 'doing',
       dueDate: iso('2026-04-16T10:30:00.000Z'),
       createdAt: now.toISOString()
@@ -112,7 +112,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('task'),
       userId,
       objectiveId: objectivePortfolioId,
-      title: 'Validate April spend categories',
+      title: 'Preveri aprilske kategorije porabe',
       status: 'todo',
       dueDate: iso('2026-04-16T14:00:00.000Z'),
       createdAt: now.toISOString()
@@ -124,8 +124,8 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('block'),
       userId,
       objectiveId: objectiveDeckId,
-      title: 'Executive board review',
-      description: 'Quarterly performance analysis and future fiscal planning.',
+      title: 'Pregled z upravo',
+      description: 'Analiza četrtletja in finančno načrtovanje naprej.',
       startsAt: iso('2026-04-16T09:00:00.000Z'),
       endsAt: iso('2026-04-16T10:00:00.000Z'),
       kind: 'meeting',
@@ -137,8 +137,8 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('block'),
       userId,
       objectiveId: objectivePortfolioId,
-      title: 'Luncheon with venture partners',
-      description: 'Series C discussion and Zurich travel alignment.',
+      title: 'Kosilo s partnerji sklada',
+      description: 'Pogovor o krogu C in uskladitev poti v Zürich.',
       startsAt: iso('2026-04-16T12:30:00.000Z'),
       endsAt: iso('2026-04-16T13:30:00.000Z'),
       kind: 'meeting',
@@ -150,8 +150,8 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('block'),
       userId,
       objectiveId: objectiveDeckId,
-      title: 'Deep work: strategic narrative',
-      description: 'Quiet drafting block for the opening story and recommendation slide.',
+      title: 'Poglobljeno delo: strateška zgodba',
+      description: 'Miren blok za uvodno zgodbo in stran s priporočili.',
       startsAt: iso('2026-04-16T15:00:00.000Z'),
       endsAt: iso('2026-04-16T16:30:00.000Z'),
       kind: 'focus',
@@ -163,8 +163,8 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('block'),
       userId,
       objectiveId: null,
-      title: 'Zurich travel handoff',
-      description: 'Confirm hotel, dinner transfer, and passport pouch.',
+      title: 'Predaja za pot v Zürich',
+      description: 'Potrdi hotel, prevoz na večerjo in mapo s potnim listom.',
       startsAt: iso('2026-04-17T08:00:00.000Z'),
       endsAt: iso('2026-04-17T08:45:00.000Z'),
       kind: 'travel',
@@ -179,7 +179,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('focus'),
       userId,
       objectiveId: objectiveDeckId,
-      title: 'Board memo drafting',
+      title: 'Pisanje poročila za upravo',
       plannedMinutes: 90,
       actualMinutes: 84,
       startedAt: iso('2026-04-16T06:45:00.000Z'),
@@ -191,7 +191,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('focus'),
       userId,
       objectiveId: objectivePortfolioId,
-      title: 'Portfolio reconciliation',
+      title: 'Usklajevanje portfelja',
       plannedMinutes: 45,
       actualMinutes: 38,
       startedAt: iso('2026-04-15T07:00:00.000Z'),
@@ -205,11 +205,11 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: createId('journal'),
       userId,
-      title: 'Morning reflections on strategy',
+      title: 'Jutranji razmislek o strategiji',
       body:
-        'The quiet hours of the morning are still the clearest point in the day. The deck is finally moving from observation to conviction, which means the next step is simplification, not more content.',
-      prompt: 'What decision today protects long-term momentum?',
-      focusTag: 'Focused',
+        'Tihe jutranje ure so še vedno najjasnejši del dneva. Predstavitev končno prehaja od opažanj k prepričanju, zato je naslednji korak poenostavitev, ne več vsebine.',
+      prompt: 'Katera današnja odločitev ščiti dolgoročni zagon?',
+      focusTag: 'Fokus',
       entryDate: '2026-04-16',
       createdAt: iso('2026-04-16T06:20:00.000Z'),
       updatedAt: iso('2026-04-16T06:20:00.000Z')
@@ -217,11 +217,11 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: createId('journal'),
       userId,
-      title: 'Evening wind-down',
+      title: 'Večerni zaključek',
       body:
-        'The transition between tasks was cleaner than yesterday, largely because the calendar finally reflected real energy instead of idealized commitments.',
-      prompt: 'What should be removed tomorrow?',
-      focusTag: 'Review',
+        'Prehodi med nalogami so bili čistejši kot včeraj, predvsem ker je koledar končno odražal resnično energijo namesto idealnih obveznosti.',
+      prompt: 'Kaj je treba jutri odstraniti?',
+      focusTag: 'Pregled',
       entryDate: '2026-04-15',
       createdAt: iso('2026-04-15T19:12:00.000Z'),
       updatedAt: iso('2026-04-15T19:12:00.000Z')
@@ -232,8 +232,8 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: goalWealthId,
       userId,
-      title: 'Wealth growth',
-      summary: 'Stay ahead of the annual savings target while keeping discretionary spending deliberate.',
+      title: 'Rast premoženja',
+      summary: 'Ostani pred letnim ciljem varčevanja in ohrani premišljene nenujne izdatke.',
       currentPercent: 65,
       targetPercent: 100,
       tone: 'ink',
@@ -244,8 +244,8 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: goalTravelId,
       userId,
-      title: 'Travel architecture',
-      summary: 'Design travel around recovery instead of compression.',
+      title: 'Načrt potovanj',
+      summary: 'Potovanja načrtuj okoli počitka, ne okoli naglice.',
       currentPercent: 46,
       targetPercent: 100,
       tone: 'teal',
@@ -260,7 +260,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('milestone'),
       userId,
       goalAreaId: goalWealthId,
-      title: 'Reach April savings checkpoint',
+      title: 'Doseži aprilski mejnik varčevanja',
       status: 'completed',
       targetDate: iso('2026-04-30T12:00:00.000Z'),
       createdAt: now.toISOString()
@@ -269,7 +269,7 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('milestone'),
       userId,
       goalAreaId: goalTravelId,
-      title: 'Finalize Zurich itinerary standards',
+      title: 'Določi merila za pot v Zürich',
       status: 'active',
       targetDate: iso('2026-04-20T12:00:00.000Z'),
       createdAt: now.toISOString()
@@ -280,7 +280,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: accountPrimaryId,
       userId,
-      name: 'Executive checking',
+      name: 'Glavni račun',
       type: 'checking',
       currency: 'USD',
       balance: 18240,
@@ -289,7 +289,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: accountInvestmentId,
       userId,
-      name: 'Zurich growth fund',
+      name: 'Sklad rasti Zürich',
       type: 'investment',
       currency: 'USD',
       balance: 1402260,
@@ -301,7 +301,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: categoryDiningId,
       userId,
-      name: 'Fine dining',
+      name: 'Restavracije',
       type: 'expense',
       icon: 'utensils-crossed',
       budget: 4000,
@@ -310,7 +310,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: categoryTravelId,
       userId,
-      name: 'Travel',
+      name: 'Potovanja',
       type: 'expense',
       icon: 'plane',
       budget: 6000,
@@ -319,7 +319,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: categoryInfrastructureId,
       userId,
-      name: 'Infrastructure',
+      name: 'Infrastruktura',
       type: 'expense',
       icon: 'server',
       budget: 3000,
@@ -328,7 +328,7 @@ export async function createDemoState(email: string, password: string): Promise<
     {
       id: categoryIncomeId,
       userId,
-      name: 'Capital income',
+      name: 'Prihodki od kapitala',
       type: 'income',
       icon: 'banknote',
       budget: null,
@@ -342,12 +342,12 @@ export async function createDemoState(email: string, password: string): Promise<
       userId,
       accountId: accountPrimaryId,
       categoryId: categoryInfrastructureId,
-      title: 'Cloud infrastructure service',
+      title: 'Storitev v oblaku',
       amount: 840,
       direction: 'expense',
       status: 'verified',
       occurredAt: iso('2026-04-16T09:45:00.000Z'),
-      notes: 'AI workspace subscription',
+      notes: 'Naročnina na delovni prostor AI',
       createdAt: now.toISOString()
     },
     {
@@ -355,12 +355,12 @@ export async function createDemoState(email: string, password: string): Promise<
       userId,
       accountId: accountPrimaryId,
       categoryId: categoryTravelId,
-      title: 'Maison de Luxe hotel deposit',
+      title: 'Polog za hotel Maison de Luxe',
       amount: 2100,
       direction: 'expense',
       status: 'verified',
       occurredAt: iso('2026-04-15T12:00:00.000Z'),
-      notes: 'Zurich weekend lodging',
+      notes: 'Vikend nastanitev v Zürichu',
       createdAt: now.toISOString()
     },
     {
@@ -368,12 +368,12 @@ export async function createDemoState(email: string, password: string): Promise<
       userId,
       accountId: accountInvestmentId,
       categoryId: categoryIncomeId,
-      title: 'Dividend yield reinvestment',
+      title: 'Ponovno vlaganje dividend',
       amount: 4250,
       direction: 'income',
       status: 'verified',
       occurredAt: iso('2026-04-12T15:00:00.000Z'),
-      notes: 'Settled to investment account',
+      notes: 'Poravnano na naložbeni račun',
       createdAt: now.toISOString()
     }
   ]
@@ -396,12 +396,12 @@ export async function createDemoState(email: string, password: string): Promise<
       id: createId('brief'),
       userId,
       kind: 'daily',
-      headline: 'Calm command for the afternoon.',
+      headline: 'Mirno vodenje popoldneva.',
       summary:
-        'You are ahead on deep work, within your spending threshold, and carrying one critical objective into the 15:00 focus block.',
+        'Pri poglobljenem delu si pred načrtom, znotraj meje porabe in z eno nujno nalogo za fokus blok ob 15.00.',
       recommendations: [
-        'Protect the 15:00 focus block from new meetings.',
-        'Resolve the portfolio review before any new discretionary spend.'
+        'Fokus blok ob 15.00 zaščiti pred novimi sestanki.',
+        'Pregled portfelja zaključi pred novimi nenujnimi izdatki.'
       ],
       createdAt: now.toISOString()
     }

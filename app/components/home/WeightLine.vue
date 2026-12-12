@@ -67,7 +67,7 @@ const gradientId = `weight-fill-${useId()}`
   <svg
     v-if="points.length >= 2"
     role="img"
-    :aria-label="`Weight over the last ${series.length} weeks`"
+    :aria-label="`Teža v zadnjih ${series.length} tednih`"
     :viewBox="`0 0 ${size.width} ${size.height}`"
     class="block h-auto w-full"
   >
@@ -90,7 +90,7 @@ const gradientId = `weight-fill-${useId()}`
       </defs>
       <template v-if="target">
         <line x1="0" :x2="size.width" :y1="y(target)" :y2="y(target)" stroke="#6C7BE0" stroke-dasharray="3 7" />
-        <text x="6" :y="y(target) - 6" font-size="11" font-weight="600" fill="#5B4BC4">target {{ target }} kg</text>
+        <text x="6" :y="y(target) - 6" font-size="11" font-weight="600" fill="#5B4BC4">cilj {{ target }} kg</text>
       </template>
       <path :d="area" :fill="`url(#${gradientId})`" />
       <path :d="line" fill="none" stroke="#5B4BC4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
@@ -98,6 +98,6 @@ const gradientId = `weight-fill-${useId()}`
     </template>
   </svg>
   <p v-else class="py-10 text-center text-sm text-muted">
-    <slot name="empty">Two weekly weigh-ins draw the line.</slot>
+    <slot name="empty">Črta se izriše po dveh tedenskih tehtanjih.</slot>
   </p>
 </template>

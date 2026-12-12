@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ExchangeView, StockExchangeRecord, TradeLeg, TradeView, TradesView } from '~~/shared/types/trades'
 import type { TradeDialogMode } from '~/composables/useTradeFormat'
+import { plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -21,7 +23,7 @@ const closedTrades = computed(() =>
 )
 
 const updated = computed(() =>
-  view.value ? new Date(view.value.fetchedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''
+  view.value ? new Date(view.value.fetchedAt).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' }) : ''
 )
 
 type DialogState =
@@ -32,8 +34,7 @@ const dialog = ref<DialogState | null>(null)
 const errorMessage = ref('')
 
 function messageOf(error: unknown, fallback: string) {
-  const fetchError = error as { data?: { statusMessage?: string; message?: string } }
-  return fetchError?.data?.statusMessage || fetchError?.data?.message || fallback
+  return requestErrorMessage(error, fallback)
 }
 
 function onSaved(next: TradesView) {
@@ -70,9 +71,9 @@ function onExchange(action: 'close' | 'edit' | 'reopen' | 'remove', item: Exchan
     dialog.value = { kind: 'exchange', mode: action, item }
   } else if (action === 'reopen') {
     const body = { ...exchangeInput(item), closedDate: null, closedBoughtPrice: null, closedSoldPrice: null }
-    send(() => $fetch<TradesView>(`/api/trades/exchanges/${item.id}`, { method: 'PUT', body }), `${pair} could not be reopened.`)
-  } else if (window.confirm(`Delete the exchange ${pair}? This cannot be undone.`)) {
-    send(() => $fetch<TradesView>(`/api/trades/exchanges/${item.id}`, { method: 'DELETE' }), `${pair} could not be deleted.`)
+    send(() => $fetch<TradesView>(`/api/trades/exchanges/${item.id}`, { method: 'PUT', body }), `Zamenjave ${pair} ni bilo mogoče znova odpreti.`)
+  } else if (window.confirm(`Izbrišem zamenjavo ${pair}? Tega ni mogoče razveljaviti.`)) {
+    send(() => $fetch<TradesView>(`/api/trades/exchanges/${item.id}`, { method: 'DELETE' }), `Zamenjave ${pair} ni bilo mogoče izbrisati.`)
   }
 }
 
@@ -82,9 +83,9 @@ function onTrade(action: 'close' | 'edit' | 'reopen' | 'remove', item: TradeView
   } else if (action === 'reopen') {
     const { symbol, quantity, entryPrice, entryDate, targetPrice, stopPrice, note } = item
     const body = { symbol, quantity, entryPrice, entryDate, targetPrice, stopPrice, note, exitPrice: null, exitDate: null }
-    send(() => $fetch<TradesView>(`/api/trades/positions/${item.id}`, { method: 'PUT', body }), `${symbol} could not be reopened.`)
-  } else if (window.confirm(`Delete the ${item.symbol} trade? This cannot be undone.`)) {
-    send(() => $fetch<TradesView>(`/api/trades/positions/${item.id}`, { method: 'DELETE' }), `${item.symbol} could not be deleted.`)
+    send(() => $fetch<TradesView>(`/api/trades/positions/${item.id}`, { method: 'PUT', body }), `Posla ${symbol} ni bilo mogoče znova odpreti.`)
+  } else if (window.confirm(`Izbrišem posel ${item.symbol}? Tega ni mogoče razveljaviti.`)) {
+    send(() => $fetch<TradesView>(`/api/trades/positions/${item.id}`, { method: 'DELETE' }), `Posla ${item.symbol} ni bilo mogoče izbrisati.`)
   }
 }
 
@@ -120,21 +121,20 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Trading desk"
-      title="Active trades"
-      subtitle="Stocks exchanged for others and single positions, priced live, with the record of how each one ended."
+      eyebrow="Trgovanje"
+      title="Aktivni posli"
+      subtitle="Zamenjave delnic in posamezne pozicije s sprotnimi cenami ter zgodovino, kako se je katera končala."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Active</p>
+          <p class="eyebrow">Aktivno</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">{{ activeExchanges.length + openTrades.length }}</p>
           <p class="mt-2 text-sm text-muted">
-            {{ activeExchanges.length }} {{ activeExchanges.length === 1 ? 'exchange' : 'exchanges' }} ·
-            {{ openTrades.length }} {{ openTrades.length === 1 ? 'trade' : 'trades' }}
+            {{ activeExchanges.length }} {{ plural(activeExchanges.length, 'zamenjava', 'zamenjavi', 'zamenjave', 'zamenjav') }} · {{ openTrades.length }} {{ plural(openTrades.length, 'posel', 'posla', 'posli', 'poslov') }}
           </p>
           <p v-if="view" class="mt-1 text-xs text-muted">
-            <template v-if="view.marketOpen"><span class="font-semibold text-emerald-700">Live</span> · {{ updated }}</template>
-            <template v-else>Markets closed · prices as of {{ updated }}</template>
+            <template v-if="view.marketOpen"><span class="font-semibold text-emerald-700">V živo</span> · {{ updated }}</template>
+            <template v-else>Borza je zaprta · cene ob {{ updated }}</template>
           </p>
         </PanelCard>
       </template>
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
         @trade="onTrade"
       />
     </template>
-    <p v-else class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">Active trades could not be loaded.</p>
+    <p v-else class="rounded-soft bg-surface-low px-4 py-8 text-center text-sm text-muted">Aktivnih poslov ni bilo mogoče naložiti.</p>
 
     <TradesExchangeDialog
       v-if="dialog?.kind === 'exchange'"

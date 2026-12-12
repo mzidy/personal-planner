@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const investmentKindSchema = z.enum(['etf', 'stock', 'option'])
 export const optionTypeSchema = z.enum(['call', 'put'])
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date.')
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum zapiši kot LLLL-MM-DD.')
 
 export const investmentPositionSchema = z
   .object({
@@ -22,7 +22,7 @@ export const investmentPositionSchema = z
     contractSize: z.number().gt(0).max(10_000).nullable().optional()
   })
   .refine(value => value.kind !== 'option' || Boolean(value.optionType), {
-    message: 'Options need a call/put type.',
+    message: 'Pri opciji izberi nakupno (call) ali prodajno (put).',
     path: ['optionType']
   })
 

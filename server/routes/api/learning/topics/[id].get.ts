@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
 
   const topic = await repository.findTopic(user.id, topicId)
   if (!topic) {
-    throw createError({ statusCode: 404, statusMessage: 'Topic not found.' })
+    throw createError({ statusCode: 404, message: 'Teme ni mogoče najti.' })
   }
 
   const messages = await repository.listMessages(user.id, topicId)

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { VolatilitySeries } from '~~/shared/types/markets'
+import { decimal } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   series: VolatilitySeries
@@ -14,10 +15,10 @@ const props = defineProps<{
 const CHART = { width: 320, height: 64, pad: 4 }
 
 const BAND_COPY: Record<VolatilitySeries['band'], { label: string; note: string; tone: string }> = {
-  calm: { label: 'Calm', note: 'below 15', tone: 'bg-emerald-100 text-emerald-800' },
-  normal: { label: 'Normal', note: '15 to 20', tone: 'bg-surface text-muted' },
-  elevated: { label: 'Elevated', note: '20 to 30', tone: 'bg-amber-100 text-amber-900' },
-  high: { label: 'High', note: 'above 30', tone: 'bg-rose-100 text-rose-800' }
+  calm: { label: 'Mirno', note: 'pod 15', tone: 'bg-emerald-100 text-emerald-800' },
+  normal: { label: 'Običajno', note: '15 do 20', tone: 'bg-surface text-muted' },
+  elevated: { label: 'Povišano', note: '20 do 30', tone: 'bg-amber-100 text-amber-900' },
+  high: { label: 'Visoko', note: 'nad 30', tone: 'bg-rose-100 text-rose-800' }
 }
 
 const band = computed(() => BAND_COPY[props.series.band])
@@ -80,7 +81,7 @@ const active = computed(() => {
 })
 
 function formatDate(weekKey: string) {
-  return new Date(`${weekKey}T12:00:00`).toLocaleDateString('en-US', {
+  return new Date(`${weekKey}T12:00:00`).toLocaleDateString('sl-SI', {
     month: 'short',
     day: 'numeric',
     year: 'numeric'
@@ -88,14 +89,14 @@ function formatDate(weekKey: string) {
 }
 
 function format(value: number | null) {
-  return value === null ? '—' : value.toFixed(2)
+  return value === null ? '—' : decimal(value, 2)
 }
 
 function signedPercent(value: number | null) {
   if (value === null) {
     return '—'
   }
-  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`
+  return `${value > 0 ? '+' : ''}${decimal(value, 1)} %`
 }
 
 /** A rising VIX is not good news, so the usual green-for-up would mislead. */
@@ -112,7 +113,7 @@ const changeTone = computed(() => {
   <div class="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-soft bg-surface-low px-5 py-4">
     <div>
       <div class="flex items-center gap-2">
-        <p class="eyebrow">Volatility · VIX</p>
+        <p class="eyebrow">Nihajnost · VIX</p>
         <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="band.tone">
           {{ band.label }}
         </span>
@@ -120,7 +121,7 @@ const changeTone = computed(() => {
       <p class="mt-2 font-display text-3xl font-bold tracking-[-0.05em]">{{ format(series.latest) }}</p>
       <p class="mt-1 text-xs text-muted">
         <span :class="changeTone">{{ signedPercent(series.changePercent) }}</span>
-        over 12 weeks · {{ band.note }}
+        v 12 tednih · {{ band.note }}
       </p>
     </div>
 
@@ -131,7 +132,7 @@ const changeTone = computed(() => {
           :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
           class="w-full overflow-visible"
           role="img"
-          aria-label="VIX over the last 12 weeks"
+          aria-label="VIX v zadnjih 12 tednih"
         >
           <line
             v-if="active"
@@ -198,8 +199,8 @@ const changeTone = computed(() => {
       </div>
 
       <div class="mt-1 flex justify-between text-xs text-muted">
-        <span>low {{ format(series.low) }}</span>
-        <span>high {{ format(series.high) }}</span>
+        <span>najnižje {{ format(series.low) }}</span>
+        <span>najvišje {{ format(series.high) }}</span>
       </div>
     </div>
   </div>

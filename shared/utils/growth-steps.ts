@@ -14,13 +14,13 @@ export interface GrowthStep {
 export const GROWTH_STEPS: GrowthStep[] = [
   {
     key: 'why-alive',
-    question: 'Why am I alive?',
-    hint: 'Not how you got here — what you are here for.'
+    question: 'Zakaj živim?',
+    hint: 'Ne, kako je prišlo do tega, ampak čemu živiš.'
   },
   {
     key: 'give-life',
-    question: 'For what would I be willing to give my life?',
-    hint: 'The answer tends to name what you actually value most.'
+    question: 'Za kaj bi dal/-a življenje?',
+    hint: 'Odgovor običajno pove, kaj ti v resnici največ pomeni.'
   }
 ]
 

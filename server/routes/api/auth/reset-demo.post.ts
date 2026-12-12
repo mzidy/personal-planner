@@ -12,12 +12,12 @@ export default defineEventHandler(async event => {
   const config = useRuntimeConfig()
 
   if (config.databaseUrl) {
-    throw createError({ statusCode: 404, statusMessage: 'Not found.' })
+    throw createError({ statusCode: 404, message: 'Ni mogoče najti.' })
   }
 
   const { demoMode } = await usePlannerRepository().getBootstrap()
   if (!demoMode) {
-    throw createError({ statusCode: 403, statusMessage: 'Only a workspace that still holds just the demo account can be reset.' })
+    throw createError({ statusCode: 403, message: 'Ponastaviti je mogoče samo prostor, v katerem je le predstavitveni račun.' })
   }
 
   await clearUserSession(event)

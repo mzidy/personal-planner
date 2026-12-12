@@ -13,7 +13,7 @@ import { useStatsRepository } from '~~/server/utils/stats-repository'
 function parse<T>(schema: ZodType<T>, body: unknown): T {
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'That command is not valid.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'Ta ukaz ni veljaven.' })
   }
   return parsed.data
 }
@@ -62,6 +62,6 @@ export async function runVoiceAction(userId: string, action: VoiceAction, source
       return
     }
     default:
-      throw createError({ statusCode: 400, statusMessage: `Voice commands cannot reach ${action.endpoint}.` })
+      throw createError({ statusCode: 400, message: `Glasovni ukazi ne morejo do ${action.endpoint}.` })
   }
 }

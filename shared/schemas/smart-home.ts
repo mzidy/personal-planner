@@ -5,7 +5,7 @@ export const roborockCodeRequestSchema = z.object({
 })
 
 export const roborockLoginSchema = z.object({
-  code: z.string().trim().regex(/^\d{4,8}$/, 'The code from the email is 4 to 8 digits.')
+  code: z.string().trim().regex(/^\d{4,8}$/, 'Koda iz e-pošte ima 4 do 8 števk.')
 })
 
 export const vacuumCommandSchema = z.object({

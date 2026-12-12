@@ -35,7 +35,7 @@ describe('themeForProfile', () => {
 describe('greeting', () => {
   it('uses the first name and the part of the day', () => {
     expect(firstName('Nika Novak')).toBe('Nika')
-    expect(firstName('  ')).toBe('there')
+    expect(firstName('  ')).toBe('ti')
     expect([partOfDay(6), partOfDay(12), partOfDay(17), partOfDay(18)]).toEqual(['morning', 'afternoon', 'afternoon', 'evening'])
   })
 })
@@ -74,13 +74,13 @@ describe('study streak', () => {
 
 describe('dueTag', () => {
   it('labels homework by how soon it is due', () => {
-    expect(dueTag(null, TODAY)).toEqual({ label: 'WHENEVER', tone: 'calm' })
-    expect(dueTag('2026-10-22', TODAY)).toEqual({ label: 'LATE', tone: 'urgent' })
-    expect(dueTag('2026-10-23T09:00:00.000Z', TODAY)).toEqual({ label: 'TODAY', tone: 'urgent' })
-    expect(dueTag('2026-10-26', TODAY)).toEqual({ label: 'DUE MON', tone: 'urgent' })
-    expect(dueTag('2026-10-29', TODAY)).toEqual({ label: 'THIS WEEK', tone: 'week' })
-    expect(dueTag('2026-11-10', TODAY)).toEqual({ label: 'SOON', tone: 'calm' })
-    expect(dueTag('2026-12-24', TODAY)).toEqual({ label: 'WHENEVER', tone: 'calm' })
+    expect(dueTag(null, TODAY)).toEqual({ label: 'KADARKOLI', tone: 'calm' })
+    expect(dueTag('2026-10-22', TODAY)).toEqual({ label: 'ZAMUJA', tone: 'urgent' })
+    expect(dueTag('2026-10-23T09:00:00.000Z', TODAY)).toEqual({ label: 'DANES', tone: 'urgent' })
+    expect(dueTag('2026-10-26', TODAY)).toEqual({ label: 'DO PON', tone: 'urgent' })
+    expect(dueTag('2026-10-29', TODAY)).toEqual({ label: 'TA TEDEN', tone: 'week' })
+    expect(dueTag('2026-11-10', TODAY)).toEqual({ label: 'KMALU', tone: 'calm' })
+    expect(dueTag('2026-12-24', TODAY)).toEqual({ label: 'KADARKOLI', tone: 'calm' })
   })
 
   it('sorts undated homework last', () => {
@@ -96,11 +96,11 @@ describe('savingsProgress', () => {
     expect(savingsProgress({ targetAmount: 50, savedAmount: 10, weeklyAllowance: null }).weeksLeft).toBeNull()
   })
   it('words the line under the bar', () => {
-    expect(euros(42)).toBe('€42')
-    expect(euros(12.5)).toBe('€12.50')
-    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 42, weeklyAllowance: 13 }))).toBe('€78 to go · about 6 more weeks of allowance')
-    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 110, weeklyAllowance: 10 }))).toBe('€10 to go · about 1 more week of allowance')
-    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 20, weeklyAllowance: null }))).toBe('€100 to go')
-    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 120, weeklyAllowance: 5 }))).toBe('Goal reached — time to spend it')
+    expect(euros(42)).toBe('42\u00a0€')
+    expect(euros(12.5)).toBe('12,50\u00a0€')
+    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 42, weeklyAllowance: 13 }))).toBe('še 78\u00a0€ · še približno 6 tednov žepnine')
+    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 110, weeklyAllowance: 10 }))).toBe('še 10\u00a0€ · še približno 1 teden žepnine')
+    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 20, weeklyAllowance: null }))).toBe('še 100\u00a0€')
+    expect(savingsNote(savingsProgress({ targetAmount: 120, savedAmount: 120, weeklyAllowance: 5 }))).toBe('Cilj dosežen – čas je za nakup')
   })
 })

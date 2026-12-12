@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
   const record = await useHabitRepository().updatePlan(user.id, planId, patch)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Habit plan not found.' })
+    throw createError({ statusCode: 404, message: 'Navade ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'update', 'habit-plan', record.id, {

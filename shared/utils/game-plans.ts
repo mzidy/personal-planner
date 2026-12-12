@@ -35,9 +35,9 @@ export interface GamePlan {
 export const GAME_PLANS: GamePlan[] = [
   {
     slug: 'delete-old-behaviour',
-    title: 'Replace an old behaviour',
-    promise: 'Change one automatic reaction by giving yourself small, repeated proof that you act differently now.',
-    duration: '5 minutes a day, about 10 weeks',
+    title: 'Zamenjaj staro vedenje',
+    promise: 'Spremeni eno samodejno reakcijo tako, da si daješ majhne, ponavljajoče se dokaze, da zdaj ravnaš drugače.',
+    duration: '5 minut na dan, približno 10 tednov',
     source: {
       author: 'charu',
       handle: '@charureadss',
@@ -45,103 +45,103 @@ export const GAME_PLANS: GamePlan[] = [
       title: 'How to delete an old behaviour'
     },
     ideas: [
-      { name: 'The brain predicts', gist: 'It expects you to react the way you usually do, and prepares that reaction in advance.' },
-      { name: 'Prediction error', gist: 'Doing something else than expected is what forces the expectation to update.' },
-      { name: 'Small contradictions', gist: 'A tiny different action is easier to accept than a whole new personality.' },
-      { name: 'Repeated evidence', gist: 'One exception proves nothing; many of them change how you see yourself.' }
+      { name: 'Možgani napovedujejo', gist: 'Pričakujejo, da se boš odzval/-a kot običajno, in to reakcijo pripravijo vnaprej.' },
+      { name: 'Napaka v napovedi', gist: 'Pričakovanje se posodobi šele, ko narediš nekaj drugega od pričakovanega.' },
+      { name: 'Majhna nasprotja', gist: 'Drobno drugačno dejanje je lažje sprejeti kot povsem novo osebnost.' },
+      { name: 'Ponavljajoči se dokazi', gist: 'Ena izjema ne dokaže ničesar, veliko izjem pa spremeni, kako vidiš sebe.' }
     ],
     realityCheck:
-      'Learning from prediction errors is well supported; "deleting" a behaviour is not. The old habit stays and gets outcompeted. In the best-known habit study the median was 66 days, with a range of 18 to 254, so judge this in months.',
+      'Učenje iz napak v napovedi je dobro podprto, »brisanje« vedenja pa ne. Stara navada ostane, nova jo preglasi. V najbolj znani raziskavi o navadah je bila mediana 66 dni, razpon pa od 18 do 254, zato napredek meri v mesecih.',
     steps: [
       {
         key: 'pick',
-        title: 'Pick one behaviour and catch its trigger',
-        when: 'Today · 10 min',
+        title: 'Izberi eno vedenje in ujemi sprožilec',
+        when: 'Danes · 10 min',
         actions: [
-          'Choose one behaviour only, the one that costs you most right now.',
-          'Describe it as a camera would see it: "I open my phone within a minute of sitting down", not "I am lazy".',
-          'Note what comes just before: the place, the time, the feeling, the person.'
+          'Izberi samo eno vedenje, tisto, ki te trenutno največ stane.',
+          'Opiši ga, kot bi ga videla kamera: »Telefon odprem v minuti, ko se usedem«, ne »Len/-a sem«.',
+          'Zapiši, kaj je tik pred tem: kraj, ura, občutek, oseba.'
         ],
-        doneWhen: 'You can finish the sentence "When ___ happens, I automatically ___".',
-        write: 'When ___ happens, I automatically ___.'
+        doneWhen: 'Znaš dokončati stavek »Ko se zgodi ___, samodejno ___«.',
+        write: 'Ko se zgodi ___, samodejno ___.'
       },
       {
         key: 'baseline',
-        title: 'Count it for three days without changing it',
-        when: 'Days 1–3 · seconds each time',
+        title: 'Tri dni ga štej, ne da bi ga spreminjal/-a',
+        when: '1.–3. dan · vsakič nekaj sekund',
         actions: [
-          'Put a mark in a note every time it happens.',
-          'Write the time next to the mark. Two or three clusters will show up.'
+          'Vsakič, ko se zgodi, naredi črtico v zapisek.',
+          'Ob črtici zapiši uro. Pokazali se bosta dve ali tri skupine.'
         ],
-        doneWhen: 'You have a number per day to compare with later.',
-        write: 'How many times a day, and when mostly?'
+        doneWhen: 'Za vsak dan imaš število, s katerim lahko pozneje primerjaš.',
+        write: 'Kolikokrat na dan in kdaj največkrat?'
       },
       {
         key: 'contradiction',
-        title: 'Design a two-minute contradiction',
-        when: 'Day 4 · 10 min',
+        title: 'Oblikuj dvominutno nasprotje',
+        when: '4. dan · 10 min',
         actions: [
-          'Choose an action that the old you would not do, small enough for your worst day.',
-          'Quiet in meetings: say one sentence. Skipping training: five minutes. Reaching for the phone: one full breath, then three lines of the real task.',
-          'Write it as an if-then plan tied to the trigger from step one.'
+          'Izberi dejanje, ki ga stari jaz ne bi naredil, dovolj majhno tudi za tvoj najslabši dan.',
+          'Na sestankih molčiš: povej en stavek. Izpuščaš vadbo: pet minut. Segaš po telefonu: en globok vdih, nato tri vrstice prave naloge.',
+          'Zapiši ga kot načrt »če – potem«, vezan na sprožilec iz prvega koraka.'
         ],
-        doneWhen: 'The plan reads "When ___, I will ___", and the action takes under two minutes.',
-        write: 'When ___, I will ___ instead.'
+        doneWhen: 'Načrt se glasi »Ko ___, bom ___« in dejanje traja manj kot dve minuti.',
+        write: 'Ko ___, bom namesto tega ___.'
       },
       {
         key: 'environment',
-        title: 'Make the old way harder',
-        when: 'Day 4 · 15 min',
+        title: 'Oteži staro pot',
+        when: '4. dan · 15 min',
         actions: [
-          'Add friction to the old behaviour: another room, logged out, uninstalled, not in the house.',
-          'Remove friction from the new one: shoes by the door, document already open.',
-          'Change at least one physical thing today, so it does not rest on willpower.'
+          'Staremu vedenju dodaj ovire: druga soba, odjava, odstranjena aplikacija, ni v hiši.',
+          'Novemu ovire odstrani: copati pri vratih, dokument že odprt.',
+          'Danes spremeni vsaj eno fizično stvar, da ni vse odvisno od volje.'
         ],
-        doneWhen: 'The old behaviour takes at least 20 seconds longer to start.',
-        add: { kind: 'task', text: 'Rearrange one thing so the old habit is harder to start' }
+        doneWhen: 'Staro vedenje potrebuje vsaj 20 sekund več za začetek.',
+        add: { kind: 'task', text: 'Prestavi eno stvar, da se stara navada težje začne' }
       },
       {
         key: 'vote',
-        title: 'Cast one vote a day',
-        when: 'Daily from day 5 · 2 min',
+        title: 'Vsak dan oddaj en glas',
+        when: 'Vsak dan od 5. dne · 2 min',
         actions: [
-          'Do the small action when the trigger appears.',
-          'Straight after, say what it proves: "I am someone who speaks up."',
-          'Missed a day? Do it the next day. One miss hardly matters; two in a row start a new pattern.'
+          'Ko se pojavi sprožilec, naredi majhno dejanje.',
+          'Takoj zatem povej, kaj to dokazuje: »Sem oseba, ki pove svoje mnenje.«',
+          'Si izpustil/-a dan? Naredi naslednji dan. En izpuščen dan skoraj ne šteje, dva zapored pa začneta nov vzorec.'
         ],
-        doneWhen: 'It is in your daily routine and ticked on 12 of the first 14 days.',
-        add: { kind: 'routine', text: 'One vote for the new me: do my 2-minute contradiction' }
+        doneWhen: 'Je v tvoji dnevni rutini in odkljukano v 12 od prvih 14 dni.',
+        add: { kind: 'routine', text: 'En glas za novi jaz: moje dvominutno nasprotje' }
       },
       {
         key: 'grow',
-        title: 'Raise it only when it feels boring',
-        when: 'Every second Sunday · 10 min',
+        title: 'Povečaj šele, ko postane dolgočasno',
+        when: 'Vsako drugo nedeljo · 10 min',
         actions: [
-          'Count again for a day and compare with the baseline.',
-          'If the small version feels automatic, increase it by about a quarter. If not, keep it or shrink it.'
+          'En dan spet štej in primerjaj z izhodiščem.',
+          'Če je majhna različica samodejna, jo povečaj za približno četrtino. Če ni, jo ohrani ali zmanjšaj.'
         ],
-        doneWhen: 'You have reviewed it three times, with numbers.',
-        write: 'Baseline then, count now, and what I change next.'
+        doneWhen: 'Trikrat si pregledal/-a napredek, s številkami.',
+        write: 'Izhodišče, število zdaj in kaj spremenim naprej.'
       },
       {
         key: 'identity',
-        title: 'Check the evidence',
-        when: 'Week 10 · 15 min',
+        title: 'Preveri dokaze',
+        when: '10. teden · 15 min',
         actions: [
-          'List five situations in which you acted as the new version.',
-          'Ask one person who sees you often whether they noticed anything.',
-          'Decide: keep it as it is, or pick the next behaviour.'
+          'Naštej pet situacij, v katerih si ravnal/-a kot nova različica sebe.',
+          'Vprašaj nekoga, ki te pogosto vidi, ali je kaj opazil.',
+          'Odloči se: ohrani, kot je, ali izberi naslednje vedenje.'
         ],
-        doneWhen: 'You have five concrete examples, not a feeling.',
-        write: 'Five times I acted differently:'
+        doneWhen: 'Imaš pet konkretnih primerov, ne občutka.',
+        write: 'Petkrat sem ravnal/-a drugače:'
       }
     ]
   },
   {
     slug: 'high-performance-day',
-    title: 'Run a high-performance day',
-    promise: 'Arrange the day around how focus works: one hard thing, few interruptions, real breaks and visible progress.',
-    duration: '2 weeks to set up, then your default day',
+    title: 'Izpelji dan visoke učinkovitosti',
+    promise: 'Dan uredi po tem, kako deluje pozornost: ena težka stvar, malo prekinitev, pravi odmori in viden napredek.',
+    duration: '2 tedna priprave, nato tvoj običajni dan',
     source: {
       author: 'The Preserver',
       handle: '@ThePreserverofU',
@@ -149,104 +149,104 @@ export const GAME_PLANS: GamePlan[] = [
       title: '5 theories high performers secretly follow'
     },
     ideas: [
-      { name: 'Flow', gist: 'Full absorption comes when the challenge sits just above your current skill.' },
-      { name: 'Ultradian rhythms', gist: 'Focus rises and falls; work in blocks and rest between them.' },
-      { name: 'Yerkes–Dodson', gist: 'Too little pressure bores you, too much overwhelms you.' },
-      { name: 'Progress principle', gist: 'Moving forward on meaningful work, even slightly, is a strong motivator.' },
-      { name: 'Cognitive load', gist: 'You hold only about four things in mind, and every switch costs you.' }
+      { name: 'Zanos (flow)', gist: 'Popolna zatopljenost pride, ko je izziv malo nad tvojim trenutnim znanjem.' },
+      { name: 'Ultradiani ritmi', gist: 'Pozornost niha, zato delaj v blokih in med njimi počivaj.' },
+      { name: 'Yerkes–Dodson', gist: 'Premalo pritiska te dolgočasi, preveč te preplavi.' },
+      { name: 'Načelo napredka', gist: 'Že majhen premik pri smiselnem delu je močna motivacija.' },
+      { name: 'Kognitivna obremenitev', gist: 'V mislih držiš le približno štiri stvari, vsak preklop pa te nekaj stane.' }
     ],
     realityCheck:
-      'The direction is sound, the numbers less so. "500% more productive in flow" comes from executives rating themselves, not from an experiment. A fixed 90-minute cycle is a hypothesis, and Yerkes and Dodson tested mice in 1908. Use 90 minutes as a starting point and adjust it to your own log.',
+      'Smer je prava, številke manj. »500 % večja produktivnost v zanosu« izvira iz samoocen vodilnih, ne iz poskusa. Stalni 90-minutni cikel je domneva, Yerkes in Dodson pa sta leta 1908 preizkušala miši. 90 minut vzemi za izhodišče in ga prilagodi svojemu dnevniku.',
     steps: [
       {
         key: 'energy',
-        title: 'Find your peak hours',
-        when: '5 workdays · 1 min every two hours',
+        title: 'Poišči svoje najboljše ure',
+        when: '5 delovnih dni · 1 min na dve uri',
         actions: [
-          'Rate your focus from 1 to 5 at 8, 10, 12, 14, 16 and 18 h.',
-          'Circle the two-hour window with the best average. For many people it is in the morning, but trust your log.'
+          'Ob 8., 10., 12., 14., 16. in 18. uri oceni svojo zbranost od 1 do 5.',
+          'Obkroži dveurno okno z najboljšim povprečjem. Pri mnogih je to dopoldne, a zaupaj svojim zapisom.'
         ],
-        doneWhen: 'You can name your best two hours.',
-        write: 'My best two hours are:'
+        doneWhen: 'Znaš povedati, kateri sta tvoji najboljši dve uri.',
+        write: 'Moji najboljši dve uri sta:'
       },
       {
         key: 'block',
-        title: 'Protect one deep block',
-        when: 'From next Monday · 60–90 min',
+        title: 'Zaščiti en poglobljen blok',
+        when: 'Od naslednjega ponedeljka · 60–90 min',
         actions: [
-          'Book the peak window in your calendar as busy, five days in a row.',
-          'Phone in another room, notifications off, one window open.',
-          'Tell the people who usually interrupt you when you will be available again.'
+          'Najboljše okno v koledarju označi kot zasedeno, pet dni zapored.',
+          'Telefon v drugi sobi, obvestila izklopljena, odprto eno okno.',
+          'Ljudem, ki te običajno prekinjajo, povej, kdaj boš spet na voljo.'
         ],
-        doneWhen: 'Four of five blocks happened without a message being opened.',
-        add: { kind: 'routine', text: 'One deep-work block in my peak hours, phone in another room' }
+        doneWhen: 'Štirje od petih blokov so minili brez odprtega sporočila.',
+        add: { kind: 'routine', text: 'En blok poglobljenega dela v mojih najboljših urah, telefon v drugi sobi' }
       },
       {
         key: 'one-thing',
-        title: 'Choose the one task the evening before',
-        when: 'Every evening · 5 min',
+        title: 'Eno nalogo izberi že zvečer',
+        when: 'Vsak večer · 5 min',
         actions: [
-          'Write one result for the block, with a verb and a finish line: "Send the draft", not "work on the draft".',
-          'Write the first physical action next to it.',
-          'Empty everything else out of your head into Tasks.'
+          'Zapiši en rezultat bloka z glagolom in ciljno črto: »Pošlji osnutek«, ne »delaj na osnutku«.',
+          'Zraven zapiši prvo fizično dejanje.',
+          'Vse ostalo iz glave prestavi med Naloge.'
         ],
-        doneWhen: 'You start the block without having to decide anything.',
-        add: { kind: 'routine', text: 'Evening: write tomorrow’s one result and its first action' }
+        doneWhen: 'Blok začneš, ne da bi se moral/-a o čemerkoli odločati.',
+        add: { kind: 'routine', text: 'Zvečer: zapiši en rezultat za jutri in prvo dejanje' }
       },
       {
         key: 'challenge',
-        title: 'Tune the difficulty',
-        when: 'Start of each block · 1 min',
+        title: 'Prilagodi težavnost',
+        when: 'Začetek vsakega bloka · 1 min',
         actions: [
-          'Bored? Add a shorter deadline, a higher standard or a harder version.',
-          'Anxious? Cut the task to a 20-minute piece, or find an example to follow first.',
-          'Aim for "I can probably do this if I concentrate".'
+          'Ti je dolgčas? Dodaj krajši rok, višje merilo ali težjo različico.',
+          'Čutiš tesnobo? Nalogo skrči na 20-minutni kos ali najprej poišči zgled.',
+          'Ciljaj na »To mi verjetno uspe, če se zberem«.'
         ],
-        doneWhen: 'You have adjusted a task up once and down once.',
-        write: 'What made a task too easy or too hard, and what helped?'
+        doneWhen: 'Enkrat si nalogo otežil/-a in enkrat olajšal/-a.',
+        write: 'Zaradi česa je bila naloga prelahka ali pretežka in kaj je pomagalo?'
       },
       {
         key: 'breaks',
-        title: 'Take a real break',
-        when: 'After each block · 10–15 min',
+        title: 'Vzemi si pravi odmor',
+        when: 'Po vsakem bloku · 10–15 min',
         actions: [
-          'Stand up, walk, drink water, look into the distance.',
-          'No feeds and no inbox: that is more input, not rest.'
+          'Vstani, sprehodi se, popij vodo, poglej v daljavo.',
+          'Brez družbenih omrežij in pošte: to so novi vnosi, ne počitek.'
         ],
-        doneWhen: 'You come back without the phone having been part of the break.',
-        add: { kind: 'routine', text: '10-minute walk without the phone after deep work' }
+        doneWhen: 'Vrneš se, ne da bi bil telefon del odmora.',
+        add: { kind: 'routine', text: '10-minutni sprehod brez telefona po poglobljenem delu' }
       },
       {
         key: 'batch',
-        title: 'Batch the small stuff',
-        when: 'Twice a day · 30 min each',
+        title: 'Drobnarije opravi skupaj',
+        when: 'Dvakrat na dan · po 30 min',
         actions: [
-          'Fix two times for email and messages, for example 11:30 and 16:00.',
-          'When something interrupts you, write down where you stopped before you switch.',
-          'Keep at most three open tasks on your list for the day.'
+          'Določi dva termina za pošto in sporočila, na primer 11.30 in 16.00.',
+          'Ko te kaj prekine, pred preklopom zapiši, kje si ostal/-a.',
+          'Na dnevnem seznamu imej največ tri odprte naloge.'
         ],
-        doneWhen: 'One whole week with two inbox sessions a day.',
-        add: { kind: 'task', text: 'Set two fixed times a day for email and messages' }
+        doneWhen: 'Cel teden z dvema terminoma za pošto na dan.',
+        add: { kind: 'task', text: 'Določi dva stalna termina na dan za pošto in sporočila' }
       },
       {
         key: 'wins',
-        title: 'Record one win a day',
-        when: 'End of the day · 2 min',
+        title: 'Vsak dan zapiši en uspeh',
+        when: 'Konec dneva · 2 min',
         actions: [
-          'Write one thing that moved forward and one thing that blocked you.',
-          'On Friday, read all five and remove the blocker that came up most.'
+          'Zapiši eno stvar, ki se je premaknila naprej, in eno, ki te je ovirala.',
+          'V petek preberi vseh pet zapisov in odstrani najpogostejšo oviro.'
         ],
-        doneWhen: 'Ten entries and one removed blocker.',
-        write: 'The blocker that keeps coming back:',
-        add: { kind: 'routine', text: 'Write down one small win and one blocker' }
+        doneWhen: 'Deset zapisov in ena odstranjena ovira.',
+        write: 'Ovira, ki se vedno vrača:',
+        add: { kind: 'routine', text: 'Zapiši en majhen uspeh in eno oviro' }
       }
     ]
   },
   {
     slug: 'dont-lose-everything',
-    title: 'Stay in the game',
-    promise: 'Find the few things that could wipe you out, and make sure no single one of them can.',
-    duration: 'One weekend, then 30 minutes every quarter',
+    title: 'Ostani v igri',
+    promise: 'Poišči tistih nekaj stvari, ki bi te lahko uničile, in poskrbi, da tega ne zmore nobena posamezna.',
+    duration: 'En konec tedna, nato 30 minut na četrtletje',
     source: {
       author: 'Vineer',
       handle: '@vineerpasam',
@@ -254,108 +254,108 @@ export const GAME_PLANS: GamePlan[] = [
       title: 'The ideas that stop you from losing everything'
     },
     ideas: [
-      { name: 'Turkey problem', gist: 'A long calm streak is not proof of safety.' },
-      { name: 'Volatility drag', gist: 'A 50% loss needs a 100% gain to get back to even.' },
-      { name: 'Fat tails', gist: 'In money and reach, one event can outweigh all the others.' },
-      { name: 'Kelly rule', gist: 'Even with the odds on your side, betting too much ruins you.' },
-      { name: 'Ergodicity', gist: 'The average over everyone is not what happens to one person over time.' },
-      { name: 'Lindy effect', gist: 'Ideas that have lasted long are likely to last longer.' }
+      { name: 'Problem purana', gist: 'Dolgo mirno obdobje ni dokaz varnosti.' },
+      { name: 'Cena nihajnosti', gist: 'Po 50-odstotni izgubi potrebuješ 100-odstotni dobiček, da si spet na ničli.' },
+      { name: 'Debeli repi', gist: 'Pri denarju in dosegu lahko en dogodek odtehta vse ostale.' },
+      { name: 'Kellyjevo pravilo', gist: 'Tudi ko so možnosti na tvoji strani, te prevelika stava uniči.' },
+      { name: 'Ergodičnost', gist: 'Povprečje vseh ni to, kar se skozi čas zgodi enemu človeku.' },
+      { name: 'Lindyjev učinek', gist: 'Ideje, ki trajajo že dolgo, bodo verjetno trajale še naprej.' }
     ],
     realityCheck:
-      'The maths here holds up: a coin flip of +50% or −40% really does shrink most players’ money over time. Kelly, however, needs odds you rarely know in real life, so treat it as "bet smaller than feels right", not as a formula. Lindy is a rule of thumb. This is general education, not advice on your investments.',
+      'Matematika tu drži: met kovanca za +50 % ali −40 % večini igralcev s časom res zmanjša denar. Kelly pa zahteva verjetnosti, ki jih v resničnem življenju redko poznaš, zato ga beri kot »stavi manj, kot se zdi prav«, ne kot formulo. Lindy je pravilo čez palec. To je splošno izobraževanje, ne nasvet o tvojih naložbah.',
     steps: [
       {
         key: 'single-points',
-        title: 'List your single points of failure',
-        when: 'Saturday · 30 min',
+        title: 'Naštej svoje edine točke odpovedi',
+        when: 'Sobota · 30 min',
         actions: [
-          'Go through income, savings, health, home, data and key people.',
-          'For each, ask: "What do I rely on that could stop tomorrow?" One employer, one client, one account, one laptop, one password.',
-          'Mark what has been calm for so long that you stopped looking at it.'
+          'Preglej prihodke, prihranke, zdravje, dom, podatke in ključne ljudi.',
+          'Pri vsakem vprašaj: »Na kaj se zanašam, kar bi se jutri lahko ustavilo?« En delodajalec, ena stranka, en račun, en računalnik, eno geslo.',
+          'Označi, kar je mirno že tako dolgo, da tega ne preverjaš več.'
         ],
-        doneWhen: 'At least five items, each with how bad it would be from 1 to 5.',
-        write: 'If this stopped tomorrow, I would be in trouble:'
+        doneWhen: 'Vsaj pet postavk, vsaka z oceno od 1 do 5, kako hudo bi bilo.',
+        write: 'Če bi se to jutri ustavilo, bi imel/-a težave:'
       },
       {
         key: 'height-or-money',
-        title: 'Sort them: height or money?',
-        when: 'Saturday · 15 min',
+        title: 'Razvrsti jih: višina ali denar?',
+        when: 'Sobota · 15 min',
         actions: [
-          'Height: the worst case is a bit worse than usual. A normal buffer is enough.',
-          'Money: one event can be ten times worse than anything so far. Uninsured liability, debt, a lawsuit, serious illness.',
-          'Put the second group first, however unlikely it feels.'
+          'Višina: najslabši primer je malo slabši od običajnega. Dovolj je običajna rezerva.',
+          'Denar: en dogodek je lahko desetkrat hujši od vsega doslej. Nezavarovana odgovornost, dolg, tožba, huda bolezen.',
+          'Drugo skupino postavi na prvo mesto, ne glede na to, kako malo verjetna se zdi.'
         ],
-        doneWhen: 'Your two or three "money-like" risks are at the top.',
-        write: 'My two or three risks with no natural limit:'
+        doneWhen: 'Na vrhu sta dve ali tri tveganja »kot denar«.',
+        write: 'Moja dve ali tri tveganja brez naravne meje:'
       },
       {
         key: 'runway',
-        title: 'Work out your runway',
-        when: 'Saturday · 30 min',
+        title: 'Izračunaj, koliko časa zdržiš',
+        when: 'Sobota · 30 min',
         actions: [
-          'Add up one month of costs you cannot avoid. The Finance section has your expenses.',
-          'Divide the money you could reach within a week by that sum: the result is months of runway.',
-          'Pick the number of months that would let you sleep, and an automatic monthly transfer towards it.'
+          'Seštej stroške enega meseca, ki se jim ne moreš izogniti. Odhodke najdeš v razdelku Finance.',
+          'Denar, do katerega prideš v enem tednu, deli s to vsoto. Rezultat so meseci, ki jih zdržiš.',
+          'Izberi število mesecev, ob katerem bi mirno spal/-a, in samodejno mesečno nakazilo v to smer.'
         ],
-        doneWhen: 'You know both numbers: what you have and what you want.',
-        write: 'Runway now, target, and monthly transfer:',
-        add: { kind: 'task', text: 'Set up an automatic monthly transfer to my safety buffer' }
+        doneWhen: 'Poznaš obe številki: koliko imaš in koliko želiš.',
+        write: 'Meseci zdaj, cilj in mesečno nakazilo:',
+        add: { kind: 'task', text: 'Nastavi samodejno mesečno nakazilo v varnostno rezervo' }
       },
       {
         key: 'cap',
-        title: 'Set a ceiling for any one bet',
-        when: 'Sunday · 20 min',
+        title: 'Določi mejo za posamezno stavo',
+        when: 'Nedelja · 20 min',
         actions: [
-          'A bet is anything that can fail: a project, a client, a purchase, a position.',
-          'Before entering, write: "If this goes to zero, I lose ___, and recovering takes ___."',
-          'Decide your own ceiling in advance, while you are calm, and write it as a rule. Portfolio management has a place for rules.'
+          'Stava je vse, kar lahko spodleti: projekt, stranka, nakup, pozicija.',
+          'Pred vstopom zapiši: »Če gre to na nič, izgubim ___ in za okrevanje potrebujem ___.«',
+          'Svojo mejo določi vnaprej, ko si miren/-na, in jo zapiši kot pravilo. Prostor za pravila je v Upravljanju portfelja.'
         ],
-        doneWhen: 'You have one written rule that you will follow even when you feel certain.',
-        write: 'My rule: no single ___ may cost me more than ___.'
+        doneWhen: 'Imaš eno zapisano pravilo, ki ga boš upošteval/-a tudi, ko boš prepričan/-a.',
+        write: 'Moje pravilo: noben/-a posamezen/-na ___ me ne sme stati več kot ___.'
       },
       {
         key: 'close-one',
-        title: 'Close the worst gap this week',
-        when: 'This week · 1–2 h',
+        title: 'Ta teden zapri najhujšo luknjo',
+        when: 'Ta teden · 1–2 h',
         actions: [
-          'Take the top item from your list and make it survivable.',
-          'Examples: check what your insurance really covers, back up photos and documents in a second place, store recovery codes, talk to a second potential client.',
-          'Restore one file from the backup. An untested backup is the turkey’s kind of safety.'
+          'Vzemi prvo postavko s seznama in poskrbi, da jo lahko preživiš.',
+          'Primeri: preveri, kaj zavarovanje res krije, varnostno kopiraj slike in dokumente na drugo mesto, shrani obnovitvene kode, pogovori se z drugo možno stranko.',
+          'Iz varnostne kopije obnovi eno datoteko. Nepreverjena kopija je varnost, kot jo pozna puran.'
         ],
-        doneWhen: 'One item has moved from "ruins me" to "annoys me".',
-        add: { kind: 'task', text: 'Close my biggest single point of failure' }
+        doneWhen: 'Ena postavka se je premaknila z »me uniči« na »me jezi«.',
+        add: { kind: 'task', text: 'Zapri mojo največjo edino točko odpovedi' }
       },
       {
         key: 'typical',
-        title: 'Ask about the typical result',
-        when: 'Before every big decision · 10 min',
+        title: 'Vprašaj po tipičnem izidu',
+        when: 'Pred vsako veliko odločitvijo · 10 min',
         actions: [
-          'Whenever something "works on average", ask what happened to most people who tried it.',
-          'Look for those who stopped: failed startups, closed shops, abandoned diets.',
-          'Can you afford to repeat it if the first three attempts go badly? If not, make it smaller.'
+          'Kadar nekaj »v povprečju deluje«, vprašaj, kaj se je zgodilo večini, ki je poskusila.',
+          'Poišči tiste, ki so odnehali: propadla podjetja, zaprte trgovine, opuščene diete.',
+          'Si lahko privoščiš ponovitev, če prvi trije poskusi ne uspejo? Če ne, naj bo manjše.'
         ],
-        doneWhen: 'You have used the question on one real decision.',
-        write: 'The decision, and what happened to most people who tried it:'
+        doneWhen: 'Vprašanje si uporabil/-a pri eni resnični odločitvi.',
+        write: 'Odločitev in kaj se je zgodilo večini, ki je poskusila:'
       },
       {
         key: 'quarterly',
-        title: 'Run a pre-mortem every quarter',
-        when: 'Once a quarter · 30 min',
+        title: 'Vsako četrtletje si predstavljaj neuspeh',
+        when: 'Enkrat na četrtletje · 30 min',
         actions: [
-          'Imagine it is a year from now and things went badly. Write down why.',
-          'Compare with your list and update it.',
-          'When two pieces of advice disagree, start with the one that has worked for longer.'
+          'Predstavljaj si, da je leto pozneje in je šlo slabo. Zapiši, zakaj.',
+          'Primerjaj s svojim seznamom in ga posodobi.',
+          'Ko se dva nasveta razhajata, začni s tistim, ki deluje dlje.'
         ],
-        doneWhen: 'The next review is in your calendar.',
-        add: { kind: 'task', text: 'Quarterly pre-mortem: review my single points of failure' }
+        doneWhen: 'Naslednji pregled je v tvojem koledarju.',
+        add: { kind: 'task', text: 'Četrtletni pregled: moje edine točke odpovedi' }
       }
     ]
   },
   {
     slug: 'game-theory',
-    title: 'Use game theory in everyday life',
-    promise: 'Before you act, see who decides what, what each side gains, and how to make cooperation the easy choice.',
-    duration: '7 days, then 10 minutes per important decision',
+    title: 'Uporabi teorijo iger v vsakdanjem življenju',
+    promise: 'Preden ukrepaš, poglej, kdo o čem odloča, kaj vsaka stran pridobi in kako sodelovanje narediti za najlažjo izbiro.',
+    duration: '7 dni, nato 10 minut na pomembno odločitev',
     source: {
       author: 'mentalityof.men',
       handle: '@MentalityOfMenX',
@@ -363,119 +363,119 @@ export const GAME_PLANS: GamePlan[] = [
       title: 'How to use game theory to win at life'
     },
     ideas: [
-      { name: 'Map the game', gist: 'Players, actions, incentives, information, order, horizon, and the rules that limit you.' },
-      { name: 'Diagnose it', gist: 'The same frustration can be a dilemma, a coordination problem, bargaining or hidden information. Each needs a different fix.' },
-      { name: 'Long game', gist: 'Expecting to meet again makes reliability worth more than a quick win.' },
-      { name: 'Outside options', gist: 'Your position in a negotiation depends on what you can do if there is no deal.' },
-      { name: 'Four levers', gist: 'Change the payoffs, the information, the sequence or the horizon.' }
+      { name: 'Nariši igro', gist: 'Igralci, dejanja, spodbude, informacije, vrstni red, trajanje in pravila, ki te omejujejo.' },
+      { name: 'Določi vrsto', gist: 'Ista težava je lahko dilema, usklajevanje, pogajanje ali skrita informacija. Vsaka potrebuje drugo rešitev.' },
+      { name: 'Dolga igra', gist: 'Ko pričakuješ, da se spet srečata, je zanesljivost vredna več kot hitra zmaga.' },
+      { name: 'Druge možnosti', gist: 'Tvoj položaj v pogajanju je odvisen od tega, kaj lahko narediš, če dogovora ni.' },
+      { name: 'Štirje vzvodi', gist: 'Spremeni izplačila, informacije, zaporedje ali trajanje.' }
     ],
     realityCheck:
-      'A careful guide that states its own limits: the numbers are invented examples and the seven-day test is an exercise, not a proven method. People are not payoff tables. Use it to understand situations and make fair agreements, never to manipulate someone close to you.',
+      'Skrben vodnik, ki sam pove svoje omejitve: številke so izmišljeni primeri, sedemdnevni preizkus pa vaja, ne dokazana metoda. Ljudje niso tabele izplačil. Uporabi ga za razumevanje položaja in poštene dogovore, nikoli za manipulacijo bližnjih.',
     steps: [
       {
         key: 'map',
-        title: 'Day 1: map one real situation',
-        when: 'Day 1 · 15 min',
+        title: '1. dan: nariši en resničen položaj',
+        when: '1. dan · 15 min',
         actions: [
-          'Pick one situation with another person that is stuck: pay, chores, a late client, a shared project.',
-          'Write down who can change the outcome and what each of them can actually do.',
-          'Add what each side wants, what each knows or hides, who moves first, and whether you will meet again.'
+          'Izberi zadevo z drugo osebo, ki se je zataknila: plača, gospodinjska opravila, stranka, ki zamuja, skupni projekt.',
+          'Zapiši, kdo lahko spremeni izid in kaj vsak od njih dejansko lahko naredi.',
+          'Dodaj, kaj želi vsaka stran, kaj vsak ve ali skriva, kdo je prvi na potezi in ali se bosta še srečala.'
         ],
-        doneWhen: 'The map has no insults and no guesses written as facts.',
-        write: 'Players, options, what each wants, what is hidden, who moves first, will it repeat?'
+        doneWhen: 'Na risbi ni žalitev in ni domnev, zapisanih kot dejstva.',
+        write: 'Igralci, možnosti, kaj želi vsak, kaj je skrito, kdo je prvi, ali se bo ponovilo?'
       },
       {
         key: 'compare',
-        title: 'Day 2: look at it from their side',
-        when: 'Day 2 · 15 min',
+        title: '2. dan: poglej z njihove strani',
+        when: '2. dan · 15 min',
         actions: [
-          'Draw a 2×2 table: you cooperate or not, they cooperate or not. Rate each box from 1 to 5 for both.',
-          'For every move of yours, ask: "What would a reasonable person do next in their place?"',
-          'Circle the ratings you made up. Those are questions to ask them.'
+          'Nariši tabelo 2×2: ti sodeluješ ali ne, oni sodelujejo ali ne. Vsako polje oceni od 1 do 5 za obe strani.',
+          'Pri vsaki svoji potezi vprašaj: »Kaj bi na njihovem mestu naredil razumen človek?«',
+          'Obkroži ocene, ki so ugibanje. To so vprašanja zanje.'
         ],
-        doneWhen: 'You can explain why their behaviour makes sense to them.',
-        write: 'From their side it makes sense because:'
+        doneWhen: 'Znaš razložiti, zakaj je njihovo ravnanje zanje smiselno.',
+        write: 'Z njihove strani je smiselno, ker:'
       },
       {
         key: 'diagnose',
-        title: 'Day 3: name the type of game',
-        when: 'Day 3 · 10 min',
+        title: '3. dan: poimenuj vrsto igre',
+        when: '3. dan · 10 min',
         actions: [
-          'Both would gain from cooperating, yet cheating pays: change the long-term reward.',
-          'Both want the same, but nobody dares to start: make expectations visible.',
-          'You are dividing something: improve your alternatives and trade across topics.',
-          'One side knows more: ask for proof, not for promises.'
+          'Oba bi s sodelovanjem pridobila, a se goljufanje splača: spremeni dolgoročno nagrado.',
+          'Oba želita isto, a si nihče ne upa začeti: pričakovanja naj bodo vidna.',
+          'Nekaj si delita: izboljšaj svoje druge možnosti in menjaj med temami.',
+          'Ena stran ve več: prosi za dokaz, ne za obljubo.'
         ],
-        doneWhen: 'You have picked one type and know what would change your mind.',
-        write: 'It is mostly a ___ problem, because ___.'
+        doneWhen: 'Izbral/-a si eno vrsto in veš, kaj bi te prepričalo o nasprotnem.',
+        write: 'To je predvsem težava vrste ___, ker ___.'
       },
       {
         key: 'alternatives',
-        title: 'Day 4: build a real plan B',
-        when: 'Day 4 · 30 min, plus follow-up',
+        title: '4. dan: pripravi pravi načrt B',
+        when: '4. dan · 30 min in nadaljevanje',
         actions: [
-          'Write what you will really do if they say no, with its time and cost.',
-          'Set your walk-away point before you talk.',
-          'Improve plan B by one concrete action: one enquiry, one application, one quote. Never bluff about offers you do not have.'
+          'Zapiši, kaj boš res naredil/-a, če rečejo ne, s časom in stroškom.',
+          'Pred pogovorom določi točko, na kateri odideš.',
+          'Načrt B izboljšaj z enim konkretnim dejanjem: eno povpraševanje, ena prijava, ena ponudba. Nikoli ne blefiraj s ponudbami, ki jih nimaš.'
         ],
-        doneWhen: 'Plan B has a first action already done.',
-        write: 'If there is no deal, I will ___. I walk away at ___.',
-        add: { kind: 'task', text: 'Take one real step to improve my plan B' }
+        doneWhen: 'Pri načrtu B je prvo dejanje že opravljeno.',
+        write: 'Če dogovora ni, bom ___. Odidem pri ___.',
+        add: { kind: 'task', text: 'Naredi en pravi korak za boljši načrt B' }
       },
       {
         key: 'commit',
-        title: 'Day 5: replace a promise with a mechanism',
-        when: 'Day 5 · 20 min',
+        title: '5. dan: obljubo zamenjaj z mehanizmom',
+        when: '5. dan · 20 min',
         actions: [
-          'Find an agreement that rests on "trust me".',
-          'Add one thing that makes keeping it easy to see: a milestone, a deposit, a shared checklist, a date.',
-          'Agree on what happens if it slips. Keep it fair, and possible to undo.'
+          'Poišči dogovor, ki temelji na »zaupaj mi«.',
+          'Dodaj eno stvar, zaradi katere je lahko videti, ali velja: mejnik, polog, skupen seznam, datum.',
+          'Dogovorita se, kaj se zgodi ob zamudi. Naj bo pošteno in naj se da razveljaviti.'
         ],
-        doneWhen: 'Both sides can check whether it was kept, without arguing.',
-        write: 'The agreement, and how we will both see that it was kept:'
+        doneWhen: 'Obe strani lahko brez prepira preverita, ali dogovor velja.',
+        write: 'Dogovor in kako bova oba videla, da velja:'
       },
       {
         key: 'coordinate',
-        title: 'Day 6: remove one ambiguity',
-        when: 'Day 6 · 10 min',
+        title: '6. dan: odstrani eno nejasnost',
+        when: '6. dan · 10 min',
         actions: [
-          'Turn one "soon" into what, who, and by when: "Final draft from me by Thursday at 16:00."',
-          'Ask each person separately what they think was agreed. If the answers differ, write it down.'
+          'En »kmalu« spremeni v kaj, kdo in do kdaj: »Končni osnutek pošljem do četrtka ob 16.00.«',
+          'Vsakega posebej vprašaj, kaj misli, da je bilo dogovorjeno. Če se odgovori razlikujejo, dogovor zapiši.'
         ],
-        doneWhen: 'One message sent with a result, an owner and a time.',
-        add: { kind: 'task', text: 'Send one message that replaces "soon" with an owner and a time' }
+        doneWhen: 'Poslano eno sporočilo z rezultatom, odgovorno osebo in uro.',
+        add: { kind: 'task', text: 'Pošlji eno sporočilo, ki »kmalu« zamenja z odgovorno osebo in uro' }
       },
       {
         key: 'review',
-        title: 'Day 7: compare the prediction with reality',
-        when: 'Day 7 · 15 min',
+        title: '7. dan: napoved primerjaj z resničnostjo',
+        when: '7. dan · 15 min',
         actions: [
-          'Before the conversation, write: "If I do ___, I expect ___ within ___ days."',
-          'Afterwards, note what really happened and which assumption was wrong.',
-          'Change the map, not the story.'
+          'Pred pogovorom zapiši: »Če naredim ___, pričakujem ___ v ___ dneh.«',
+          'Potem zapiši, kaj se je res zgodilo in katera domneva je bila napačna.',
+          'Popravi risbo, ne zgodbe.'
         ],
-        doneWhen: 'One prediction has been checked.',
-        write: 'I predicted ___. What happened: ___. I was wrong about ___.'
+        doneWhen: 'Ena napoved je preverjena.',
+        write: 'Napoved: ___. Zgodilo se je: ___. Napačno je bilo: ___.'
       },
       {
         key: 'audit',
-        title: 'Keep the 10-minute audit',
-        when: 'Before each important decision · 10 min',
+        title: 'Ohrani 10-minutni pregled',
+        when: 'Pred vsako pomembno odločitvijo · 10 min',
         actions: [
-          'Minutes 1–2: the decision and the players. 3–4: incentives and unknowns. 5–6: best responses, and the next round.',
-          'Minutes 7–8: plan B and the worst realistic outcome. 9–10: one small move that brings new information.',
-          'Last check: would you be comfortable if the other person knew exactly what you are doing?'
+          '1.–2. minuta: odločitev in igralci. 3.–4.: spodbude in neznanke. 5.–6.: najboljši odzivi in naslednji krog.',
+          '7.–8. minuta: načrt B in najslabši realen izid. 9.–10.: ena majhna poteza, ki prinese novo informacijo.',
+          'Zadnje preverjanje: bi ti bilo prijetno, če bi druga oseba točno vedela, kaj počneš?'
         ],
-        doneWhen: 'You have used it on three decisions.',
-        write: 'Three decisions I ran through it:'
+        doneWhen: 'Uporabil/-a si ga pri treh odločitvah.',
+        write: 'Tri odločitve, ki so šle skozi pregled:'
       }
     ]
   },
   {
     slug: 'rewire-to-earn',
-    title: 'Train the skill that earns more',
-    promise: 'Use deliberate, uncomfortable practice to raise what you can earn, without falling for the millionaire promise.',
-    duration: '1 hour a day, 12 weeks',
+    title: 'Treniraj veščino, ki prinese več',
+    promise: 'Z namerno, neprijetno vajo povečaj, koliko lahko zaslužiš, ne da bi nasedel/-a obljubi o milijonih.',
+    duration: '1 ura na dan, 12 tednov',
     source: {
       author: 'TheHumanCode',
       handle: '@TheHumanCode_6',
@@ -483,103 +483,103 @@ export const GAME_PLANS: GamePlan[] = [
       title: 'Neuroplasticity will make you a millionaire'
     },
     ideas: [
-      { name: 'Repetition', gist: 'You get better at whatever you repeat, including checking your phone.' },
-      { name: 'Stretch zone', gist: 'You improve at the edge of your ability, where you still fail.' },
-      { name: 'Action first', gist: 'Do what the role requires; the confidence follows.' },
-      { name: 'First step', gist: '"What is the first step?" gets you further than "this is hard".' }
+      { name: 'Ponavljanje', gist: 'Izboljšaš se v vsem, kar ponavljaš, tudi v preverjanju telefona.' },
+      { name: 'Območje raztega', gist: 'Napreduješ na robu svojih sposobnosti, kjer ti še spodleti.' },
+      { name: 'Najprej dejanje', gist: 'Naredi, kar vloga zahteva, samozavest pride za tem.' },
+      { name: 'Prvi korak', gist: '»Kaj je prvi korak?« te pripelje dlje kot »to je težko«.' }
     ],
     realityCheck:
-      'This post oversells the most. Neuroplasticity is real, but it makes you better at a skill, not rich. The $1.65-an-hour story is one man’s account, "autopilot by week 4" has no good evidence, and dismissing saving is bad advice: what you keep matters as much as what you earn. Do this plan next to "Stay in the game", not instead of it.',
+      'Ta objava obljublja največ preveč. Nevroplastičnost je resnična, a te naredi boljšega v veščini, ne bogatega. Zgodba o 1,65 $ na uro je pričevanje enega človeka, za »avtopilot do 4. tedna« ni dobrih dokazov, odsvetovanje varčevanja pa je slab nasvet: kar obdržiš, šteje toliko kot to, kar zaslužiš. Ta načrt izvajaj ob načrtu »Ostani v igri«, ne namesto njega.',
     steps: [
       {
         key: 'skill',
-        title: 'Choose one skill someone pays for',
-        when: 'Day 1 · 45 min',
+        title: 'Izberi eno veščino, ki jo nekdo plača',
+        when: '1. dan · 45 min',
         actions: [
-          'List three skills that people in your field are paid more for. Check job ads, price lists or ask someone who hires.',
-          'Score each from 1 to 5 for demand, interest and how soon you could show a result.',
-          'Pick one for 12 weeks and say no to the other two.'
+          'Naštej tri veščine, za katere so ljudje na tvojem področju bolje plačani. Preveri oglase za delo, cenike ali vprašaj nekoga, ki zaposluje.',
+          'Vsako oceni od 1 do 5: povpraševanje, zanimanje in kako hitro bi lahko pokazal/-a rezultat.',
+          'Izberi eno za 12 tednov in drugima dvema reci ne.'
         ],
-        doneWhen: 'One skill, with three real examples of someone paying for it.',
-        write: 'The skill, and three examples of who pays for it:'
+        doneWhen: 'Ena veščina s tremi resničnimi primeri, da jo nekdo plača.',
+        write: 'Veščina in trije primeri, kdo zanjo plača:'
       },
       {
         key: 'old-story',
-        title: 'Rewrite the sentence that stops you',
-        when: 'Day 1 · 10 min',
+        title: 'Predelaj stavek, ki te ustavlja',
+        when: '1. dan · 10 min',
         actions: [
-          'Write down the excuse you use most: "I am too introverted", "I am too late".',
-          'Turn it into a question with a first step: "What is the smallest version I could do this week?"'
+          'Zapiši izgovor, ki ga največ uporabljaš: »Preveč sem zaprt/-a vase«, »Prepozno je«.',
+          'Spremeni ga v vprašanje s prvim korakom: »Katera je najmanjša različica, ki jo zmorem ta teden?«'
         ],
-        doneWhen: 'The new sentence ends with something you can do today.',
-        write: 'Old sentence → first step:'
+        doneWhen: 'Novi stavek se konča z nečim, kar lahko narediš danes.',
+        write: 'Stari stavek → prvi korak:'
       },
       {
         key: 'hour',
-        title: 'Book the daily practice hour',
-        when: 'Daily, 5 days a week · 60 min',
+        title: 'Rezerviraj dnevno uro vaje',
+        when: 'Vsak dan, 5 dni na teden · 60 min',
         actions: [
-          'Same time, same place. Swap it for an hour you now spend on a screen.',
-          'Split it: 10 min review, 40 min on the part you are worst at, 10 min notes.',
-          'Watching courses does not count as practice. Producing something does.'
+          'Isti čas, isti kraj. Zamenjaj jo za uro, ki jo zdaj preživiš pred zaslonom.',
+          'Razdeli jo: 10 min ponavljanja, 40 min dela, ki ti gre najslabše, 10 min zapiskov.',
+          'Gledanje tečajev ne šteje za vajo. Šteje, da nekaj narediš.'
         ],
-        doneWhen: 'Ten hours done in the first two weeks.',
-        add: { kind: 'routine', text: 'Practice hour: 40 minutes on the part I am worst at' }
+        doneWhen: 'Deset ur vaje v prvih dveh tednih.',
+        add: { kind: 'routine', text: 'Ura vaje: 40 minut dela, ki mi gre najslabše' }
       },
       {
         key: 'struggle',
-        title: 'Stay five minutes longer when it gets hard',
-        when: 'In every session · 5 min',
+        title: 'Ko postane težko, vztrajaj pet minut dlje',
+        when: 'Pri vsaki vaji · 5 min',
         actions: [
-          'When you want to quit, set a timer for five more minutes. Cravings usually rise, peak and pass.',
-          'Write what failed, as data: what you tried, what happened, what you will change.',
-          'If you succeed at almost everything, the task is too easy. If at almost nothing, it is too hard.'
+          'Ko želiš odnehati, nastavi časovnik še na pet minut. Skušnjave običajno narastejo, dosežejo vrh in minejo.',
+          'Kar ni uspelo, zapiši kot podatek: kaj si poskusil/-a, kaj se je zgodilo, kaj boš spremenil/-a.',
+          'Če ti uspe skoraj vse, je naloga prelahka. Če skoraj nič, je pretežka.'
         ],
-        doneWhen: 'Five notes about a mistake and the next attempt.',
-        write: 'What failed, and what I try next:'
+        doneWhen: 'Pet zapiskov o napaki in naslednjem poskusu.',
+        write: 'Kaj ni uspelo in kaj poskusim naprej:'
       },
       {
         key: 'real-world',
-        title: 'Show it to a real person every week',
-        when: 'Weekly from week 2 · 60 min',
+        title: 'Vsak teden pokaži resnični osebi',
+        when: 'Vsak teden od 2. tedna · 60 min',
         actions: [
-          'Send a sample, make an offer, publish a piece, ask for a critique.',
-          'Collect attempts, not yeses. Aim for three a week.',
-          'Ask: "What would make this worth paying for?"'
+          'Pošlji vzorec, daj ponudbo, objavi izdelek, prosi za kritiko.',
+          'Zbiraj poskuse, ne pritrdilnih odgovorov. Ciljaj na tri na teden.',
+          'Vprašaj: »Zaradi česa bi bilo to vredno plačila?«'
         ],
-        doneWhen: 'Twelve attempts out in the world.',
-        write: 'Who I showed it to, and what they said:',
-        add: { kind: 'task', text: 'Show my work to three people this week and ask for feedback' }
+        doneWhen: 'Dvanajst poskusov je šlo v svet.',
+        write: 'Komu je bilo pokazano in kaj so rekli:',
+        add: { kind: 'task', text: 'Ta teden svoje delo pokaži trem ljudem in prosi za mnenje' }
       },
       {
         key: 'price',
-        title: 'Turn it into money once',
-        when: 'Weeks 6–8',
+        title: 'Enkrat ga spremeni v denar',
+        when: '6.–8. teden',
         actions: [
-          'Make one small paid offer, or prepare a pay conversation with evidence of results.',
-          'Use "Use game theory in everyday life" to prepare: their interests, your plan B, your walk-away point.'
+          'Daj eno majhno plačljivo ponudbo ali pripravi pogovor o plači z dokazi o rezultatih.',
+          'Za pripravo uporabi »Uporabi teorijo iger v vsakdanjem življenju«: njihovi interesi, tvoj načrt B, tvoja točka odhoda.'
         ],
-        doneWhen: 'You have asked for money once, whatever the answer was.',
-        add: { kind: 'task', text: 'Make one paid offer or prepare one pay conversation' }
+        doneWhen: 'Enkrat si prosil/-a za denar, ne glede na odgovor.',
+        add: { kind: 'task', text: 'Daj eno plačljivo ponudbo ali pripravi en pogovor o plači' }
       },
       {
         key: 'keep',
-        title: 'Keep part of what you gain',
-        when: 'With the first extra income · 10 min',
+        title: 'Obdrži del tega, kar pridobiš',
+        when: 'Ob prvem dodatnem prihodku · 10 min',
         actions: [
-          'Decide before it arrives what share goes to your safety buffer, and automate it.',
-          'Compare your hours and income with week 1. Continue, adjust, or choose another skill.'
+          'Preden pride, določi, kolikšen delež gre v varnostno rezervo, in to avtomatiziraj.',
+          'Primerjaj ure in prihodke s 1. tednom. Nadaljuj, prilagodi ali izberi drugo veščino.'
         ],
-        doneWhen: 'You made the week-12 decision with numbers.',
-        write: 'Hours practised, attempts, income then and now, decision:'
+        doneWhen: 'Odločitev po 12 tednih temelji na številkah.',
+        write: 'Ure vaje, poskusi, prihodek prej in zdaj, odločitev:'
       }
     ]
   },
   {
     slug: 'attention-laws',
-    title: 'Master the laws of attention',
-    promise: 'Notice what captures your attention, and use the same principles honestly when you want to be heard.',
-    duration: '3 weeks · 10–15 minutes a day',
+    title: 'Obvladaj zakonitosti pozornosti',
+    promise: 'Opazi, kaj ujame tvojo pozornost, in ista načela pošteno uporabi, ko želiš biti slišan/-a.',
+    duration: '3 tedni · 10–15 minut na dan',
     source: {
       author: 'Denko',
       handle: '@denko0x',
@@ -587,96 +587,96 @@ export const GAME_PLANS: GamePlan[] = [
       title: '15 psychological laws that control your attention'
     },
     ideas: [
-      { name: 'Open it', gist: 'Curiosity gap, Zeigarnik effect and loss aversion pull people in.' },
-      { name: 'Make it stand out', gist: 'Von Restorff, anchoring and framing decide what is noticed and how it is judged.' },
-      { name: 'Earn trust', gist: 'Social proof, mere exposure, reciprocity and an honest flaw (pratfall).' },
-      { name: 'Make it stick', gist: 'Peak–end rule, IKEA effect and frequency illusion.' },
-      { name: 'Dare to do it', gist: 'Scarcity used truthfully, and the spotlight effect: people notice you far less than you think.' }
+      { name: 'Odpri', gist: 'Vrzel radovednosti, učinek Zeigarnikove in strah pred izgubo pritegnejo ljudi.' },
+      { name: 'Izstopaj', gist: 'Von Restorffov učinek, sidranje in okvir določajo, kaj opazimo in kako to ocenimo.' },
+      { name: 'Pridobi zaupanje', gist: 'Družbeni dokaz, gola izpostavljenost, vzajemnost in iskrena napaka (pratfall).' },
+      { name: 'Naj ostane v spominu', gist: 'Pravilo vrha in konca, učinek IKEA in iluzija pogostosti.' },
+      { name: 'Upaj si', gist: 'Redkost, kadar je resnična, in učinek žarometa: ljudje te opazijo precej manj, kot misliš.' }
     ],
     realityCheck:
-      'These are tendencies, not laws that control people. Anchoring and mere exposure are solid; the memory part of Zeigarnik has replicated poorly, and how strong loss aversion is depends on the situation. Written for posts on X, but it works the same for emails, presentations and meetings. Invented scarcity or proof costs you the trust you are trying to build.',
+      'To so težnje, ne zakoni, ki bi nadzirali ljudi. Sidranje in gola izpostavljenost sta dobro podprta, spominski del učinka Zeigarnikove se slabo ponavlja, moč strahu pred izgubo pa je odvisna od položaja. Napisano je za objave na X, a enako deluje pri e-pošti, predstavitvah in sestankih. Izmišljena redkost ali dokazi te stanejo zaupanja, ki ga gradiš.',
     steps: [
       {
         key: 'log',
-        title: 'Catch your own hooks',
-        when: 'Days 1–3 · 5 min a day',
+        title: 'Ujemi svoje vabe',
+        when: '1.–3. dan · 5 min na dan',
         actions: [
-          'Each time you open something you did not intend to, note what pulled you: an open question, a fear of missing out, a countdown, a number, a crowd.',
-          'After three days, find your two weak spots.'
+          'Vsakič, ko odpreš nekaj, česar nisi nameraval/-a, zapiši, kaj te je potegnilo: odprto vprašanje, strah, da kaj zamudiš, odštevanje, številka, množica.',
+          'Po treh dneh poišči svoji dve šibki točki.'
         ],
-        doneWhen: 'Ten notes and two named weak spots.',
-        write: 'The two hooks that work on me most:'
+        doneWhen: 'Deset zapiskov in dve poimenovani šibki točki.',
+        write: 'Vabi, ki name najbolj delujeta:'
       },
       {
         key: 'defend',
-        title: 'Close the two biggest leaks',
-        when: 'Day 4 · 20 min',
+        title: 'Zapri največji dve luknji',
+        when: '4. dan · 20 min',
         actions: [
-          'Turn off every notification that does not come from a person.',
-          'Remove the app that shows up most in your notes from the home screen.',
-          'For "only today" offers: wait 24 hours and look up the usual price first, so the first number does not become your anchor.'
+          'Izklopi vsa obvestila, ki ne prihajajo od človeka.',
+          'Z domačega zaslona odstrani aplikacijo, ki se v zapiskih pojavi največkrat.',
+          'Pri ponudbah »samo danes« počakaj 24 ur in najprej preveri običajno ceno, da prva številka ne postane tvoje sidro.'
         ],
-        doneWhen: 'Only people can interrupt you.',
-        add: { kind: 'task', text: 'Turn off all notifications that do not come from a person' }
+        doneWhen: 'Prekinejo te lahko samo ljudje.',
+        add: { kind: 'task', text: 'Izklopi vsa obvestila, ki ne prihajajo od človeka' }
       },
       {
         key: 'message',
-        title: 'Rewrite one message you need to send',
-        when: 'Day 5 · 20 min',
+        title: 'Predelaj sporočilo, ki ga moraš poslati',
+        when: '5. dan · 20 min',
         actions: [
-          'Open with the gap or the cost of waiting, in one true sentence.',
-          'Use one exact number instead of "a lot", and say it first.',
-          'Highlight one thing only. If everything stands out, nothing does.',
-          'Finish with the single next step, because the ending is what people remember.'
+          'Začni z vrzeljo ali s ceno čakanja, v enem resničnem stavku.',
+          'Namesto »veliko« uporabi eno točno številko in jo povej najprej.',
+          'Poudari samo eno stvar. Če izstopa vse, ne izstopa nič.',
+          'Končaj z enim samim naslednjim korakom, ker si ljudje zapomnijo konec.'
         ],
-        doneWhen: 'Sent, and shorter than the first version.',
-        write: 'My opening sentence, and the one next step:'
+        doneWhen: 'Poslano in krajše od prve različice.',
+        write: 'Moj prvi stavek in en naslednji korak:'
       },
       {
         key: 'give',
-        title: 'Give first, with nothing attached',
-        when: 'Week 2 · 10 min a day',
+        title: 'Najprej daj, brez pogojev',
+        when: '2. teden · 10 min na dan',
         actions: [
-          'Help one person a day: an answer, a contact, a template.',
-          'Do not ask for anything back, and do not keep score.'
+          'Vsak dan pomagaj eni osebi: odgovor, stik, predloga.',
+          'Ne prosi za nič v zameno in ne vodi računov.'
         ],
-        doneWhen: 'Five people helped.',
-        add: { kind: 'routine', text: 'Help one person today, with nothing attached' }
+        doneWhen: 'Pomoč petim ljudem.',
+        add: { kind: 'routine', text: 'Danes pomagaj eni osebi, brez pogojev' }
       },
       {
         key: 'involve',
-        title: 'Let people build it with you',
-        when: 'Week 2 · one conversation',
+        title: 'Naj ljudje gradijo s tabo',
+        when: '2. teden · en pogovor',
         actions: [
-          'Instead of presenting a finished plan, offer two real options and ask which is better and why.',
-          'Use what they say, and tell them you did.',
-          'Mention one honest weakness of your idea next to its main strength.'
+          'Namesto končanega načrta ponudi dve resnični možnosti in vprašaj, katera je boljša in zakaj.',
+          'Uporabi, kar povedo, in jim to povej.',
+          'Ob glavni prednosti svoje ideje omeni eno iskreno slabost.'
         ],
-        doneWhen: 'Someone else’s suggestion is visibly part of the result.',
-        write: 'What I asked, and what I changed because of it:'
+        doneWhen: 'Predlog nekoga drugega je viden v rezultatu.',
+        write: 'Kaj sem vprašal/-a in kaj sem zaradi tega spremenil/-a:'
       },
       {
         key: 'ship',
-        title: 'Put out something imperfect',
-        when: 'Week 3 · 30 min',
+        title: 'Objavi nekaj nepopolnega',
+        when: '3. teden · 30 min',
         actions: [
-          'Share one thing before it feels ready: a post, a draft, a question in a meeting.',
-          'Guess how many people will notice the flaws, then count how many did.',
-          'Repeat with the same topic, look or place, so people begin to recognise you.'
+          'Eno stvar deli, preden se zdi pripravljena: objavo, osnutek, vprašanje na sestanku.',
+          'Ugani, koliko ljudi bo opazilo napake, nato preštej, koliko jih res je.',
+          'Ponovi z isto temo, videzom ali mestom, da te ljudje začnejo prepoznavati.'
         ],
-        doneWhen: 'Two things shared, and a guess compared with the real number.',
-        write: 'I expected ___ people to notice. In fact: ___.'
+        doneWhen: 'Dve deljeni stvari in ugibanje, primerjano z resnično številko.',
+        write: 'Pričakovanje: opazi ___ ljudi. V resnici: ___.'
       },
       {
         key: 'honest',
-        title: 'Write your honesty rule',
-        when: 'End of week 3 · 5 min',
+        title: 'Zapiši svoje pravilo poštenosti',
+        when: 'Konec 3. tedna · 5 min',
         actions: [
-          'Decide what you will never do: invented deadlines, made-up numbers, fake reviews, fear without a reason.',
-          'Test: would I be fine if they knew I was using this principle?'
+          'Določi, česa nikoli ne boš naredil/-a: izmišljeni roki, izmišljene številke, lažne ocene, strah brez razloga.',
+          'Preizkus: bi mi bilo prav, če bi vedeli, da uporabljam to načelo?'
         ],
-        doneWhen: 'One sentence you could show to the people you want to convince.',
-        write: 'I never ___ to get attention.'
+        doneWhen: 'En stavek, ki bi ga lahko pokazal/-a ljudem, ki jih želiš prepričati.',
+        write: 'Nikoli ne ___, da bi pritegnil/-a pozornost.'
       }
     ]
   }

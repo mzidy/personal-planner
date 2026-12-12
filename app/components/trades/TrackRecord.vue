@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Pencil, RotateCcw, X } from 'lucide-vue-next'
 import type { ExchangeStats, ExchangeView, TradeStats, TradeView } from '~~/shared/types/trades'
+import { decimal, plural } from '~~/shared/utils/slovene'
 
 const props = defineProps<{
   exchanges: ExchangeView[]
@@ -18,7 +19,7 @@ const { money, signedMoney, signed, points, tone, shares, day, totals } = useTra
 const tab = ref<'exchanges' | 'trades'>('exchanges')
 
 const days = (value: number | null) => (value === null ? '—' : `${Math.round(value)} d`)
-const rate = (value: number | null) => (value === null ? '—' : `${value.toFixed(value % 1 ? 1 : 0)}%`)
+const rate = (value: number | null) => (value === null ? '—' : `${decimal(value, value % 1 ? 1 : 0)} %`)
 
 interface Tile {
   label: string
@@ -31,25 +32,25 @@ const tiles = computed<Tile[]>(() => {
   if (tab.value === 'exchanges') {
     const stats = props.stats.exchanges
     return [
-      { label: 'Closed', value: String(stats.count), detail: stats.count === 1 ? 'exchange' : 'exchanges' },
-      { label: 'Win rate', value: rate(stats.winRate), detail: `${stats.wins} beat keeping the stock` },
-      { label: 'Average edge', value: points(stats.averageEdgePoints), tone: tone(stats.averageEdgePoints) },
-      { label: 'Edge in money', value: totals(stats.edgeValue), tone: tone(Object.values(stats.edgeValue)[0]) },
+      { label: 'Zaključeno', value: String(stats.count), detail: plural(stats.count, 'zamenjava', 'zamenjavi', 'zamenjave', 'zamenjav') },
+      { label: 'Delež uspešnih', value: rate(stats.winRate), detail: `boljše od prodane delnice: ${stats.wins}` },
+      { label: 'Povprečna prednost', value: points(stats.averageEdgePoints), tone: tone(stats.averageEdgePoints) },
+      { label: 'Prednost v denarju', value: totals(stats.edgeValue), tone: tone(Object.values(stats.edgeValue)[0]) },
       {
-        label: 'Bought stocks',
+        label: 'Kupljene delnice',
         value: signed(stats.averageBoughtReturnPercent, '%', 1),
-        detail: 'average return',
+        detail: 'povprečni donos',
         tone: tone(stats.averageBoughtReturnPercent)
       },
       {
-        label: 'Sold stocks',
+        label: 'Prodane delnice',
         value: signed(stats.averageKeptReturnPercent, '%', 1),
-        detail: 'had you kept them',
+        detail: 'če bi ostale',
         tone: tone(stats.averageKeptReturnPercent)
       },
-      { label: 'Average length', value: days(stats.averageDays) },
+      { label: 'Povprečno trajanje', value: days(stats.averageDays) },
       {
-        label: 'Best · worst',
+        label: 'Najboljša · najslabša',
         value: stats.best ? `${points(stats.best.value)} · ${points(stats.worst?.value)}` : '—',
         detail: stats.best ? `${stats.best.label} · ${stats.worst?.label}` : undefined
       }
@@ -57,18 +58,18 @@ const tiles = computed<Tile[]>(() => {
   }
   const stats = props.stats.trades
   return [
-    { label: 'Closed', value: String(stats.count), detail: stats.count === 1 ? 'trade' : 'trades' },
-    { label: 'Win rate', value: rate(stats.winRate), detail: `${stats.wins} closed in profit` },
-    { label: 'Realized', value: totals(stats.pnl), tone: tone(Object.values(stats.pnl)[0]) },
-    { label: 'Average return', value: signed(stats.averageReturnPercent), tone: tone(stats.averageReturnPercent) },
+    { label: 'Zaključeno', value: String(stats.count), detail: plural(stats.count, 'posel', 'posla', 'posli', 'poslov') },
+    { label: 'Delež uspešnih', value: rate(stats.winRate), detail: `zaključeno z dobičkom: ${stats.wins}` },
+    { label: 'Realizirano', value: totals(stats.pnl), tone: tone(Object.values(stats.pnl)[0]) },
+    { label: 'Povprečni donos', value: signed(stats.averageReturnPercent), tone: tone(stats.averageReturnPercent) },
     {
-      label: 'Average win / loss',
+      label: 'Povprečni dobiček / izguba',
       value: stats.count ? `${signed(stats.averageWinPercent, '%', 1)} / ${signed(stats.averageLossPercent, '%', 1)}` : '—'
     },
-    { label: 'Profit factor', value: stats.profitFactor === null ? '—' : stats.profitFactor.toFixed(2), detail: 'gains ÷ losses' },
-    { label: 'Average hold', value: days(stats.averageDays) },
+    { label: 'Faktor dobička', value: stats.profitFactor === null ? '—' : decimal(stats.profitFactor, 2), detail: 'dobički ÷ izgube' },
+    { label: 'Povprečno držanje', value: days(stats.averageDays) },
     {
-      label: 'Best · worst',
+      label: 'Najboljša · najslabša',
       value: stats.best ? `${signed(stats.best.value, '%', 1)} · ${signed(stats.worst?.value, '%', 1)}` : '—',
       detail: stats.best ? `${stats.best.label} · ${stats.worst?.label}` : undefined
     }
@@ -80,9 +81,9 @@ const tiles = computed<Tile[]>(() => {
   <PanelCard class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p class="eyebrow">Track record</p>
-        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">History and performance</h2>
-        <p class="mt-1 text-sm text-muted">Every closed exchange and trade, scored on its prices and dates.</p>
+        <p class="eyebrow">Dosežki</p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zgodovina in uspešnost</h2>
+        <p class="mt-1 text-sm text-muted">Vse zaključene zamenjave in posli, ocenjeni po svojih cenah in datumih.</p>
       </div>
       <div class="grid grid-cols-2 gap-1 rounded-2xl bg-surface-low p-1 text-xs font-semibold" role="tablist">
         <button
@@ -95,7 +96,7 @@ const tiles = computed<Tile[]>(() => {
           :class="tab === option ? 'bg-ink text-white' : 'text-muted hover:text-ink'"
           @click="tab = option"
         >
-          {{ option === 'exchanges' ? 'Exchanges' : 'Trades' }} · {{ option === 'exchanges' ? exchanges.length : trades.length }}
+          {{ option === 'exchanges' ? 'Zamenjave' : 'Posli' }} · {{ option === 'exchanges' ? exchanges.length : trades.length }}
         </button>
       </div>
     </div>
@@ -110,7 +111,7 @@ const tiles = computed<Tile[]>(() => {
 
     <template v-if="tab === 'exchanges'">
       <p v-if="!exchanges.length" class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-        Closed exchanges land here, with how the bought stock did against the one you sold.
+        Tukaj so zaključene zamenjave in primerjava kupljene delnice s prodano.
       </p>
       <ul v-else class="divide-y divide-outline/10">
         <li v-for="item in exchanges" :key="item.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
@@ -122,7 +123,7 @@ const tiles = computed<Tile[]>(() => {
           </div>
           <p v-if="item.result" class="text-xs tabular-nums text-muted">
             {{ item.bought.symbol }} <span :class="tone(item.result.boughtReturnPercent)">{{ signed(item.result.boughtReturnPercent, '%', 1) }}</span>
-            · {{ item.sold.symbol }} kept <span :class="tone(item.result.keptReturnPercent)">{{ signed(item.result.keptReturnPercent, '%', 1) }}</span>
+            · {{ item.sold.symbol }}, če bi ostala <span :class="tone(item.result.keptReturnPercent)">{{ signed(item.result.keptReturnPercent, '%', 1) }}</span>
           </p>
           <div v-if="item.result" class="w-28 text-right">
             <p class="font-display font-bold tabular-nums" :class="tone(item.result.edgePoints)">{{ points(item.result.edgePoints) }}</p>
@@ -131,19 +132,19 @@ const tiles = computed<Tile[]>(() => {
             </p>
           </div>
           <div class="flex items-center gap-0.5">
-            <button class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink" title="Edit" @click="emit('exchange', 'edit', item)">
+            <button class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink" title="Uredi" @click="emit('exchange', 'edit', item)">
               <Pencil class="h-3.5 w-3.5" />
             </button>
             <button
               class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink"
-              title="Reopen as active"
+              title="Znova odpri"
               @click="emit('exchange', 'reopen', item)"
             >
               <RotateCcw class="h-3.5 w-3.5" />
             </button>
             <button
               class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-rose-700"
-              title="Delete"
+              title="Izbriši"
               @click="emit('exchange', 'remove', item)"
             >
               <X class="h-3.5 w-3.5" />
@@ -155,7 +156,7 @@ const tiles = computed<Tile[]>(() => {
 
     <template v-else>
       <p v-if="!trades.length" class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-        Closed trades land here with their realized result.
+        Tukaj so zaključeni posli z realiziranim rezultatom.
       </p>
       <ul v-else class="divide-y divide-outline/10">
         <li v-for="item in trades" :key="item.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
@@ -173,19 +174,19 @@ const tiles = computed<Tile[]>(() => {
             <p class="text-xs tabular-nums" :class="tone(item.result.pnlPercent)">{{ signed(item.result.pnlPercent) }}</p>
           </div>
           <div class="flex items-center gap-0.5">
-            <button class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink" title="Edit" @click="emit('trade', 'edit', item)">
+            <button class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink" title="Uredi" @click="emit('trade', 'edit', item)">
               <Pencil class="h-3.5 w-3.5" />
             </button>
             <button
               class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-ink"
-              title="Reopen as active"
+              title="Znova odpri"
               @click="emit('trade', 'reopen', item)"
             >
               <RotateCcw class="h-3.5 w-3.5" />
             </button>
             <button
               class="rounded-full p-1.5 text-muted transition hover:bg-surface-low hover:text-rose-700"
-              title="Delete"
+              title="Izbriši"
               @click="emit('trade', 'remove', item)"
             >
               <X class="h-3.5 w-3.5" />

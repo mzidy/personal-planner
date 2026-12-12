@@ -2,6 +2,8 @@
 import { X } from 'lucide-vue-next'
 import type { WatchlistItem, WatchlistView } from '~~/shared/types/watchlist'
 import { moveInList } from '~~/shared/utils/watchlist'
+import { plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 const emit = defineEmits<{ select: [symbol: string] }>()
 
@@ -21,8 +23,7 @@ const items = computed(() => view.value?.items || [])
 const top = computed(() => items.value.slice(0, TOP))
 
 function messageOf(error: unknown, fallback: string) {
-  const fetchError = error as { data?: { statusMessage?: string; message?: string }; message?: string }
-  return fetchError?.data?.statusMessage || fetchError?.data?.message || fetchError?.message || fallback
+  return requestErrorMessage(error, fallback)
 }
 
 async function load() {
@@ -34,7 +35,7 @@ async function load() {
     view.value = await $fetch<WatchlistView>('/api/watchlist')
     errorMessage.value = ''
   } catch (error) {
-    errorMessage.value = messageOf(error, 'The watchlist could not be loaded.')
+    errorMessage.value = messageOf(error, 'Seznama ni bilo mogoče naložiti.')
   } finally {
     loading.value = false
   }
@@ -51,7 +52,7 @@ async function add() {
     view.value = await $fetch<WatchlistView>('/api/watchlist', { method: 'POST', body: { symbol: value } })
     symbol.value = ''
   } catch (error) {
-    errorMessage.value = messageOf(error, `${value} could not be added.`)
+    errorMessage.value = messageOf(error, `Oznake ${value} ni bilo mogoče dodati.`)
   } finally {
     adding.value = false
   }
@@ -62,7 +63,7 @@ async function remove(item: WatchlistItem) {
   try {
     view.value = await $fetch<WatchlistView>(`/api/watchlist/${item.id}`, { method: 'DELETE' })
   } catch (error) {
-    errorMessage.value = messageOf(error, `${item.symbol} could not be removed.`)
+    errorMessage.value = messageOf(error, `Oznake ${item.symbol} ni bilo mogoče odstraniti.`)
   }
 }
 
@@ -81,7 +82,7 @@ async function move(item: WatchlistItem, direction: -1 | 1) {
   try {
     await $fetch('/api/watchlist/order', { method: 'PUT', body: { ids } })
   } catch (error) {
-    errorMessage.value = messageOf(error, 'The new order could not be saved.')
+    errorMessage.value = messageOf(error, 'Novega vrstnega reda ni bilo mogoče shraniti.')
     await load()
   }
 }
@@ -92,7 +93,7 @@ function select(item: WatchlistItem) {
 }
 
 const updated = computed(() =>
-  view.value ? new Date(view.value.fetchedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''
+  view.value ? new Date(view.value.fetchedAt).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' }) : ''
 )
 
 function onVisibility() {
@@ -141,16 +142,16 @@ onBeforeUnmount(() => {
   <PanelCard class="flex flex-col gap-4">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <p class="eyebrow">Watchlist</p>
+        <p class="eyebrow">Spremljani tečaji</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">
-          {{ items.length }} {{ items.length === 1 ? 'ticker' : 'tickers' }}
+          {{ items.length }} {{ plural(items.length, 'oznaka', 'oznaki', 'oznake', 'oznak') }}
         </h2>
         <p class="mt-1 text-xs text-muted">
           <template v-if="view?.marketOpen">
-            <span class="font-semibold text-emerald-700">Live</span> · refreshes every 5 min while the market is open · {{ updated }}
+            <span class="font-semibold text-emerald-700">V živo</span> · osveži se vsakih 5 min, ko je borza odprta · {{ updated }}
           </template>
-          <template v-else-if="view">Markets closed · last prices as of {{ updated }}</template>
-          <template v-else>Loading…</template>
+          <template v-else-if="view">Borza je zaprta · zadnje cene ob {{ updated }}</template>
+          <template v-else>Nalaganje …</template>
         </p>
       </div>
       <button
@@ -158,14 +159,14 @@ onBeforeUnmount(() => {
         class="shrink-0 rounded-full bg-surface-low px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface-high"
         @click="dialogOpen = true"
       >
-        Show all {{ items.length }}
+        Prikaži vse ({{ items.length }})
       </button>
     </div>
 
     <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ errorMessage }}</p>
 
     <p v-if="view && !items.length" class="rounded-soft bg-surface-low px-4 py-6 text-center text-sm text-muted">
-      Add a ticker below to follow its price, daily move and 200-day average.
+      Spodaj dodaj oznako in spremljaj njeno ceno, dnevni premik in 200-dnevno povprečje.
     </p>
 
     <ul v-if="top.length" class="space-y-2">
@@ -187,7 +188,7 @@ onBeforeUnmount(() => {
         class="w-full min-w-0 rounded-2xl bg-surface-low px-4 py-3 text-sm uppercase outline-none"
         type="text"
         maxlength="15"
-        placeholder="Add a ticker, e.g. MSFT"
+        placeholder="Dodaj oznako, npr. MSFT"
         autocapitalize="characters"
         spellcheck="false"
       />
@@ -195,7 +196,7 @@ onBeforeUnmount(() => {
         class="shrink-0 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
         :disabled="adding || !symbol.trim()"
       >
-        {{ adding ? 'Adding…' : 'Add' }}
+        {{ adding ? 'Dodajanje …' : 'Dodaj' }}
       </button>
     </form>
 
@@ -205,16 +206,16 @@ onBeforeUnmount(() => {
         class="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-3 sm:p-6"
         role="dialog"
         aria-modal="true"
-        aria-label="Watchlist"
+        aria-label="Spremljani tečaji"
         @click.self="dialogOpen = false"
       >
         <div class="max-h-full w-full max-w-2xl space-y-4 overflow-auto rounded-panel bg-surface p-5 text-ink shadow-ambient sm:p-6">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="eyebrow">Watchlist</p>
-              <h3 class="mt-1 font-display text-2xl font-bold tracking-[-0.04em]">All {{ items.length }} tickers</h3>
+              <p class="eyebrow">Spremljani tečaji</p>
+              <h3 class="mt-1 font-display text-2xl font-bold tracking-[-0.04em]">Vse oznake ({{ items.length }})</h3>
             </div>
-            <button class="rounded-full bg-surface-low p-2 text-muted transition hover:text-ink" title="Close" @click="dialogOpen = false">
+            <button class="rounded-full bg-surface-low p-2 text-muted transition hover:text-ink" title="Zapri" @click="dialogOpen = false">
               <X class="h-4 w-4" />
             </button>
           </div>

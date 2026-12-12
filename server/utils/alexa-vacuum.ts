@@ -43,22 +43,23 @@ export async function runVacuumAction(userId: string, action: VacuumAction) {
   let vacuum: Awaited<ReturnType<typeof resolveVacuum>>
   try {
     vacuum = await resolveVacuum(userId, device.id)
-  } catch (error) {
-    return `I can't reach the vacuum: ${(error as { statusMessage?: string }).statusMessage || 'the connection needs attention'}.`
+  } catch {
+    // The app's own messages are Slovenian, which Alexa cannot pronounce.
+    return "I can't reach the vacuum. Its connection needs attention on the Smart Home page."
   }
 
   const [result] = await vacuum.run([action === 'status' ? { method: 'get_status' } : CALLS[action]]).catch(error => [
     { status: 'rejected', reason: error } as PromiseRejectedResult
   ])
   if (result?.status !== 'fulfilled') {
-    const reason = result?.reason as { message?: string } | undefined
-    return isUnreachable(reason) ? 'The vacuum is not answering. It may be offline.' : `The vacuum said no: ${reason?.message || 'it refused'}.`
+    return isUnreachable(result?.reason) ? 'The vacuum is not answering. It may be offline.' : 'The vacuum refused that command.'
   }
 
   if (action === 'status') {
-    const status = readRoborockStatus(result.value, new Date().toISOString())
+    const checkedAt = new Date().toISOString()
+    const status = readRoborockStatus(result.value, checkedAt)
     await useSmartHomeRepository().saveStatus(vacuum.device.id, status, status.state !== 101)
-    return vacuumStatusSpeech(status)
+    return vacuumStatusSpeech(readRoborockStatus(result.value, checkedAt, 'en'))
   }
 
   await usePlannerRepository().createAuditEvent(userId, 'command', 'vacuum', vacuum.device.id, {

@@ -44,7 +44,7 @@ function isPrivateAddress(host: string) {
 
 function refuseUrl(url: URL) {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return 'not a web address'
+    return 'ni spletni naslov'
   }
   const host = url.hostname.toLowerCase()
   if (
@@ -54,7 +54,7 @@ function refuseUrl(url: URL) {
     host.endsWith('.internal') ||
     isPrivateAddress(host)
   ) {
-    return 'points at a private or local address'
+    return 'kaže na zaseben ali lokalen naslov'
   }
   return ''
 }
@@ -144,7 +144,7 @@ export async function readWebPage(requested: string): Promise<PageReadResult> {
   try {
     url = new URL(requested)
   } catch {
-    return { ok: false, reason: 'not a valid url' }
+    return { ok: false, reason: 'ni veljaven naslov' }
   }
 
   let response: Response | null = null
@@ -164,7 +164,7 @@ export async function readWebPage(requested: string): Promise<PageReadResult> {
       })
     } catch (error) {
       const name = (error as Error)?.name
-      return { ok: false, reason: name === 'TimeoutError' ? 'timed out' : 'could not connect' }
+      return { ok: false, reason: name === 'TimeoutError' ? 'čas je potekel' : 'povezava ni uspela' }
     }
     const location = response.headers.get('location')
     if (response.status >= 300 && response.status < 400 && location) {
@@ -175,7 +175,7 @@ export async function readWebPage(requested: string): Promise<PageReadResult> {
   }
 
   if (!response || (response.status >= 300 && response.status < 400)) {
-    return { ok: false, reason: 'too many redirects' }
+    return { ok: false, reason: 'preveč preusmeritev' }
   }
   if (!response.ok) {
     return { ok: false, reason: `HTTP ${response.status}` }
@@ -184,16 +184,16 @@ export async function readWebPage(requested: string): Promise<PageReadResult> {
   // A deep link that lands on the site's front page was almost always a wrong url.
   const requestedPath = new URL(requested).pathname
   if (requestedPath.length > 1 && url.pathname === '/') {
-    return { ok: false, reason: "redirected to the site's home page (likely a wrong url)" }
+    return { ok: false, reason: 'preusmerjeno na domačo stran (verjetno napačen naslov)' }
   }
 
   const type = response.headers.get('content-type') || ''
   if (!/text\/html|application\/xhtml|text\/plain/i.test(type)) {
-    return { ok: false, reason: `not a web page (${type.split(';')[0] || 'unknown type'})` }
+    return { ok: false, reason: `ni spletna stran (${type.split(';')[0] || 'neznana vrsta'})` }
   }
   const declared = Number(response.headers.get('content-length') || 0)
   if (declared > MAX_BYTES) {
-    return { ok: false, reason: 'page is too large' }
+    return { ok: false, reason: 'stran je prevelika' }
   }
 
   const raw = (await response.text()).slice(0, MAX_BYTES)
@@ -201,10 +201,10 @@ export async function readWebPage(requested: string): Promise<PageReadResult> {
   const words = text.split(/\s+/).filter(Boolean).length
 
   if (PAYWALL.test(text) && words < 600) {
-    return { ok: false, reason: 'paywalled teaser' }
+    return { ok: false, reason: 'plačljiva vsebina, viden samo uvod' }
   }
   if (words < MIN_WORDS) {
-    return { ok: false, reason: `thin or JavaScript-only page (${words} words)` }
+    return { ok: false, reason: `skromna stran ali stran samo z JavaScriptom (besed: ${words})` }
   }
 
   return { ok: true, url: url.toString(), title: title || url.hostname, text: text.slice(0, MAX_CHARS), words }

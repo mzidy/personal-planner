@@ -4,6 +4,8 @@ import type { RoutineDayItem, RoutineOverview, RoutineState } from '~~/shared/ty
 import type { StatsOverview } from '~~/shared/types/stats'
 import StatsWeightTrendChart from '~/components/stats/WeightTrendChart.vue'
 import { isPlausibleWeight, localNoonIso, parseWeight, todayIso } from '~~/shared/utils/weigh-in'
+import { decimal, enumLabel, plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 const { data: dashboard } = await usePlannerFetch<DashboardPayload>('dashboard-page', '/api/dashboard')
 const { data: routine, refresh: refreshRoutine } = await usePlannerFetch<RoutineOverview>(
@@ -52,11 +54,7 @@ async function saveWeighIn() {
     weighIn.weight = ''
     await refreshStats()
   } catch (error) {
-    const detail =
-      error && typeof error === 'object' && 'data' in error
-        ? (error as { data?: { statusMessage?: string } }).data?.statusMessage
-        : null
-    weighInError.value = detail || 'That weigh-in could not be saved.'
+    weighInError.value = requestErrorMessage(error, 'Tehtanja ni bilo mogoče shraniti.')
   } finally {
     savingWeighIn.value = false
   }
@@ -72,7 +70,7 @@ function formatDelta(value: number | null | undefined) {
     return '—'
   }
   const sign = value > 0 ? '+' : ''
-  return `${sign}${value.toFixed(1)} kg`
+  return `${sign}${decimal(value, 1)} kg`
 }
 
 function deltaTone(value: number | null | undefined) {
@@ -123,10 +121,10 @@ const ROUTINE_TONES: Record<RoutineState, string> = {
 }
 
 const ROUTINE_LABELS: Record<RoutineState, string> = {
-  planned: 'Planned',
-  done: 'Done',
-  partial: 'Partial',
-  missed: 'Missed'
+  planned: 'Načrtovano',
+  done: 'Opravljeno',
+  partial: 'Delno',
+  missed: 'Izpuščeno'
 }
 
 function routineTone(state: RoutineState) {
@@ -145,24 +143,24 @@ function routineLabel(state: RoutineState) {
       cards on the right, so the weight chart sits level with Today instead of
       running the full page width.
     -->
-    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div class="space-y-6">
-        <AppPageHero eyebrow="Daily Command" :title="dashboard.greeting" />
+        <AppPageHero eyebrow="Pregled dneva" :title="dashboard.greeting" />
         <PanelCard v-if="stats" class="space-y-4">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p class="eyebrow">Weight</p>
-              <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Last 12 weeks</h2>
+              <p class="eyebrow">Teža</p>
+              <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Zadnjih 12 tednov</h2>
             </div>
             <div class="flex items-end gap-6">
               <div>
-                <p class="eyebrow">Current</p>
+                <p class="eyebrow">Trenutno</p>
                 <p class="mt-1 font-display text-2xl font-bold tracking-[-0.04em]">
-                  {{ stats.currentWeightKg !== null ? `${stats.currentWeightKg.toFixed(1)} kg` : '—' }}
+                  {{ stats.currentWeightKg !== null ? `${decimal(stats.currentWeightKg, 1)} kg` : '—' }}
                 </p>
               </div>
               <div>
-                <p class="eyebrow">12-week change</p>
+                <p class="eyebrow">Sprememba v 12 tednih</p>
                 <p
                   class="mt-1 font-display text-2xl font-bold tracking-[-0.04em]"
                   :class="deltaTone(stats.twelveWeekChangeKg)"
@@ -175,9 +173,9 @@ function routineLabel(state: RoutineState) {
 
           <StatsWeightTrendChart compact :series="stats.series" :target-weight-kg="stats.profile?.targetWeightKg">
             <template #empty>
-              No weigh-ins yet — log one under
-              <NuxtLink to="/stats" class="font-semibold text-accent">Personal stats</NuxtLink>
-              and the trend appears here.
+              Tehtanj še ni. Prvo vpiši na strani
+              <NuxtLink to="/stats" class="font-semibold text-accent">Moji podatki</NuxtLink>
+              in tukaj se pokaže gibanje.
             </template>
           </StatsWeightTrendChart>
         </PanelCard>
@@ -185,12 +183,12 @@ function routineLabel(state: RoutineState) {
 
       <div class="space-y-6">
         <PanelCard tone="muted">
-          <p class="eyebrow">Today</p>
+          <p class="eyebrow">Danes</p>
           <p class="mt-3 font-display text-3xl font-bold tracking-[-0.05em]">{{ dashboard.dateLabel }}</p>
-          <p class="mt-2 text-sm text-muted">{{ dashboard.agenda.length }} scheduled blocks</p>
+          <p class="mt-2 text-sm text-muted">{{ dashboard.agenda.length }} {{ plural(dashboard.agenda.length, 'načrtovan blok', 'načrtovana bloka', 'načrtovani bloki', 'načrtovanih blokov') }}</p>
 
           <div v-if="todayRoutine.length" class="mt-4 space-y-2 border-t border-outline/10 pt-4">
-            <p class="eyebrow">Daily routine</p>
+            <p class="eyebrow">Dnevna rutina</p>
             <div
               v-for="entry in todayRoutine"
               :key="entry.id"
@@ -204,8 +202,8 @@ function routineLabel(state: RoutineState) {
                 class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors disabled:opacity-60"
                 :class="routineTone(displayedState(entry))"
                 :disabled="pendingId === entry.templateId"
-                :title="`Mark as ${routineLabel(nextStateFor(entry.state)).toLowerCase()}`"
-                :aria-label="`${entry.description}: mark as ${routineLabel(nextStateFor(entry.state)).toLowerCase()}`"
+                :title="`Označi kot ${routineLabel(nextStateFor(entry.state)).toLowerCase()}`"
+                :aria-label="`${entry.description}: označi kot ${routineLabel(nextStateFor(entry.state)).toLowerCase()}`"
                 @mouseenter="hoveredId = entry.templateId"
                 @mouseleave="hoveredId = null"
                 @focus="hoveredId = entry.templateId"
@@ -220,9 +218,9 @@ function routineLabel(state: RoutineState) {
 
         <!-- Same muted card style as Today: just what is open, and how urgent. -->
         <PanelCard tone="muted">
-          <p class="eyebrow">Tasks</p>
+          <p class="eyebrow">Naloge</p>
           <p class="mt-3 font-display text-3xl font-bold tracking-[-0.05em]">
-            {{ openTasks.length }}<span class="ml-2 text-base font-semibold text-muted">open</span>
+            {{ openTasks.length }}<span class="ml-2 text-base font-semibold text-muted">odprto</span>
           </p>
 
           <div v-if="openTasks.length" class="mt-4 space-y-2 border-t border-outline/10 pt-4">
@@ -233,23 +231,23 @@ function routineLabel(state: RoutineState) {
               class="flex items-center justify-between gap-3 rounded-xl px-1 py-0.5 transition-colors hover:bg-surface/60"
             >
               <span class="min-w-0 flex-1 truncate text-sm text-ink" :title="task.title">{{ task.title }}</span>
-              <StatusPill :label="task.urgency" :tone="urgencyTone(task.urgency)" />
+              <StatusPill :label="enumLabel(task.urgency)" :tone="urgencyTone(task.urgency)" />
             </NuxtLink>
           </div>
           <p v-else class="mt-4 border-t border-outline/10 pt-4 text-sm text-muted">
-            Nothing open — add one under
-            <NuxtLink to="/priorities" class="font-semibold text-accent">Tasks</NuxtLink>.
+            Nič odprtega. Nalogo dodaš na strani
+            <NuxtLink to="/priorities" class="font-semibold text-accent">Naloge</NuxtLink>.
           </p>
         </PanelCard>
 
         <!-- Only while this week has no weigh-in; it disappears once one is in. -->
         <PanelCard v-if="stats && !stats.currentWeekLogged" tone="muted">
-          <p class="eyebrow">Weigh-in</p>
-          <p class="mt-3 font-display text-2xl font-bold tracking-[-0.05em]">This week is missing</p>
+          <p class="eyebrow">Tehtanje</p>
+          <p class="mt-3 font-display text-2xl font-bold tracking-[-0.05em]">Ta teden še ni vpisan</p>
 
           <form class="mt-4 space-y-3 border-t border-outline/10 pt-4" @submit.prevent="saveWeighIn">
             <label class="block">
-              <span class="eyebrow">Date</span>
+              <span class="eyebrow">Datum</span>
               <input
                 v-model="weighIn.date"
                 class="mt-2 w-full rounded-2xl bg-surface px-4 py-3 outline-none"
@@ -258,7 +256,7 @@ function routineLabel(state: RoutineState) {
               />
             </label>
             <label class="block">
-              <span class="eyebrow">Weight (kg)</span>
+              <span class="eyebrow">Teža (kg)</span>
               <input
                 v-model="weighIn.weight"
                 class="mt-2 w-full rounded-2xl bg-surface px-4 py-3 outline-none"
@@ -277,7 +275,7 @@ function routineLabel(state: RoutineState) {
               class="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
               :disabled="!weighInValid || savingWeighIn"
             >
-              {{ savingWeighIn ? 'Saving…' : 'Save weigh-in' }}
+              {{ savingWeighIn ? 'Shranjevanje …' : 'Shrani tehtanje' }}
             </button>
           </form>
         </PanelCard>

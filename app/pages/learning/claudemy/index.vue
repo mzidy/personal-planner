@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ClaudemyCourseRecord, ClaudemyCourseSummary, ClaudemyLevel } from '~~/shared/types/claudemy'
 import { CLAUDEMY_STAGES, claudemyStageIndex, isClaudemyWorking } from '~~/shared/utils/claudemy-stages'
+import { enumLabel, plural } from '~~/shared/utils/slovene'
+import { requestErrorMessage } from '~~/shared/utils/request-error'
 
 definePageMeta({
   middleware: 'protected'
@@ -45,9 +47,7 @@ async function createCourse() {
     })
     await navigateTo(`/learning/claudemy/${course.id}`)
   } catch (error) {
-    const fetchError = error as { data?: { statusMessage?: string; message?: string }; message?: string }
-    errorMessage.value =
-      fetchError?.data?.statusMessage || fetchError?.data?.message || fetchError?.message || 'Unable to start the course.'
+    errorMessage.value = requestErrorMessage(error, 'Tečaja ni bilo mogoče začeti.')
   } finally {
     creating.value = false
   }
@@ -55,13 +55,13 @@ async function createCourse() {
 
 function stageLabel(course: ClaudemyCourseSummary) {
   if (course.error) {
-    return 'Stopped'
+    return 'Ustavljeno'
   }
   if (course.stage === 'done') {
-    return 'Ready'
+    return 'Pripravljeno'
   }
   const index = claudemyStageIndex(course.stage)
-  return `${index + 1} of ${CLAUDEMY_STAGES.length} · ${CLAUDEMY_STAGES[index]?.label}`
+  return `${index + 1} od ${CLAUDEMY_STAGES.length} · ${CLAUDEMY_STAGES[index]?.label}`
 }
 
 function stageTone(course: ClaudemyCourseSummary) {
@@ -75,7 +75,7 @@ function stageTone(course: ClaudemyCourseSummary) {
 }
 
 function formatDay(value: string) {
-  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return new Date(value).toLocaleDateString('sl-SI', { month: 'short', day: 'numeric' })
 }
 </script>
 
@@ -84,7 +84,7 @@ function formatDay(value: string) {
     <div class="pointer-events-none sticky top-24 z-20 -mb-4 flex justify-end">
       <ClaudemyUsageMeter
         class="pointer-events-auto"
-        label="All courses"
+        label="Vsi tečaji"
         :input-tokens="totals.inputTokens"
         :output-tokens="totals.outputTokens"
         :web-searches="totals.webSearches"
@@ -92,9 +92,9 @@ function formatDay(value: string) {
     </div>
 
     <AppPageHero
-      eyebrow="AI Learning · Claudemy"
-      title="Any topic, as a short audio course."
-      subtitle="Claudemy researches a topic on the web, works out what most good sources agree on and where they split, then writes two-minute lessons for two hosts, each with a one-screen card and one small thing to try."
+      eyebrow="Učenje z AI · Claudemy"
+      title="Katerakoli tema kot kratek zvočni tečaj."
+      subtitle="Claudemy temo razišče na spletu, ugotovi, o čem se večina dobrih virov strinja in kje se razhajajo, nato pa napiše dvominutne lekcije za dva voditelja. Vsaka ima kartico za en zaslon in eno majhno stvar za preizkus. Lekcije so v angleščini."
     />
 
     <p v-if="errorMessage" class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -104,8 +104,8 @@ function formatDay(value: string) {
     <div class="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
       <PanelCard class="space-y-5">
         <div>
-          <p class="eyebrow">New Course</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">What do you want to learn?</h2>
+          <p class="eyebrow">Nov tečaj</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">Česa se želiš naučiti?</h2>
         </div>
 
         <form class="space-y-3" @submit.prevent="createCourse">
@@ -114,20 +114,20 @@ function formatDay(value: string) {
             class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
             type="text"
             maxlength="160"
-            placeholder="Topic, e.g. negotiation, sourdough baking, technical interviewing"
+            placeholder="Tema, npr. pogajanja, peka z drožmi, tehnični razgovori"
             required
           />
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="space-y-1">
-              <span class="eyebrow">Level</span>
+              <span class="eyebrow">Raven</span>
               <select v-model="form.level" class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none">
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Knows the basics</option>
-                <option value="advanced">Advanced</option>
+                <option value="beginner">Začetna</option>
+                <option value="intermediate">Osnove že poznam</option>
+                <option value="advanced">Napredna</option>
               </select>
             </label>
             <label class="space-y-1">
-              <span class="eyebrow">Lessons</span>
+              <span class="eyebrow">Lekcije</span>
               <input
                 v-model.number="form.lessonCount"
                 class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
@@ -138,43 +138,40 @@ function formatDay(value: string) {
             </label>
           </div>
           <label class="block space-y-1">
-            <span class="eyebrow">From one person's work (optional)</span>
+            <span class="eyebrow">Po delu ene osebe (neobvezno)</span>
             <input
               v-model="form.person"
               class="w-full rounded-2xl bg-surface-low px-4 py-3 outline-none"
               type="text"
               maxlength="120"
-              placeholder="e.g. Chris Voss. Leave empty to research the topic broadly."
+              placeholder="npr. Chris Voss. Pusti prazno za širšo raziskavo teme."
             />
           </label>
           <button
             class="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50"
             :disabled="creating || form.topic.trim().length < 2"
           >
-            {{ creating ? 'Starting…' : 'Build the course' }}
+            {{ creating ? 'Začenjam …' : 'Ustvari tečaj' }}
           </button>
         </form>
 
         <div class="space-y-2 rounded-soft bg-surface-low px-5 py-4 text-sm leading-6 text-muted">
-          <p class="font-semibold text-ink">How it works</p>
+          <p class="font-semibold text-ink">Kako deluje</p>
           <p>
-            It maps the topic, reads 20 to 40 pages (no more than three from any one site, including some that
-            disagree), clusters the notes into themes with how many sources agree, and plans the lessons. Lesson 1
-            comes first; the rest are written once you have listened to it and said what to change.
+            Razčleni temo, prebere 20 do 40 strani (največ tri z istega mesta, tudi take, ki se ne strinjajo), zapiske združi v teme s številom virov, ki se strinjajo, in načrtuje lekcije. Najprej nastane prva lekcija, ostale pa, ko jo poslušaš in poveš, kaj naj se spremeni.
           </p>
           <p>
-            Every link on a card is a page the course actually read. Building one takes 15 to 30 minutes with this page
-            open, and costs roughly $3 to $6 in Claude API usage. Lessons play with your browser's voices.
+            Vsaka povezava na kartici vodi na stran, ki jo je tečaj res prebral. Izdelava traja 15 do 30 minut z odprto to stranjo in stane približno 3 do 6 $ porabe Claude API. Lekcije berejo glasovi tvojega brskalnika.
           </p>
         </div>
       </PanelCard>
 
       <PanelCard class="space-y-4">
         <div>
-          <p class="eyebrow">Courses</p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ courses?.length || 0 }} {{ courses?.length === 1 ? 'course' : 'courses' }}</h2>
+          <p class="eyebrow">Tečaji</p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ courses?.length || 0 }} {{ plural(courses?.length || 0, 'tečaj', 'tečaja', 'tečaji', 'tečajev') }}</h2>
         </div>
-        <p v-if="!courses?.length" class="text-sm text-muted">No courses yet. Start one on the left.</p>
+        <p v-if="!courses?.length" class="text-sm text-muted">Tečajev še ni. Začni prvega na levi.</p>
         <div v-else class="space-y-3">
           <NuxtLink
             v-for="course in courses"
@@ -186,8 +183,7 @@ function formatDay(value: string) {
               <div>
                 <p class="font-semibold">{{ course.topic }}</p>
                 <p class="mt-1 text-sm text-muted">
-                  {{ course.level }}<template v-if="course.person"> · from {{ course.person }}</template> ·
-                  {{ course.lessonsWritten }} of {{ course.lessonCount }} lessons written · {{ course.lessonsHeard }} heard
+                  {{ enumLabel(course.level) }}<template v-if="course.person"> · po delu: {{ course.person }}</template> · napisane lekcije: {{ course.lessonsWritten }} od {{ course.lessonCount }} · poslušane: {{ course.lessonsHeard }}
                 </p>
               </div>
               <div class="flex shrink-0 flex-col items-end gap-2">

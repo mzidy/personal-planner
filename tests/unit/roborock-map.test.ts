@@ -61,8 +61,8 @@ describe('parseRoborockMap', () => {
   })
 
   it('refuses something that is not a map', () => {
-    expect(() => parseRoborockMap(Buffer.from('12345'))).toThrow('not a Roborock map')
-    expect(() => parseRoborockMap(Buffer.alloc(0))).toThrow('not a Roborock map')
+    expect(() => parseRoborockMap(Buffer.from('12345'))).toThrow('To ni zemljevid Roborock')
+    expect(() => parseRoborockMap(Buffer.alloc(0))).toThrow('To ni zemljevid Roborock')
   })
 })
 

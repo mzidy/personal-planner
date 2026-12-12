@@ -54,7 +54,7 @@ export function useNoteExport() {
     const XLSX = await import('xlsx')
     const sheet = XLSX.utils.aoa_to_sheet(payload.rows)
     const book = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(book, sheet, 'Note')
+    XLSX.utils.book_append_sheet(book, sheet, 'Zapisek')
 
     const buffer = XLSX.write(book, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
     download(
@@ -69,7 +69,7 @@ export function useNoteExport() {
 
     const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' })
     const createdAt = payload.createdAt || new Date().toISOString()
-    const stamp = new Date(createdAt).toLocaleString('en-US', {
+    const stamp = new Date(createdAt).toLocaleString('sl-SI', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -78,7 +78,7 @@ export function useNoteExport() {
     })
 
     doc.setFontSize(14)
-    doc.text(payload.label || 'Note', 40, 48)
+    doc.text(payload.label || 'Zapisek', 40, 48)
     doc.setFontSize(9)
     doc.setTextColor(120)
     doc.text(stamp, 40, 64)

@@ -21,13 +21,13 @@ const current = computed(
 <template>
   <div class="space-y-8">
     <AppPageHero
-      eyebrow="Personal Game Plan"
-      title="From saved post to real life"
-      subtitle="Six posts you saved, each turned into steps you can carry out. Work on one plan at a time."
+      eyebrow="Osebni akcijski načrt"
+      title="Od shranjene objave do resničnega življenja"
+      subtitle="Šest shranjenih objav, vsaka razdeljena na korake, ki jih lahko izvedeš. Delaj po en načrt naenkrat."
     >
       <template #aside>
         <PanelCard class="min-w-[14rem]" tone="muted">
-          <p class="eyebrow">Steps done</p>
+          <p class="eyebrow">Opravljeni koraki</p>
           <p class="mt-3 font-display text-4xl font-bold tracking-[-0.06em]">
             {{ done }}<span class="text-2xl text-muted">/{{ total }}</span>
           </p>
@@ -37,7 +37,7 @@ const current = computed(
 
     <PanelCard v-if="current?.progress.next" class="flex flex-wrap items-center justify-between gap-4">
       <div class="min-w-0 flex-1 basis-64">
-        <p class="eyebrow">{{ current.progress.done ? 'Continue' : 'Start here' }} · {{ current.plan.title }}</p>
+        <p class="eyebrow">{{ current.progress.done ? 'Nadaljuj' : 'Začni tukaj' }} · {{ current.plan.title }}</p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-[-0.05em]">{{ current.progress.next.title }}</h2>
         <p class="mt-1 text-sm text-muted">{{ current.progress.next.when }}</p>
       </div>
@@ -45,7 +45,7 @@ const current = computed(
         :to="`/game-plan/${current.plan.slug}#${current.progress.next.key}`"
         class="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white"
       >
-        Open step <ArrowRight class="h-4 w-4" />
+        Odpri korak <ArrowRight class="h-4 w-4" />
       </NuxtLink>
     </PanelCard>
 
@@ -53,11 +53,11 @@ const current = computed(
       <NuxtLink v-for="({ plan, progress }, index) in plans" :key="plan.slug" :to="`/game-plan/${plan.slug}`" class="block">
         <PanelCard class="flex h-full flex-col gap-4">
           <div class="flex items-center justify-between gap-3">
-            <p class="eyebrow">Plan {{ index + 1 }}</p>
+            <p class="eyebrow">{{ index + 1 }}. načrt</p>
             <span v-if="!progress.next" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-              <Check class="h-3.5 w-3.5" /> Finished
+              <Check class="h-3.5 w-3.5" /> Končano
             </span>
-            <span v-else class="text-xs font-semibold tabular-nums text-muted">{{ progress.done }} of {{ progress.total }}</span>
+            <span v-else class="text-xs font-semibold tabular-nums text-muted">{{ progress.done }} od {{ progress.total }}</span>
           </div>
           <div class="flex-1">
             <h2 class="font-display text-2xl font-bold tracking-[-0.05em]">{{ plan.title }}</h2>
@@ -66,7 +66,7 @@ const current = computed(
           <div class="h-2 overflow-hidden rounded-full bg-surface-high">
             <div class="h-full rounded-full bg-teal" :style="{ width: `${progress.percent}%` }" />
           </div>
-          <p class="text-xs text-muted">{{ plan.duration }} · from {{ plan.source.handle }}</p>
+          <p class="text-xs text-muted">{{ plan.duration }} · avtor {{ plan.source.handle }}</p>
         </PanelCard>
       </NuxtLink>
     </div>

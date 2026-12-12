@@ -29,7 +29,7 @@ async function logout() {
         <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
           class="w-full rounded-full border border-outline/20 bg-surface-low py-3 pl-11 pr-4 text-sm outline-none transition focus:border-accent/20 focus:bg-surface"
-          placeholder="Search your executive suite..."
+          placeholder="Išči po načrtovalniku …"
           type="search"
         />
       </label>
@@ -48,10 +48,10 @@ async function logout() {
       <div class="flex items-center gap-3 rounded-full bg-surface px-3 py-2 shadow-glass">
         <div class="hidden text-right md:block">
           <p class="text-sm font-semibold text-ink">
-            {{ user?.displayName || 'Executive Member' }}
+            {{ user?.displayName || 'Moj račun' }}
           </p>
           <p class="text-[11px] uppercase tracking-[0.18em] text-muted">
-            {{ user?.email || 'Secure workspace' }}
+            {{ user?.email || 'Zaseben prostor' }}
           </p>
         </div>
 

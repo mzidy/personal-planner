@@ -10,9 +10,9 @@ export default defineEventHandler(async event => {
     const issue = parsed.error.issues[0]
     throw createError({
       statusCode: 400,
-      statusMessage: issue
+      message: issue
         ? `${issue.path.join('.') || 'request'}: ${issue.message}`
-        : 'That objective is not valid.'
+        : 'Naloga ni veljavna.'
     })
   }
 

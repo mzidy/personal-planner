@@ -75,12 +75,12 @@ export async function startXiaomiQrLogin(agentId: string): Promise<XiaomiQrLogin
       throw new Error(`HTTP ${response.status}`)
     }
   } catch (error) {
-    throw new XiaomiCloudError(`Xiaomi would not start a QR login: ${(error as Error).message}.`)
+    throw new XiaomiCloudError(`Xiaomi ni začel prijave s kodo QR: ${(error as Error).message}.`)
   }
 
   const data = parseXiaomiJson<{ qr?: string; loginUrl?: string; lp?: string; timeout?: number }>(text)
   if (!data.qr || !data.lp) {
-    throw new XiaomiCloudError('Xiaomi did not return a QR code.')
+    throw new XiaomiCloudError('Xiaomi ni vrnil kode QR.')
   }
   return {
     qrImageUrl: data.qr,
@@ -129,7 +129,7 @@ async function fetchServiceToken(location: string, cookies: Record<string, strin
     }
     break
   }
-  throw new XiaomiCloudError('Xiaomi confirmed the login but did not hand out a service token.')
+  throw new XiaomiCloudError('Xiaomi je prijavo potrdil, a ni izdal žetona za storitev.')
 }
 
 /**
@@ -206,12 +206,12 @@ async function apiCall(session: XiaomiSession, server: string, path: string, dat
       signal: AbortSignal.timeout(TIMEOUT_MS)
     })
   } catch {
-    throw new XiaomiCloudError(`Could not reach Xiaomi's cloud (${server}).`)
+    throw new XiaomiCloudError(`Oblak Xiaomi ni dosegljiv (${server}).`)
   }
 
   const text = await response.text()
   if (response.status === 401 || response.status === 403) {
-    throw new XiaomiCloudError('The Xiaomi session has expired. Scan a new code to connect again.', true)
+    throw new XiaomiCloudError('Seja Xiaomi je potekla. Za ponovno povezavo skeniraj novo kodo.', true)
   }
 
   let answer: ApiAnswer
@@ -222,11 +222,11 @@ async function apiCall(session: XiaomiSession, server: string, path: string, dat
     try {
       answer = JSON.parse(text) as ApiAnswer
     } catch {
-      throw new XiaomiCloudError(`Xiaomi's cloud answered with something unreadable (HTTP ${response.status}).`)
+      throw new XiaomiCloudError(`Oblak Xiaomi je vrnil neberljiv odgovor (HTTP ${response.status}).`)
     }
   }
   if (answer.code === 2 || answer.code === 3) {
-    throw new XiaomiCloudError('The Xiaomi session has expired. Scan a new code to connect again.', true)
+    throw new XiaomiCloudError('Seja Xiaomi je potekla. Za ponovno povezavo skeniraj novo kodo.', true)
   }
   return answer
 }
@@ -306,15 +306,15 @@ export async function callXiaomiDevice(session: XiaomiSession, server: string, d
     const offline = /offline|timeout/i.test(answer.message || '')
     throw new XiaomiCloudError(
       offline
-        ? 'The vacuum did not answer through Xiaomi\'s cloud. It may be offline or out of Wi-Fi range.'
-        : `Xiaomi's cloud refused the command: ${answer.message || `code ${answer.code}`}.`,
+        ? 'Sesalnik se prek oblaka Xiaomi ni odzval. Morda je izklopljen ali zunaj dosega Wi-Fi.'
+        : `Oblak Xiaomi je ukaz zavrnil: ${answer.message || `koda ${answer.code}`}.`,
       false,
       !offline
     )
   }
   const result = answer.result
   if (result === 'unknown_method') {
-    throw new XiaomiCloudError('This vacuum does not support that command.', false, true)
+    throw new XiaomiCloudError('Ta sesalnik ne podpira tega ukaza.', false, true)
   }
   return result
 }
@@ -336,13 +336,13 @@ export async function fetchXiaomiVacuumMap(session: XiaomiSession, server: strin
     await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)))
   }
   if (!name) {
-    throw new XiaomiCloudError('The vacuum has no map to share right now. Try again in a minute.', false, true)
+    throw new XiaomiCloudError('Sesalnik trenutno nima zemljevida. Poskusi znova čez minuto.', false, true)
   }
 
   const answer = await apiCall(session, server, '/home/getmapfileurl', { obj_name: name })
   const url = (answer.result as { url?: unknown } | null)?.url
   if (typeof url !== 'string' || !url.startsWith('https://')) {
-    throw new XiaomiCloudError('Xiaomi did not hand out a download link for the map.')
+    throw new XiaomiCloudError('Xiaomi ni vrnil povezave za prenos zemljevida.')
   }
 
   let file: Buffer
@@ -353,12 +353,12 @@ export async function fetchXiaomiVacuumMap(session: XiaomiSession, server: strin
     }
     file = Buffer.from(await response.arrayBuffer())
   } catch (error) {
-    throw new XiaomiCloudError(`The map could not be downloaded: ${(error as Error).message}.`)
+    throw new XiaomiCloudError(`Zemljevida ni bilo mogoče prenesti: ${(error as Error).message}.`)
   }
   try {
     return gunzipSync(file)
   } catch {
-    throw new XiaomiCloudError('The map file was not in the expected format.')
+    throw new XiaomiCloudError('Datoteka z zemljevidom ni v pričakovani obliki.')
   }
 }
 

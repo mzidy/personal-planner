@@ -12,7 +12,7 @@ export default defineEventHandler(async event => {
 
   const found = await repository.findAccount(user.id)
   if (!found) {
-    throw createError({ statusCode: 409, statusMessage: 'Ask for a code first.' })
+    throw createError({ statusCode: 409, message: 'Najprej zahtevaj kodo.' })
   }
   const { account, region } = found
 

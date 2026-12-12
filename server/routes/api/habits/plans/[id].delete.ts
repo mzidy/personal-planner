@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const record = await useHabitRepository().deletePlan(user.id, planId)
 
   if (!record) {
-    throw createError({ statusCode: 404, statusMessage: 'Habit plan not found.' })
+    throw createError({ statusCode: 404, message: 'Navade ni mogoče najti.' })
   }
 
   await usePlannerRepository().createAuditEvent(user.id, 'delete', 'habit-plan', record.id, {

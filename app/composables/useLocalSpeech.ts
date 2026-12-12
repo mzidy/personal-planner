@@ -20,7 +20,7 @@ export type SpeechLanguage = 'en' | 'sl'
  */
 const WHISPER_MODEL = 'onnx-community/whisper-base'
 
-const BROWSER_LANG: Record<SpeechLanguage, string> = { en: 'en-US', sl: 'sl-SI' }
+const BROWSER_LANG: Record<SpeechLanguage, string> = { en: 'sl-SI', sl: 'sl-SI' }
 
 export interface SpeechCallbacks {
   onInterim?: (text: string) => void
@@ -43,7 +43,7 @@ export function useLocalSpeech() {
   function startBrowser(language: SpeechLanguage, callbacks: SpeechCallbacks) {
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     if (!Ctor) {
-      callbacks.onError('This browser has no speech recognition.')
+      callbacks.onError('Ta brskalnik nima prepoznavanja govora.')
       return
     }
 
@@ -69,10 +69,10 @@ export function useLocalSpeech() {
       callbacks.onStateChange?.(false)
       callbacks.onError(
         event.error === 'not-allowed'
-          ? 'Microphone access was refused. Allow it in the browser and try again.'
+          ? 'Dostop do mikrofona je zavrnjen. Dovoli ga v brskalniku in poskusi znova.'
           : event.error === 'language-not-supported'
-            ? 'This browser cannot recognise that language. Try the local engine.'
-            : `Recognition stopped: ${event.error}.`
+            ? 'Ta brskalnik ne prepozna tega jezika. Poskusi z lokalnim prepoznavanjem.'
+            : `Prepoznavanje se je ustavilo: ${event.error}.`
       )
     }
 
@@ -112,7 +112,7 @@ export function useLocalSpeech() {
      * runs in a browser tab.
      */
     if (!import.meta.client) {
-      throw new Error('The local recogniser only runs in the browser.')
+      throw new Error('Lokalno prepoznavanje deluje samo v brskalniku.')
     }
 
     const { pipeline } = await import('@huggingface/transformers')
@@ -121,9 +121,9 @@ export function useLocalSpeech() {
       dtype: 'q8',
       progress_callback: (item: any) => {
         if (item.status === 'progress' && typeof item.progress === 'number') {
-          onProgress?.(Math.round(item.progress), `Downloading ${item.file || 'model'}`)
+          onProgress?.(Math.round(item.progress), `Prenašanje: ${item.file || 'model'}`)
         } else if (item.status === 'ready') {
-          onProgress?.(100, 'Model ready')
+          onProgress?.(100, 'Model je pripravljen')
         }
       }
     })
@@ -156,7 +156,7 @@ export function useLocalSpeech() {
 
   async function startLocal(language: SpeechLanguage, callbacks: SpeechCallbacks) {
     try {
-      callbacks.onProgress?.(0, 'Loading the recogniser')
+      callbacks.onProgress?.(0, 'Nalaganje prepoznavanja')
       await loadModel(callbacks.onProgress)
 
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -173,21 +173,21 @@ export function useLocalSpeech() {
         callbacks.onStateChange?.(false)
 
         if (!chunks.length) {
-          callbacks.onError('No audio was captured.')
+          callbacks.onError('Zvok ni bil posnet.')
           return
         }
 
         try {
-          callbacks.onProgress?.(0, 'Transcribing')
+          callbacks.onProgress?.(0, 'Prepisovanje')
           const samples = await toMonoPcm(new Blob(chunks, { type: chunks[0]!.type }))
           const output = await transcriber(samples, { language, task: 'transcribe' })
           const text = String(output?.text || '').trim()
 
           if (text) callbacks.onResult(text)
-          else callbacks.onError('Nothing recognisable was said.')
+          else callbacks.onError('Ni bilo slišati ničesar razumljivega.')
         } catch (error) {
           callbacks.onError(
-            error instanceof Error ? `Could not transcribe: ${error.message}` : 'Could not transcribe.'
+            error instanceof Error ? `Prepis ni uspel: ${error.message}` : 'Prepis ni uspel.'
           )
         } finally {
           callbacks.onProgress?.(100, '')
@@ -200,10 +200,10 @@ export function useLocalSpeech() {
       callbacks.onStateChange?.(false)
       callbacks.onError(
         error instanceof Error && error.name === 'NotAllowedError'
-          ? 'Microphone access was refused. Allow it in the browser and try again.'
+          ? 'Dostop do mikrofona je zavrnjen. Dovoli ga v brskalniku in poskusi znova.'
           : error instanceof Error
-            ? `Could not start: ${error.message}`
-            : 'Could not start the local recogniser.'
+            ? `Zagon ni uspel: ${error.message}`
+            : 'Lokalnega prepoznavanja ni bilo mogoče zagnati.'
       )
     }
   }

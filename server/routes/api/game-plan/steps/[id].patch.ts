@@ -7,11 +7,11 @@ export default defineEventHandler(async event => {
   const user = await requireAppUser(event)
   const id = getRouterParam(event, 'id') || ''
   if (!findGamePlanStep(id)) {
-    throw createError({ statusCode: 404, statusMessage: 'That step is not part of a game plan.' })
+    throw createError({ statusCode: 404, message: 'Ta korak ni del akcijskega načrta.' })
   }
   const parsed = gamePlanStepPatchSchema.safeParse(await readBody(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message || 'That could not be saved.' })
+    throw createError({ statusCode: 400, message: parsed.error.issues[0]?.message || 'Tega ni bilo mogoče shraniti.' })
   }
   const repository = useGamePlanRepository()
   await repository.save(user.id, id, parsed.data)

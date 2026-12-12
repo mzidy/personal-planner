@@ -193,6 +193,7 @@ function buildSystemPrompt(displayName: string) {
     '- All datetimes must be ISO 8601 UTC with a Z suffix, e.g. 2026-07-30T09:00:00Z. Resolve relative dates ("tomorrow morning") from today\'s date.',
     '- For finance transactions, call get_finance_options first and match account/category by name; ask the user if no clear match exists.',
     '- After creating something, confirm it in one short sentence.',
+    '- Reply in Slovenian, informally (tikanje), and write new titles and texts in Slovenian, unless the user writes in another language.',
     '- Keep replies brief, warm, and concrete. Do not invent data you did not create or read.'
   ].join('\n')
 }
@@ -260,7 +261,7 @@ export default defineEventHandler(async event => {
     .trim()
 
   if (response.stop_reason === 'refusal' || !reply) {
-    reply = reply || 'I could not complete that request. Could you rephrase it?'
+    reply = reply || 'Te zahteve ne morem izvesti. Jo lahko poveš drugače?'
   }
 
   return { reply, created }

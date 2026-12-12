@@ -32,11 +32,11 @@ export interface HabitWizardStep {
 }
 
 export const HABIT_LAW_LABELS: Record<HabitLaw, string> = {
-  identity: 'Identity',
-  obvious: '1st Law — Make it obvious',
-  attractive: '2nd Law — Make it attractive',
-  easy: '3rd Law — Make it easy',
-  satisfying: '4th Law — Make it satisfying'
+  identity: 'Identiteta',
+  obvious: '1. zakon: naj bo očitno',
+  attractive: '2. zakon: naj bo privlačno',
+  easy: '3. zakon: naj bo preprosto',
+  satisfying: '4. zakon: naj bo nagrajujoče'
 }
 
 export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
@@ -44,20 +44,20 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'identity',
     law: 'identity',
     lawLabel: HABIT_LAW_LABELS.identity,
-    title: 'Who are you trying to become?',
+    title: 'Kdo želiš postati?',
     intro:
-      'Start with the person, not the outcome. A habit sticks when it is evidence of an identity you want to hold, and every repetition is another piece of proof.',
-    source: 'Chapter 2 — How Your Habits Shape Your Identity',
+      'Začni pri osebi, ne pri rezultatu. Navada se obdrži, ko je dokaz identitete, ki jo želiš imeti, in vsaka ponovitev je nov dokaz.',
+    source: '2. poglavje – kako navade oblikujejo identiteto',
     fields: [
       {
         key: 'identityStatement',
-        label: 'The type of person I want to be',
-        placeholder: 'e.g. Someone who is strong and moves every day'
+        label: 'Kakšna oseba želim biti',
+        placeholder: 'npr. močna oseba, ki se giblje vsak dan'
       },
       {
         key: 'evidence',
-        label: 'What would prove it?',
-        placeholder: 'e.g. Training three times a week, without needing to be in the mood',
+        label: 'Kaj bi to dokazalo?',
+        placeholder: 'npr. vadba trikrat na teden, tudi ko se mi ne da',
         multiline: true
       }
     ]
@@ -66,20 +66,20 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'habit',
     law: 'identity',
     lawLabel: HABIT_LAW_LABELS.identity,
-    title: 'Name the habit',
+    title: 'Poimenuj navado',
     intro:
-      'One specific, repeatable behaviour that casts a vote for that identity. Keep it small enough that it is hard to argue with.',
-    source: 'Chapter 1 — The Surprising Power of Atomic Habits',
+      'Eno konkretno, ponovljivo dejanje, ki je glas za to identiteto. Naj bo tako majhno, da mu je težko reči ne.',
+    source: '1. poglavje – presenetljiva moč atomskih navad',
     fields: [
       {
         key: 'habitName',
-        label: 'The habit',
-        placeholder: 'e.g. Strength training'
+        label: 'Navada',
+        placeholder: 'npr. vadba za moč'
       },
       {
         key: 'frequency',
-        label: 'How often',
-        placeholder: 'e.g. Every weekday'
+        label: 'Kako pogosto',
+        placeholder: 'npr. vsak delovni dan'
       }
     ]
   },
@@ -87,25 +87,25 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'obvious',
     law: 'obvious',
     lawLabel: HABIT_LAW_LABELS.obvious,
-    title: 'Make it obvious',
+    title: 'Naj bo očitno',
     intro:
-      'Most people fail for lack of clarity rather than motivation. Fix the time and place in advance, and anchor the habit to something you already do.',
-    source: 'Chapters 4–6 — implementation intentions, habit stacking, environment design',
+      'Večini spodleti zaradi nejasnosti, ne zaradi pomanjkanja motivacije. Čas in kraj določi vnaprej in navado pripni na nekaj, kar že počneš.',
+    source: '4.–6. poglavje – načrt izvedbe, povezovanje navad, oblikovanje okolja',
     fields: [
       {
         key: 'implementationIntention',
-        label: 'I will [behaviour] at [time] in [location]',
-        placeholder: 'e.g. I will train at 07:00 in the home gym'
+        label: '[Dejanje] ob [uri] na [kraju]',
+        placeholder: 'npr. vadba ob 7.00 v domači telovadnici'
       },
       {
         key: 'habitStack',
-        label: 'After [current habit], I will [new habit]',
-        placeholder: 'e.g. After I pour my morning coffee, I will change into training clothes'
+        label: 'Po [obstoječi navadi] sledi [nova navada]',
+        placeholder: 'npr. ko si natočim jutranjo kavo, se preoblečem za vadbo'
       },
       {
         key: 'environment',
-        label: 'How will you make the cue visible?',
-        placeholder: 'e.g. Kit laid out by the door the night before',
+        label: 'Kako bo sprožilec viden?',
+        placeholder: 'npr. oprema pripravljena pri vratih že zvečer',
         multiline: true,
         optional: true
       }
@@ -115,26 +115,26 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'attractive',
     law: 'attractive',
     lawLabel: HABIT_LAW_LABELS.attractive,
-    title: 'Make it attractive',
+    title: 'Naj bo privlačno',
     intro:
-      'Pair the thing you need to do with something you want to do, and give yourself a short ritual that reliably precedes it.',
-    source: 'Chapters 8–9 — temptation bundling, motivation rituals, culture',
+      'To, kar moraš narediti, poveži z nečim, kar si želiš, in si določi kratek obred, ki je vedno pred tem.',
+    source: '8.–9. poglavje – povezovanje s skušnjavo, motivacijski obredi, kultura',
     fields: [
       {
         key: 'temptationBundle',
-        label: 'What will you pair it with?',
-        placeholder: 'e.g. Only listen to my favourite podcast while training'
+        label: 'S čim jo lahko povežeš?',
+        placeholder: 'npr. najljubši podkast poslušam samo med vadbo'
       },
       {
         key: 'ritual',
-        label: 'A small ritual right before',
-        placeholder: 'e.g. Same warm-up track every time',
+        label: 'Majhen obred tik pred tem',
+        placeholder: 'npr. vsakič ista pesem za ogrevanje',
         optional: true
       },
       {
         key: 'culture',
-        label: 'Who around you already does this?',
-        placeholder: 'e.g. Train with a colleague who never skips',
+        label: 'Kdo v tvoji bližini to že počne?',
+        placeholder: 'npr. vadba s sodelavcem, ki nikoli ne izpusti',
         optional: true
       }
     ]
@@ -143,20 +143,20 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'easy',
     law: 'easy',
     lawLabel: HABIT_LAW_LABELS.easy,
-    title: 'Make it easy',
+    title: 'Naj bo preprosto',
     intro:
-      'Scale the habit down until starting takes two minutes or less. You are mastering the act of showing up first; the size comes later.',
-    source: 'Chapters 11–14 — the Two-Minute Rule, reducing friction',
+      'Navado zmanjšaj, dokler začetek ne traja največ dve minuti. Najprej se uči tega, da se prikažeš. Obseg pride pozneje.',
+    source: '11.–14. poglavje – pravilo dveh minut, manj ovir',
     fields: [
       {
         key: 'twoMinuteVersion',
-        label: 'The two-minute version',
-        placeholder: 'e.g. Put on training shoes and do one set'
+        label: 'Dvominutna različica',
+        placeholder: 'npr. obujem športne copate in naredim en niz'
       },
       {
         key: 'friction',
-        label: 'What friction can you remove?',
-        placeholder: 'e.g. Cancel the far-away gym, train at home',
+        label: 'Katero oviro lahko odstraniš?',
+        placeholder: 'npr. odpovem oddaljen fitnes in vadim doma',
         multiline: true,
         optional: true
       }
@@ -166,25 +166,25 @@ export const HABIT_WIZARD_STEPS: HabitWizardStep[] = [
     key: 'satisfying',
     law: 'satisfying',
     lawLabel: HABIT_LAW_LABELS.satisfying,
-    title: 'Make it satisfying',
+    title: 'Naj bo nagrajujoče',
     intro:
-      'What is rewarded gets repeated. Give yourself something immediate, keep the streak visible, and agree the rule now: never miss twice.',
-    source: 'Chapters 15–17 — reinforcement, habit tracking, accountability',
+      'Kar je nagrajeno, se ponavlja. Privošči si nekaj takoj, naj bo niz viden, in že zdaj sprejmi pravilo: nikoli ne izpusti dvakrat zapored.',
+    source: '15.–17. poglavje – nagrajevanje, sledenje navadam, odgovornost',
     fields: [
       {
         key: 'reward',
-        label: 'Immediate reward when you finish',
-        placeholder: 'e.g. Tick the routine off and take the long shower'
+        label: 'Takojšnja nagrada, ko končaš',
+        placeholder: 'npr. odkljukam rutino in grem pod dolg tuš'
       },
       {
         key: 'tracking',
-        label: 'How will you track it?',
-        placeholder: 'e.g. As a Daily routine item in this app'
+        label: 'Kako boš beležil/-a napredek?',
+        placeholder: 'npr. kot postavko dnevne rutine v tej aplikaciji'
       },
       {
         key: 'missedPlan',
-        label: 'What happens when you miss a day?',
-        placeholder: 'e.g. Do the two-minute version tomorrow, no matter what',
+        label: 'Kaj se zgodi, ko izpustiš dan?',
+        placeholder: 'npr. jutri naredim dvominutno različico, ne glede na vse',
         multiline: true,
         optional: true
       }
@@ -202,5 +202,5 @@ export function isHabitWizardFieldKey(value: string) {
 
 /** The habit's display name, falling back so a draft is still identifiable. */
 export function habitPlanTitle(answers: Record<string, string>) {
-  return (answers.habitName || answers.identityStatement || '').trim() || 'Untitled habit'
+  return (answers.habitName || answers.identityStatement || '').trim() || 'Neimenovana navada'
 }

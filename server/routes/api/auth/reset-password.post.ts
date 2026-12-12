@@ -7,13 +7,13 @@ export default defineEventHandler(async event => {
   const token = await repository.consumePasswordResetToken(body.token)
 
   if (!token) {
-    throw createError({ statusCode: 400, statusMessage: 'This reset link is invalid or expired.' })
+    throw createError({ statusCode: 400, message: 'Povezava za ponastavitev ni veljavna ali je potekla.' })
   }
 
   const user = await repository.updateUserPassword(token.userId, await hashPassword(body.password))
 
   if (!user) {
-    throw createError({ statusCode: 404, statusMessage: 'Account not found.' })
+    throw createError({ statusCode: 404, message: 'Računa ni mogoče najti.' })
   }
 
   await repository.createAuditEvent(user.id, 'reset-password', 'user', user.id)

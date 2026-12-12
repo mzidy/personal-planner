@@ -117,7 +117,8 @@ export async function handleAlexaRequest(envelope: AlexaEnvelope): Promise<Alexa
     }
     return speak(`Sorry, I can't do that yet. ${HELP_SPEECH}`, { reprompt: 'What would you like to do?' })
   } catch (error) {
-    const message = (error as { statusMessage?: string })?.statusMessage
-    return speak(message ? `That did not work: ${message}` : 'Something went wrong saving that. Please try again.')
+    // The app's own messages are Slovenian, which Alexa cannot pronounce.
+    console.error('[alexa]', error)
+    return speak('Something went wrong saving that. Please try again.')
   }
 }

@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
 
   const lesson = await repository.findLesson(user.id, getRouterParam(event, 'id') || '')
   if (!lesson) {
-    throw createError({ statusCode: 404, statusMessage: 'Lesson not found.' })
+    throw createError({ statusCode: 404, message: 'Lekcije ni mogoče najti.' })
   }
 
   const now = new Date().toISOString()

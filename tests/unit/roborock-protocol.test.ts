@@ -79,7 +79,7 @@ describe('RPC payloads', () => {
     const status = readRoborockStatus(response.result, '2026-10-20T12:00:00.000Z')
     expect(status).toMatchObject({
       state: 8,
-      stateLabel: 'Charging',
+      stateLabel: 'Polnjenje',
       onDock: true,
       active: false,
       battery: 100,
@@ -146,14 +146,16 @@ describe('reading the vacuum', () => {
   it('uses percentage fan steps on older models', () => {
     expect(roborockFanOptions(60).map(option => option.value)).toEqual([38, 60, 75, 100])
     expect(readRoborockStatus([{ state: 5, fan_power: 60, error_code: 0 }], 'now')).toMatchObject({
-      stateLabel: 'Cleaning',
+      stateLabel: 'Sesanje',
       active: true,
-      fanLabel: 'Balanced'
+      fanLabel: 'Uravnoteženo'
     })
   })
 
   it('names an error', () => {
-    expect(readRoborockStatus([{ state: 12, error_code: 8 }], 'now')).toMatchObject({ stateLabel: 'Error', errorLabel: 'Robot trapped' })
+    expect(readRoborockStatus([{ state: 12, error_code: 8 }], 'now')).toMatchObject({ stateLabel: 'Napaka', errorLabel: 'Robot je ujet' })
+    // Alexa has no Slovenian voice.
+    expect(readRoborockStatus([{ state: 12, error_code: 8 }], 'now', 'en')).toMatchObject({ stateLabel: 'Error', errorLabel: 'Robot trapped' })
   })
 
   it('turns consumable wear into percent left', () => {
