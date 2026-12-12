@@ -28,6 +28,7 @@ export async function wipeAllData(db: PlannerDatabase) {
     // Child tables first, then parents, to satisfy foreign keys.
     await tx.delete(tables.auditEvents)
     await tx.delete(tables.aiBriefs)
+    await tx.delete(tables.gamePlanSteps)
     await tx.delete(tables.monthlyTargets)
     await tx.delete(tables.financeTransactions)
     await tx.delete(tables.financeCategories)

@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   CandlestickChart,
   Landmark,
+  Map as MapIcon,
   LayoutDashboard,
   PiggyBank,
   ReceiptText,
@@ -73,6 +74,7 @@ function teenNavigation(aiLabel: string): NavItem[] {
       ]
     },
     { label: 'Goals', to: '/goals', icon: Trophy },
+    { label: 'Game plan', to: '/game-plan', icon: MapIcon },
     {
       label: 'Pocket money',
       to: '/finance',
@@ -152,6 +154,7 @@ export function useNavigation() {
         { label: 'Habit guide', to: '/goals/guide', icon: Compass }
       ]
     },
+    { label: 'Personal Game Plan', short: 'Game plan', to: '/game-plan', icon: MapIcon },
     {
       label: 'Personal stats',
       short: 'Stats',
