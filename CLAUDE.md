@@ -187,3 +187,14 @@ assume a gender, or write both forms ("shranil/-a"). In practice:
   `requestErrorMessage()`.
 - English on purpose: Alexa (it has no Slovenian; `readRoborockStatus(…, 'en')`),
   the Claudemy pipeline and the lessons it writes, and the English voice phrases.
+
+## Mac app (desktop/)
+
+`npm run desktop:build` makes `desktop/dist/Serene-*.dmg`: Electron running
+the Nuxt server built for Node, on a SQLite file in
+`~/Library/Application Support/Serene` (details in `desktop/README.md`). Two
+things only matter there and must keep working:
+- `SERENE_DESKTOP=1` makes Nitro trace the local `@libsql/client`, its native
+  binary and `drizzle-orm/libsql`, which are loaded with `createRequire`.
+- The app sets `SERENE_SERVER_ENTRY`, and `server/database/client.ts` resolves
+  those modules from it: inside the bundle `import.meta.url` is `/_entry.js`.
